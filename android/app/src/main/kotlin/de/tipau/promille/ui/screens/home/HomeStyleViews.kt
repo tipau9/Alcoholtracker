@@ -696,7 +696,8 @@ private fun DrunkDrinkManageCard(
                     .background(AppColors.accent.copy(alpha = 0.12f)),
                 contentAlignment = Alignment.Center
             ) {
-                Icon(AppIcons.Drink, null, tint = AppColors.accent, modifier = Modifier.size(22.dp))
+                // iOS: HomeView.swift:1393 DrinkIconView(drink:size: 22).
+                de.tipau.promille.ui.components.DrinkIconView(drink = drink, size = 22.dp, tint = AppColors.accent)
             }
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Text(

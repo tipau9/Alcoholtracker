@@ -698,11 +698,11 @@ private fun DayDetailDrinkRow(
                         .background(AppColors.accent.copy(alpha = 0.12f)),
                     contentAlignment = Alignment.Center
                 ) {
-                    Icon(
-                        painter = AppIcons.Drink,
-                        contentDescription = null,
-                        tint = AppColors.accent,
-                        modifier = Modifier.size(16.dp)
+                    // iOS: DayDetailSheet.swift:597 DrinkIconView(drink:).
+                    de.tipau.promille.ui.components.DrinkIconView(
+                        drink = drink,
+                        size = 16.dp,
+                        tint = AppColors.accent
                     )
                 }
                 Spacer(Modifier.width(12.dp))
