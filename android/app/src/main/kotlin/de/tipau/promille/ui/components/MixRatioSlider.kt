@@ -35,8 +35,8 @@ import kotlin.math.roundToInt
 
 /**
  * Port of MixRatioSlider.swift.
- * Visual spirit/mixer ratio bar. spiritFraction is clamped to 0.10..0.99: nobody
- * pours 99 %, but the app should not forbid it (iOS stops at 0.75).
+ * Visual spirit/mixer ratio bar. spiritFraction is clamped to 0.01..0.99: nobody
+ * pours 1 % or 99 %, but the app should not forbid it (iOS uses 0.10..0.75).
  */
 @Composable
 fun MixRatioSlider(
@@ -45,7 +45,7 @@ fun MixRatioSlider(
     modifier: Modifier = Modifier
 ) {
     val haptics = rememberHapticManager()
-    val minFraction = 0.10
+    val minFraction = 0.01
     val maxFraction = 0.99
 
     val ratioPresets = listOf(
