@@ -355,17 +355,7 @@ fun DayDetailSheet(
                                 conservative = profile.conservativeForApp
                             )
                         } else {
-                            val peak = dayStats.peakBAC(null)
-                            val timestamps = dayStats.drinks.map { it.timestampEpochSeconds }
-                            val durationHours = if (timestamps.size > 1) {
-                                (timestamps.maxOrNull()!! - timestamps.minOrNull()!!) / 3600.0
-                            } else 0.5
-                            HangoverPredictor.predict(
-                                peakBAC = peak,
-                                durationHours = durationHours,
-                                waterGlasses = dayStats.drinks.size / 2.0,
-                                drinksCount = dayStats.drinks.size
-                            )
+                            HangoverLevel.NONE
                         }
                     }
 

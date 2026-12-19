@@ -22,29 +22,19 @@ data class DayStats(
     val totalCalories: Int get() = drinks.sumOf { it.calories }
     val totalAlcoholGrams: Double get() = drinks.sumOf { it.alcoholGrams }
 
-    fun peakBAC(profile: Profile? = null): Double {
-        if (drinks.isEmpty()) return 0.0
-        val p = profile ?: Profile(weightKg = 75.0, heightCm = 175.0, age = 25, gender = Gender.MALE)
-        val input = BacProjectionInput(
+    // Without the user's body there is no honest number: 0 rather than a
+    // placeholder body's peak. iOS: DayStats.swift:21.
+    fun peakBAC(profile: Profile?): Double {
+        if (profile == null || drinks.isEmpty()) return 0.0
+        return BacProjectionInput(
             drinks = drinks,
-            profile = p,
-            stomachStatus = p.defaultStomachStatus,
-            conservative = p.conservativeForApp
-        )
-        val timestamps = drinks.map { it.timestampEpochSeconds }
-        val minT = timestamps.minOrNull() ?: 0L
-        val maxT = (timestamps.maxOrNull() ?: 0L) + 8 * 3600
-        var peak = 0.0
-        var t = minT
-        while (t <= maxT) {
-            val b = input.currentBac(t)
-            if (b > peak) peak = b
-            t += 600
-        }
-        return peak
+            profile = profile,
+            stomachStatus = profile.defaultStomachStatus,
+            conservative = profile.conservativeForApp
+        ).peakBac()
     }
 
-    fun bacStatus(profile: Profile? = null): BacStatus {
+    fun bacStatus(profile: Profile?): BacStatus {
         val peak = peakBAC(profile)
         return BacStatus.of(peak, profile)
     }
