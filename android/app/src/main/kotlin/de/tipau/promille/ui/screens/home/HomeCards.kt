@@ -16,7 +16,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -31,41 +30,48 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
-import kotlin.math.roundToInt
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import de.tipau.promille.AppColors
+import de.tipau.promille.AppSerif
+import de.tipau.promille.AppText
+import de.tipau.promille.TabularFigures
 import de.tipau.promille.appSpec
 import de.tipau.promille.bac.Drink
+import de.tipau.promille.bac.DrinkPaceMemory
+import de.tipau.promille.bac.DrinkTiming
 import de.tipau.promille.bac.HangoverLevel
 import de.tipau.promille.bac.StomachStatus
 import de.tipau.promille.data.DrinkTemplateEntity
+import de.tipau.promille.ui.components.AppAlertDialog
+import de.tipau.promille.ui.components.AppDropdownMenu
 import de.tipau.promille.ui.components.AppIcons
 import de.tipau.promille.ui.components.AppleSwipeRow
-import de.tipau.promille.ui.components.appleLichtkante
 import de.tipau.promille.ui.components.DrinkIconView
 import de.tipau.promille.ui.components.SectionLabel
+import de.tipau.promille.ui.components.appleLichtkante
+import de.tipau.promille.ui.components.rememberHapticManager
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import java.time.Instant
 import java.time.LocalTime
 import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 import java.util.Locale
-import de.tipau.promille.AppSerif
+
+/** The plain card surface every Home widget sits on: clipped, card fill, hairline border. */
+private fun Modifier.homeCard(radius: Dp): Modifier = this
+    .clip(RoundedCornerShape(radius))
+    .background(AppColors.card)
+    .border(0.5.dp, AppColors.border, RoundedCornerShape(radius))
 
 /**
  * Top bar of the Home screen matching iOS HomeTopBar
@@ -159,7 +165,7 @@ fun EditModeTopBar(
                 // iOS: .appCaptionBold (HomeView.swift:472).
                 text = "Fertig",
                 color = AppColors.background,
-                style = de.tipau.promille.AppText.captionBold
+                style = AppText.captionBold
             )
         }
     }
@@ -182,7 +188,7 @@ fun EditableWidgetContainer(
             content()
         }
     } else {
-        val haptics = de.tipau.promille.ui.components.rememberHapticManager()
+        val haptics = rememberHapticManager()
         val infiniteTransition = rememberInfiniteTransition(label = "jiggle")
         val jiggleAngle by infiniteTransition.animateFloat(
             initialValue = -0.75f,
@@ -314,7 +320,7 @@ fun CrewAlertBanner(names: List<String>, onClick: () -> Unit) {
         )
         Spacer(Modifier.width(12.dp))
         // iOS: .appCaption (HomeView.swift:1657).
-        Text(label, color = AppColors.text, style = de.tipau.promille.AppText.caption, modifier = Modifier.weight(1f))
+        Text(label, color = AppColors.text, style = AppText.caption, modifier = Modifier.weight(1f))
         Icon(
             painter = AppIcons.ChevronRight,
             contentDescription = null,
@@ -362,13 +368,13 @@ fun EmptyDrinkHint(onAdd: () -> Unit) {
                     // iOS: .appBodyBold (HomeView.swift:2673).
                     text = "Ersten Drink hinzufügen",
                     color = AppColors.text,
-                    style = de.tipau.promille.AppText.bodyBold
+                    style = AppText.bodyBold
                 )
                 Text(
                     // iOS: .appCaption (HomeView.swift:2676).
                     text = "Tippe, um mit der Aufzeichnung zu beginnen",
                     color = AppColors.textDim,
-                    style = de.tipau.promille.AppText.caption
+                    style = AppText.caption
                 )
             }
             Icon(
@@ -389,7 +395,7 @@ fun StomachStatusPicker(
     currentStatus: StomachStatus,
     onStatusSelected: (StomachStatus) -> Unit
 ) {
-    val haptics = de.tipau.promille.ui.components.rememberHapticManager()
+    val haptics = rememberHapticManager()
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         SectionLabel(text = "MAGEN")
         Row(
@@ -421,7 +427,7 @@ fun StomachStatusPicker(
                         // iOS: .appCaption unconditionally (HomeView.swift:1992).
                         text = status.germanName,
                         color = if (isSelected) AppColors.background else AppColors.textDim,
-                        style = de.tipau.promille.AppText.caption
+                        style = AppText.caption
                     )
                 }
             }
@@ -483,7 +489,7 @@ fun InfoWidget(
                     // iOS: .appMicro (InfoWidget.swift:37).
                     text = label,
                     color = AppColors.textDim,
-                    style = de.tipau.promille.AppText.micro
+                    style = AppText.micro
                 )
             }
         }
@@ -501,8 +507,7 @@ fun HangoverForecastCard(
         HangoverLevel.NONE -> AppColors.statusGreen
         HangoverLevel.MILD -> AppColors.statusYellow
         HangoverLevel.MODERATE -> AppColors.statusOrange
-        HangoverLevel.STRONG -> AppColors.statusRed
-        HangoverLevel.SEVERE -> AppColors.statusRed
+        HangoverLevel.STRONG, HangoverLevel.SEVERE -> AppColors.statusRed
         HangoverLevel.LETHAL -> AppColors.statusDarkRed
     }
 
@@ -556,7 +561,7 @@ fun HangoverForecastCard(
                     // iOS: .appMicro (InfoWidget.swift:37 / HomeView.swift:2373).
                     text = "Kater-Prognose",
                     color = AppColors.textDim,
-                    style = de.tipau.promille.AppText.micro
+                    style = AppText.micro
                 )
             }
         }
@@ -579,9 +584,7 @@ fun HydrationCard(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(16.dp))
-                .background(AppColors.card)
-                .border(0.5.dp, AppColors.border, RoundedCornerShape(16.dp))
+                .homeCard(16.dp)
                 .padding(16.dp)
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -600,7 +603,7 @@ fun HydrationCard(
                             // iOS: .appCaption (HydrationWidget.swift:82).
                             text = "Noch keine Getränke heute.",
                             color = AppColors.textMuted,
-                            style = de.tipau.promille.AppText.caption
+                            style = AppText.caption
                         )
                     }
                     HorizontalDivider(color = AppColors.border.copy(alpha = 0.5f), thickness = 0.5.dp)
@@ -628,12 +631,12 @@ fun HydrationCard(
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
                         // iOS: .appBody / .appMicro (HydrationWidget.swift:162, 165).
-                        Text("Wasser geloggt", color = AppColors.text, style = de.tipau.promille.AppText.body)
+                        Text("Wasser geloggt", color = AppColors.text, style = AppText.body)
                         val ml = waterGlasses * 250
                         Text(
                             text = "$waterGlasses ${if (waterGlasses == 1) "Glas" else "Gläser"} ($ml ml)",
                             color = AppColors.textMuted,
-                            style = de.tipau.promille.AppText.micro
+                            style = AppText.micro
                         )
                     }
 
@@ -710,9 +713,7 @@ fun MilestoneCard(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
-            .background(AppColors.card)
-            .border(0.5.dp, AppColors.border, RoundedCornerShape(16.dp))
+            .homeCard(16.dp)
             .padding(horizontal = 16.dp, vertical = 14.dp)
     ) {
         Box(
@@ -729,16 +730,16 @@ fun MilestoneCard(
                 // iOS: .appCaptionBold (HomeView.swift:2873).
                 text = if (isProbationaryDriver) "Unter 0,0 ‰" else "Unter 0,5 ‰",
                 color = AppColors.text,
-                style = de.tipau.promille.AppText.captionBold
+                style = AppText.captionBold
             )
             // iOS: .appMicro (HomeView.swift:2876).
-            Text(subtitle, color = AppColors.textDim, style = de.tipau.promille.AppText.micro)
+            Text(subtitle, color = AppColors.textDim, style = AppText.micro)
         }
         Text(
             // iOS: .appCaptionBold with monospacedDigit (HomeView.swift:2913).
             text = pillText,
             color = pillColor,
-            style = de.tipau.promille.AppText.captionBold.merge(de.tipau.promille.TabularFigures),
+            style = AppText.captionBold.merge(TabularFigures),
             modifier = Modifier
                 .background(pillColor.copy(alpha = 0.12f), CircleShape)
                 .padding(horizontal = 12.dp, vertical = 6.dp)
@@ -770,9 +771,7 @@ fun DayStatsCard(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(16.dp))
-                .background(AppColors.card)
-                .border(0.5.dp, AppColors.border, RoundedCornerShape(16.dp))
+                .homeCard(16.dp)
                 .padding(vertical = 16.dp)
         ) {
             StatBlock("$drinkCount", null, "Drinks", Modifier.weight(1f))
@@ -801,7 +800,7 @@ private fun StatBlock(value: String, unit: String?, label: String, modifier: Mod
                 // iOS: .appHeadline with monospacedDigit (HomeView.swift:2981).
                 text = value,
                 color = AppColors.text,
-                style = de.tipau.promille.AppText.headline.merge(de.tipau.promille.TabularFigures)
+                style = AppText.headline.merge(TabularFigures)
             )
             if (unit != null) {
                 Spacer(Modifier.width(2.dp))
@@ -809,7 +808,7 @@ private fun StatBlock(value: String, unit: String?, label: String, modifier: Mod
                     // iOS: .appCaption (HomeView.swift:2986).
                     text = unit,
                     color = AppColors.textDim,
-                    style = de.tipau.promille.AppText.caption,
+                    style = AppText.caption,
                     modifier = Modifier.padding(bottom = 2.dp)
                 )
             }
@@ -818,7 +817,7 @@ private fun StatBlock(value: String, unit: String?, label: String, modifier: Mod
             // iOS: .appMicro (HomeView.swift:2990).
             text = label,
             color = AppColors.textDim,
-            style = de.tipau.promille.AppText.micro
+            style = AppText.micro
         )
     }
 }
@@ -857,19 +856,17 @@ fun WeeklyLimitCard(used: Int, limit: Int) {
         verticalArrangement = Arrangement.spacedBy(10.dp),
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
-            .background(AppColors.card)
-            .border(0.5.dp, AppColors.border, RoundedCornerShape(16.dp))
+            .homeCard(16.dp)
             .padding(horizontal = 16.dp, vertical = 14.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             // iOS: .appMicro (HomeView.swift:2808).
-            Text(caption, color = AppColors.textDim, style = de.tipau.promille.AppText.micro, modifier = Modifier.weight(1f))
+            Text(caption, color = AppColors.textDim, style = AppText.micro, modifier = Modifier.weight(1f))
             // iOS: .appCaptionBold with monospacedDigit (HomeView.swift:2812).
             Text(
                 "$used/$limit Drinks",
                 color = tint,
-                style = de.tipau.promille.AppText.captionBold.merge(de.tipau.promille.TabularFigures)
+                style = AppText.captionBold.merge(TabularFigures)
             )
         }
         Box(
@@ -916,7 +913,7 @@ private fun FlyUpPlusOne(trigger: Int) {
         Text(
             text = "+1",
             color = AppColors.accent,
-            style = de.tipau.promille.AppText.captionBold,
+            style = AppText.captionBold,
             modifier = Modifier
                 .offset(y = offsetY.value.dp)
                 .graphicsLayer { this.alpha = alpha.value }
@@ -935,7 +932,7 @@ private fun QuickDrinkChip(
     onLongPress: () -> Unit
 ) {
     var addTrigger by remember { mutableIntStateOf(0) }
-    val haptics = de.tipau.promille.ui.components.rememberHapticManager()
+    val haptics = rememberHapticManager()
 
     Box(contentAlignment = Alignment.TopCenter) {
         Row(
@@ -966,7 +963,7 @@ private fun QuickDrinkChip(
             )
             Spacer(Modifier.width(8.dp))
             // iOS: .appCaption (HomeView.swift:2424).
-            Text(template.name, color = AppColors.text, style = de.tipau.promille.AppText.caption, maxLines = 1)
+            Text(template.name, color = AppColors.text, style = AppText.caption, maxLines = 1)
         }
 
         FlyUpPlusOne(trigger = addTrigger)
@@ -1010,10 +1007,10 @@ fun SafetyActionsCard(
     onToggleSOS: () -> Unit
 ) {
     var showSOSConfirm by remember { mutableStateOf(false) }
-    val haptics = de.tipau.promille.ui.components.rememberHapticManager()
+    val haptics = rememberHapticManager()
 
     if (showSOSConfirm) {
-        de.tipau.promille.ui.components.AppAlertDialog(
+        AppAlertDialog(
             onDismissRequest = { showSOSConfirm = false },
             title = if (sosActive) "SOS beenden?" else "SOS an deine Freunde senden?",
             text = if (sosActive) "Deine Freunde sehen dann kein SOS mehr."
@@ -1058,7 +1055,7 @@ fun SafetyActionsCard(
                         // iOS: .appCaptionBold (SemiBold, not Bold).
                         text = "Fahrt rufen",
                         color = AppColors.background,
-                        style = de.tipau.promille.AppText.captionBold
+                        style = AppText.captionBold
                     )
                 }
             }
@@ -1090,7 +1087,7 @@ fun SafetyActionsCard(
                         // iOS: .appCaptionBold (SemiBold, not Bold).
                         text = if (sosActive) "SOS aktiv" else "SOS",
                         color = AppColors.statusRed,
-                        style = de.tipau.promille.AppText.captionBold
+                        style = AppText.captionBold
                     )
                 }
             }
@@ -1116,10 +1113,10 @@ fun AchievementToast(title: String, modifier: Modifier = Modifier) {
             Text(
                 "Achievement freigeschaltet",
                 color = AppColors.accent,
-                style = de.tipau.promille.AppText.micro
+                style = AppText.micro
             )
             // iOS: .appCaptionBold (HomeView.swift:2722).
-            Text(title, color = AppColors.text, style = de.tipau.promille.AppText.captionBold)
+            Text(title, color = AppColors.text, style = AppText.captionBold)
         }
     }
 }
@@ -1135,9 +1132,7 @@ fun MealActionCard(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
-            .background(AppColors.card)
-            .border(0.5.dp, AppColors.border, RoundedCornerShape(16.dp))
+            .homeCard(16.dp)
             .clickable(onClick = onClick)
             .padding(15.dp)
     ) {
@@ -1169,13 +1164,13 @@ fun MealActionCard(
                 Text(
                     text = "Essen protokollieren",
                     color = AppColors.text,
-                    style = de.tipau.promille.AppText.bodyBold
+                    style = AppText.bodyBold
                 )
                 // iOS: .appCaption (HomeView.swift:2032).
                 Text(
                     text = lastMealSubtitle ?: "Wirkt nur auf noch nicht aufgenommenen Alkohol",
                     color = AppColors.textDim,
-                    style = de.tipau.promille.AppText.caption
+                    style = AppText.caption
                 )
             }
 
@@ -1214,9 +1209,7 @@ fun BreathalyzerCard(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
-            .background(AppColors.card)
-            .border(0.5.dp, AppColors.border, RoundedCornerShape(16.dp))
+            .homeCard(16.dp)
             .clickable(onClick = onClick)
             .padding(15.dp)
     ) {
@@ -1248,13 +1241,13 @@ fun BreathalyzerCard(
                 Text(
                     text = "Breathalyser-Messung",
                     color = AppColors.text,
-                    style = de.tipau.promille.AppText.bodyBold
+                    style = AppText.bodyBold
                 )
                 // iOS: .appCaption (HomeView.swift:2133).
                 Text(
                     text = latestReadingText ?: "Orientierungsbereich der Schätzung: $estimateRange",
                     color = AppColors.textDim,
-                    style = de.tipau.promille.AppText.caption
+                    style = AppText.caption
                 )
             }
 
@@ -1290,9 +1283,7 @@ fun VomitActionCard(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(14.dp))
-                .background(AppColors.card)
-                .border(0.5.dp, AppColors.border, RoundedCornerShape(14.dp))
+                .homeCard(14.dp)
                 .padding(14.dp)
         ) {
             Row(
@@ -1323,13 +1314,13 @@ fun VomitActionCard(
                     Text(
                         text = if (vomitCount == 0) "Übergeben loggen" else "$vomitCount× geloggt",
                         color = AppColors.text,
-                        style = de.tipau.promille.AppText.body
+                        style = AppText.body
                     )
                     // iOS: .appMicro (HomeView.swift:2245).
                     Text(
                         text = "Entfernt noch nicht aufgenommenen Alkohol aus dem Magen",
                         color = AppColors.textMuted,
-                        style = de.tipau.promille.AppText.micro,
+                        style = AppText.micro,
                         maxLines = 2
                     )
                 }
@@ -1385,9 +1376,7 @@ fun DrinkHistorySection(
 ) {
     var showsAllDrinks by remember { mutableStateOf(false) }
     val newestFirst = remember(drinks) { drinks.reversed() }
-    val recent = remember(newestFirst, showsAllDrinks) {
-        if (showsAllDrinks) newestFirst else newestFirst.take(4)
-    }
+    val recent = if (showsAllDrinks) newestFirst else newestFirst.take(4)
 
     Column(
         modifier = modifier.fillMaxWidth(),
@@ -1404,7 +1393,7 @@ fun DrinkHistorySection(
             Text(
                 text = "$count Drink${if (count == 1) "" else "s"}",
                 color = AppColors.textDim,
-                style = de.tipau.promille.AppText.caption
+                style = AppText.caption
             )
         }
 
@@ -1438,7 +1427,7 @@ fun DrinkHistorySection(
                     Text(
                         text = if (showsAllDrinks) "Weniger anzeigen" else "Noch ${drinks.size - 4} anzeigen",
                         color = AppColors.accent,
-                        style = de.tipau.promille.AppText.captionBold
+                        style = AppText.captionBold
                     )
                     Icon(
                         painter = if (showsAllDrinks) AppIcons.ChevronUp else AppIcons.ChevronDown,
@@ -1457,7 +1446,7 @@ fun DrinkHistorySection(
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun DrinkRowView(
+private fun DrinkRowView(
     drink: Drink,
     stomachStatus: StomachStatus,
     onEdit: () -> Unit,
@@ -1467,37 +1456,32 @@ fun DrinkRowView(
     modifier: Modifier = Modifier
 ) {
     val timeFormatter = remember {
-        java.time.format.DateTimeFormatter.ofPattern("HH:mm", Locale.GERMAN).withZone(ZoneId.systemDefault())
+        DateTimeFormatter.ofPattern("HH:mm", Locale.GERMAN).withZone(ZoneId.systemDefault())
     }
     val nowSeconds = System.currentTimeMillis() / 1000
-    val pace = remember { de.tipau.promille.bac.DrinkPaceMemory.disabled() }
+    val pace = remember { DrinkPaceMemory.disabled() }
     val timing = remember(drink, stomachStatus) {
-        de.tipau.promille.bac.DrinkTiming.of(drink, stomachStatus, pace)
+        DrinkTiming.of(drink, stomachStatus, pace)
     }
 
     val startTimeStr = remember(drink.timestampEpochSeconds) {
-        timeFormatter.format(java.time.Instant.ofEpochSecond(drink.timestampEpochSeconds))
+        timeFormatter.format(Instant.ofEpochSecond(drink.timestampEpochSeconds))
     }
     val finishedTimeStr = remember(timing.drinkingFinishedAt) {
-        timeFormatter.format(java.time.Instant.ofEpochSecond(timing.drinkingFinishedAt))
+        timeFormatter.format(Instant.ofEpochSecond(timing.drinkingFinishedAt))
     }
     val absorptionTimeStr = remember(timing.absorptionFinishedAt) {
-        timeFormatter.format(java.time.Instant.ofEpochSecond(timing.absorptionFinishedAt))
+        timeFormatter.format(Instant.ofEpochSecond(timing.absorptionFinishedAt))
     }
     val isStillDrinking = nowSeconds < timing.drinkingFinishedAt
 
-    val density = LocalDensity.current
-    val thresholdPx = with(density) { 72.dp.toPx() }
-    val maxDragPx = with(density) { 110.dp.toPx() }
-    val haptics = de.tipau.promille.ui.components.rememberHapticManager()
-    val offsetX = remember { Animatable(0f) }
-    val coroutineScope = rememberCoroutineScope()
+    val haptics = rememberHapticManager()
 
     var showDeleteConfirm by remember { mutableStateOf(false) }
     var showContextMenu by remember { mutableStateOf(false) }
 
     if (showDeleteConfirm) {
-        de.tipau.promille.ui.components.AppAlertDialog(
+        AppAlertDialog(
             onDismissRequest = { showDeleteConfirm = false },
             title = "Drink löschen?",
             text = "\"${drink.name}\" wirklich aus der Liste entfernen?",
@@ -1533,12 +1517,12 @@ fun DrinkRowView(
                 )
                 .padding(12.dp)
         ) {
-            de.tipau.promille.ui.components.AppDropdownMenu(
+            AppDropdownMenu(
                 expanded = showContextMenu,
                 onDismissRequest = { showContextMenu = false }
             ) {
                 DropdownMenuItem(
-                    text = { Text("Bearbeiten", style = de.tipau.promille.AppText.body) },
+                    text = { Text("Bearbeiten", style = AppText.body) },
                     leadingIcon = {
                         Icon(painter = AppIcons.Pencil, contentDescription = null, tint = AppColors.text, modifier = Modifier.size(18.dp))
                     },
@@ -1548,7 +1532,7 @@ fun DrinkRowView(
                     }
                 )
                 DropdownMenuItem(
-                    text = { Text("Nochmal trinken (+1)", style = de.tipau.promille.AppText.body) },
+                    text = { Text("Nochmal trinken (+1)", style = AppText.body) },
                     leadingIcon = {
                         Icon(painter = AppIcons.Copy, contentDescription = null, tint = AppColors.statusGreen, modifier = Modifier.size(18.dp))
                     },
@@ -1560,7 +1544,7 @@ fun DrinkRowView(
                 )
                 if (isStillDrinking) {
                     DropdownMenuItem(
-                        text = { Text("Ausgetrunken", style = de.tipau.promille.AppText.body) },
+                        text = { Text("Ausgetrunken", style = AppText.body) },
                         leadingIcon = {
                             Icon(painter = AppIcons.Check, contentDescription = null, tint = AppColors.accent, modifier = Modifier.size(18.dp))
                         },
@@ -1573,7 +1557,7 @@ fun DrinkRowView(
                 }
                 HorizontalDivider(color = AppColors.border.copy(alpha = 0.5f), thickness = 0.5.dp)
                 DropdownMenuItem(
-                    text = { Text("Löschen", style = de.tipau.promille.AppText.bodyBold, color = AppColors.statusRed) },
+                    text = { Text("Löschen", style = AppText.bodyBold, color = AppColors.statusRed) },
                     leadingIcon = {
                         Icon(painter = AppIcons.Trash, contentDescription = null, tint = AppColors.statusRed, modifier = Modifier.size(18.dp))
                     },
@@ -1612,15 +1596,15 @@ fun DrinkRowView(
                     Text(
                         text = drink.name,
                         color = AppColors.text,
-                        style = de.tipau.promille.AppText.bodyBold,
+                        style = AppText.bodyBold,
                         maxLines = 1,
-                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                        overflow = TextOverflow.Ellipsis
                     )
                     // iOS: .appMicro (HomeView.swift:2570).
                     Text(
                         text = "${drink.volumeML.toInt()} ml · ${String.format(Locale.GERMANY, "%.1f", drink.abv)} % · ${drink.calories} kcal",
                         color = AppColors.textDim,
-                        style = de.tipau.promille.AppText.micro
+                        style = AppText.micro
                     )
                 }
 
@@ -1637,20 +1621,20 @@ fun DrinkRowView(
                         Text(
                             text = startTimeStr,
                             color = AppColors.textMuted,
-                            style = de.tipau.promille.AppText.micro
+                            style = AppText.micro
                         )
                         // iOS: .appMicro (HomeView.swift:2582).
                         Text(
                             text = "bis $finishedTimeStr",
                             color = AppColors.textMuted,
-                            style = de.tipau.promille.AppText.micro
+                            style = AppText.micro
                         )
                         if (timing.absorptionFinishedAt - timing.drinkingFinishedAt > 60) {
                             // iOS: .appMicro (HomeView.swift:2586).
                             Text(
                                 text = "Aufnahme bis $absorptionTimeStr",
                                 color = AppColors.textMuted,
-                                style = de.tipau.promille.AppText.micro
+                                style = AppText.micro
                             )
                         }
                     }
