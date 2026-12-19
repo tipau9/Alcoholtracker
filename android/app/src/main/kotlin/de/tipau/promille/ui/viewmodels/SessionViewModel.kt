@@ -19,6 +19,7 @@ import de.tipau.promille.service.NotificationService
 import de.tipau.promille.sync.BACPublisher
 import de.tipau.promille.sync.JamService
 import de.tipau.promille.ui.screens.home.HomeWidgetType
+import de.tipau.promille.ui.screens.quickadd.PeakRise
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
@@ -352,24 +353,17 @@ class SessionViewModel(
         count.toDouble() * vol
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0.0)
 
+    // How much the sips raise the BAC peak, on the live session curve, as if
+    // committed now: same ml, ABV, category and measured duration commitSips
+    // logs. The old sober single-drink peak with a fixed 15 min read 0 for the
+    // first few sips of a spirit.
     val sipPromille: StateFlow<Double> = combine(
-        activeSipDrink, sipTotalML, profileEntity, stomachStatus
-    ) { drink, totalMl, profileEnt, stomach ->
-        if (drink == null || profileEnt == null || totalMl <= 0) return@combine 0.0
-        val profile = UserProfileRepository.toProfile(profileEnt)
-        val input = DrinkInput(
-            offsetMinutes = 0.0,
-            volumeML = totalMl,
-            abv = drink.abv,
-            category = DrinkCategory.from(drink.categoryRaw),
-            drinkDurationMinutes = 15.0
-        )
-        BacCalculator.projectedPeak(
-            drink = input,
-            profile = profile,
-            stomach = stomach,
-            conservative = profile.conservativeForApp
-        )
+        activeSipDrink, sipTotalML, projection
+    ) { drink, totalMl, proj ->
+        if (drink == null || proj == null || totalMl <= 0) return@combine 0.0
+        val start = sipCounterStartTime ?: (System.currentTimeMillis() / 1000)
+        val minutes = maxOf(1.0, (System.currentTimeMillis() / 1000 - start) / 60.0)
+        PeakRise(proj).ofNewDrink(totalMl, drink.abv, DrinkCategory.from(drink.categoryRaw), minutes) ?: 0.0
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0.0)
 
     init {

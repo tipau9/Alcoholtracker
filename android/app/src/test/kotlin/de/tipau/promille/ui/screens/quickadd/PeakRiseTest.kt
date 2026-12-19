@@ -63,6 +63,18 @@ class PeakRiseTest {
         assertTrue(peak >= s.peakBac(), "peak $peak below earlier ${s.peakBac()}")
     }
 
+    // Reported: 12 ml sips at 37,5 % read 0 for three sips, then 0,04, 0,09.
+    @Test
+    fun everySipShows() {
+        val pr = PeakRise(session(), now)
+        var last = 0.0
+        for (sips in 1..5) {
+            val v = pr.ofNewDrink(sips * 12.0, 37.5, DrinkCategory.SPIRITS, 1.0)!!
+            assertTrue(v >= 0.005 && v > last, "$sips sips: $v (before $last)")
+            last = v
+        }
+    }
+
     @Test
     fun editedDrinkMatchesItsOwnPeak() {
         val d = amstel(now)
