@@ -292,6 +292,7 @@ fun QuickAddSheet(
     if (showQuickMix) {
         QuickMixSheet(
             templates = allTemplates,
+            peakRise = peakRise,
             onAdd = { drink ->
                 showQuickMix = false
                 onDrinkAdded(drink)

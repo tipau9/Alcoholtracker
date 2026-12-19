@@ -26,7 +26,21 @@ class PeakRise(
         abv: Double,
         category: DrinkCategory,
         durationMinutes: Double = 0.0
-    ): Double? {
+    ): Double? = withDrink(volumeML, abv, category, durationMinutes)
+        ?.let { (futurePeak(it) - baseline).coerceAtLeast(0.0) }
+
+    /**
+     * Highest BAC of the whole session once this drink is in: the number History
+     * shows for the day afterwards (an earlier, higher peak tonight included).
+     */
+    fun sessionPeakWith(
+        volumeML: Double,
+        abv: Double,
+        category: DrinkCategory,
+        durationMinutes: Double = 0.0
+    ): Double? = withDrink(volumeML, abv, category, durationMinutes)?.peakBac()
+
+    private fun withDrink(volumeML: Double, abv: Double, category: DrinkCategory, durationMinutes: Double): BacProjectionInput? {
         if (volumeML <= 0.0 || abv <= 0.0) return null
         val drink = Drink(
             name = "preview",
@@ -36,7 +50,7 @@ class PeakRise(
             timestampEpochSeconds = nowEpochSeconds,
             drinkDurationMinutes = durationMinutes
         )
-        return (futurePeak(session.copy(drinks = session.drinks + drink)) - baseline).coerceAtLeast(0.0)
+        return session.copy(drinks = session.drinks + drink)
     }
 
     // Only the peak still ahead counts: a higher one earlier tonight is history.

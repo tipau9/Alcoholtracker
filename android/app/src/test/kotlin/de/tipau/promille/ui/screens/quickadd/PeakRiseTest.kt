@@ -44,6 +44,25 @@ class PeakRiseTest {
         assertTrue(rise > 0.05 && rise < 0.21, "rise $rise")
     }
 
+    // Quick Mix: 200 ml at 25 % vodka (40 %) = 10 % vol, logged as MIXED.
+    @Test
+    fun mixPeakIsWhatHistoryShows() {
+        val pr = PeakRise(session(), now)
+        val peak = pr.sessionPeakWith(200.0, 10.0, DrinkCategory.MIXED)!!
+        val logged = Drink(id = "mix", name = "Vodka + Cola", volumeML = 200.0, abv = 10.0, category = DrinkCategory.MIXED, timestampEpochSeconds = now)
+        val history = DayStats(LocalDate.now(), listOf(logged)).peakBAC(body)
+        assertTrue(abs(peak - history) < 1e-9, "peak $peak vs history $history")
+        assertTrue(abs(pr.ofNewDrink(200.0, 10.0, DrinkCategory.MIXED)!! - peak) < 0.01)
+    }
+
+    @Test
+    fun earlierHigherPeakStaysInSessionPeak() {
+        val early = (0 until 4).map { amstel(now - 4 * 3600 + it * 900L) }.toTypedArray()
+        val s = session(*early)
+        val peak = PeakRise(s, now).sessionPeakWith(200.0, 10.0, DrinkCategory.MIXED)!!
+        assertTrue(peak >= s.peakBac(), "peak $peak below earlier ${s.peakBac()}")
+    }
+
     @Test
     fun editedDrinkMatchesItsOwnPeak() {
         val d = amstel(now)

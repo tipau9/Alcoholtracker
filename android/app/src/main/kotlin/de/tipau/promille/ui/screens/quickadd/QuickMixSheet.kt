@@ -64,6 +64,7 @@ import java.util.UUID
 @Composable
 fun QuickMixSheet(
     templates: List<DrinkTemplateEntity>,
+    peakRise: PeakRise?,
     onAdd: (DrinkEntity) -> Unit,
     onDismiss: () -> Unit,
     supabase: SupabaseService? = null,
@@ -124,6 +125,15 @@ fun QuickMixSheet(
     }
 
     val canAdd = selectedSpirit != null && selectedMixer != null
+
+    // Same volume, ABV and category the "Hinzufügen" button logs below, so the
+    // preview is exactly what the live curve and History will show.
+    val mixRise = remember(peakRise, totalVolumeMl, effectiveABV) {
+        peakRise?.ofNewDrink(totalVolumeMl, effectiveABV, DrinkCategory.MIXED)
+    }
+    val mixPeak = remember(peakRise, totalVolumeMl, effectiveABV) {
+        peakRise?.sessionPeakWith(totalVolumeMl, effectiveABV, DrinkCategory.MIXED)
+    }
 
     fun shareMix() {
         val spirit = selectedSpirit ?: return
@@ -265,6 +275,26 @@ fun QuickMixSheet(
                             color = AppColors.textDim,
                             style = de.tipau.promille.AppText.captionBold
                         )
+                    }
+
+                    // BAC badge: rise of the peak, and the session peak History will show.
+                    if (mixRise != null && mixPeak != null) {
+                        Row(
+                            modifier = Modifier
+                                .clip(CircleShape)
+                                .background(AppColors.card)
+                                .border(0.5.dp, AppColors.border, CircleShape)
+                                .padding(horizontal = 12.dp, vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            Icon(de.tipau.promille.ui.components.AppIcons.Gauge, null, tint = AppColors.statusOrange, modifier = Modifier.size(14.dp))
+                            Text(
+                                text = String.format(Locale.GERMANY, "+%.2f ‰ · Peak %.2f ‰", mixRise, mixPeak),
+                                color = AppColors.statusOrange,
+                                style = de.tipau.promille.AppText.captionBold.merge(de.tipau.promille.TabularFigures)
+                            )
+                        }
                     }
                 }
             }
