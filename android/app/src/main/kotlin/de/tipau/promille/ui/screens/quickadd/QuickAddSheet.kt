@@ -39,6 +39,7 @@ import de.tipau.promille.AppColors
 import de.tipau.promille.R
 import de.tipau.promille.bac.BacCalculator
 import de.tipau.promille.bac.DrinkCategory
+import de.tipau.promille.bac.DrinkDurationEstimator
 import de.tipau.promille.bac.DrinkInput
 import de.tipau.promille.bac.Profile
 import de.tipau.promille.data.CustomMixDao
@@ -1439,13 +1440,17 @@ internal fun projectedPeakFor(
     drinkDurationMinutes: Double = 0.0
 ): Double? {
     if (profile == null || volumeML <= 0.0 || abv <= 0.0) return null
+    // 0 means "auto" (Drink.drinkDurationMinutes); the engine requires a positive
+    // span, so resolve it the way a logged drink does.
+    val duration = if (drinkDurationMinutes > 0.0) drinkDurationMinutes
+        else DrinkDurationEstimator.estimate(category, volumeML)
     return BacCalculator.projectedPeak(
         drink = DrinkInput(
             offsetMinutes = 0.0,
             volumeML = volumeML,
             abv = abv,
             category = category,
-            drinkDurationMinutes = drinkDurationMinutes
+            drinkDurationMinutes = duration
         ),
         profile = profile,
         stomach = profile.defaultStomachStatus,

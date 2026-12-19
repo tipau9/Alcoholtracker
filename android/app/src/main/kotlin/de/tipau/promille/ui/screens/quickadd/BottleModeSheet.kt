@@ -529,7 +529,8 @@ private fun BottleLevelContent(
                         de.tipau.promille.ui.components.AppSlider(
                             value = startLevel.toFloat(),
                             onValueChange = {
-                                startLevel = it.toDouble()
+                                // Whole percent, so the label, ml values and level buttons agree.
+                                startLevel = Math.round(it * 100) / 100.0
                                 if (currentLevel > startLevel) currentLevel = startLevel
                             },
                             valueRange = 0.01f..1f
