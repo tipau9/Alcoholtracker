@@ -523,6 +523,18 @@ private fun BottleLevelContent(
                             )
                         }
 
+                        // Same control as "Jetzt ist sie...". Floor 1 %: a bottle that
+                        // was already empty has nothing left to drink. Dragging below
+                        // the current level pulls it down, like the buttons below.
+                        de.tipau.promille.ui.components.AppSlider(
+                            value = startLevel.toFloat(),
+                            onValueChange = {
+                                startLevel = it.toDouble()
+                                if (currentLevel > startLevel) currentLevel = startLevel
+                            },
+                            valueRange = 0.01f..1f
+                        )
+
                         LevelButtonRow(
                             levels = listOf(1.0, 0.75, 0.5, 0.25),
                             selected = startLevel,
