@@ -25,7 +25,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import de.tipau.promille.AppColors
 import de.tipau.promille.bac.*
-import de.tipau.promille.ui.screens.quickadd.addedBacFor
+import de.tipau.promille.ui.screens.quickadd.PeakRise
 import de.tipau.promille.ui.components.DrinkIconView
 import de.tipau.promille.ui.components.DurationChipRow
 import de.tipau.promille.ui.components.PrimaryButton
@@ -46,7 +46,8 @@ import kotlin.math.roundToInt
 @Composable
 fun DrinkEditSheet(
     drink: Drink,
-    profile: Profile?,
+    /** The drinks this one belongs to plus the body; null hides the "+x ‰" preview. */
+    bacContext: BacProjectionInput?,
     onDismiss: () -> Unit,
     onSave: (volume: Double, timestampSeconds: Long, durationMinutes: Double) -> Unit,
     onDuplicate: (() -> Unit)? = null,
@@ -79,7 +80,7 @@ fun DrinkEditSheet(
 
     // Only the absorption-end clock may fall back to a default body; the
     // "+x ‰" preview is hidden instead, so it never shows someone else's number.
-    val timingProfile = profile ?: Profile.DEFAULT
+    val timingProfile = bacContext?.profile ?: Profile.DEFAULT
 
     val autoDurationMinutes = remember(drink.category, volume) {
         DrinkDurationEstimator.estimate(drink.category, volume)
@@ -112,8 +113,13 @@ fun DrinkEditSheet(
         timeFormatter.format(Instant.ofEpochSecond(endSec))
     }
 
-    val bacContribution = remember(volume, drink.abv, profile) {
-        if (!isValid) null else addedBacFor(volume, drink.abv, profile)
+    val bacContribution = remember(volume, durationMinutes, timestampSeconds, bacContext) {
+        if (!isValid || bacContext == null) null
+        else PeakRise.ofExisting(
+            bacContext,
+            original = drink,
+            edited = drink.copy(volumeML = volume, timestampEpochSeconds = timestampSeconds, drinkDurationMinutes = durationMinutes)
+        )
     }
 
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)

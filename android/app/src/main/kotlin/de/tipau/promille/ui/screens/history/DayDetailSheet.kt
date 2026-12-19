@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import de.tipau.promille.AppColors
 import de.tipau.promille.R
+import de.tipau.promille.bac.BacProjectionInput
 import de.tipau.promille.bac.BacStatus
 import de.tipau.promille.bac.HangoverLevel
 import de.tipau.promille.bac.HangoverPredictor
@@ -626,7 +627,9 @@ fun DayDetailSheet(
     editingDrink?.let { drinkToEdit ->
         de.tipau.promille.ui.screens.home.DrinkEditSheet(
             drink = drinkToEdit,
-            profile = profile,
+            bacContext = profile?.let {
+                BacProjectionInput(dayStats.drinks, it, it.defaultStomachStatus, it.conservativeForApp)
+            },
             onDismiss = { editingDrink = null },
             onSave = { volume, timestampSeconds, durationMinutes ->
                 onUpdateDrink?.invoke(drinkToEdit, volume, timestampSeconds, durationMinutes)

@@ -1,0 +1,54 @@
+package de.tipau.promille.ui.screens.quickadd
+
+import de.tipau.promille.bac.BacProjectionInput
+import de.tipau.promille.bac.Drink
+import de.tipau.promille.bac.DrinkCategory
+import de.tipau.promille.bac.Gender
+import de.tipau.promille.bac.Profile
+import de.tipau.promille.bac.StomachStatus
+import de.tipau.promille.ui.viewmodels.DayStats
+import java.time.LocalDate
+import kotlin.math.abs
+import kotlin.test.Test
+import kotlin.test.assertTrue
+
+class PeakRiseTest {
+    private val now = 1_800_000_000L
+    private val body = Profile(
+        weightKg = 87.0, heightCm = 195.0, age = 18, gender = Gender.MALE,
+        conservativeEverywhere = true, defaultStomachStatus = StomachStatus.LIGHT
+    )
+    private fun session(vararg drinks: Drink) =
+        BacProjectionInput(drinks.toList(), body, StomachStatus.LIGHT, body.conservativeForApp)
+    private fun amstel(at: Long) =
+        Drink(id = "a$at", name = "Amstel", volumeML = 330.0, abv = 5.0, category = DrinkCategory.BEER, timestampEpochSeconds = at)
+
+    // Reported: preview said +0,21 for one Amstel, History then showed 0,10.
+    @Test
+    fun soberPreviewMatchesHistoryPeak() {
+        val preview = PeakRise(session(), now).ofNewDrink(330.0, 5.0, DrinkCategory.BEER)!!
+        val history = DayStats(LocalDate.now(), listOf(amstel(now))).peakBAC(body)
+        assertTrue(abs(preview - history) < 0.01, "preview $preview vs history $history")
+    }
+
+    @Test
+    fun soberShotIsStillVisible() {
+        val shot = PeakRise(session(), now).ofNewDrink(20.0, 40.0, DrinkCategory.SHOT)!!
+        assertTrue(shot > 0.005, "shot $shot")
+    }
+
+    @Test
+    fun midSessionRiseIsRealButBelowTheDose() {
+        val s = session(amstel(now - 3600), amstel(now - 1800))
+        val rise = PeakRise(s, now).ofNewDrink(330.0, 5.0, DrinkCategory.BEER)!!
+        assertTrue(rise > 0.05 && rise < 0.21, "rise $rise")
+    }
+
+    @Test
+    fun editedDrinkMatchesItsOwnPeak() {
+        val d = amstel(now)
+        val rise = PeakRise.ofExisting(session(d), d, d)
+        val history = DayStats(LocalDate.now(), listOf(d)).peakBAC(body)
+        assertTrue(abs(rise - history) < 1e-9, "rise $rise vs history $history")
+    }
+}

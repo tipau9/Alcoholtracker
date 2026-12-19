@@ -46,7 +46,6 @@ import de.tipau.promille.ui.components.SectionLabel
 import de.tipau.promille.ui.components.TimeWheelPicker
 import de.tipau.promille.ui.components.DurationChipRow
 import de.tipau.promille.bac.DrinkCategory
-import de.tipau.promille.bac.Profile
 import de.tipau.promille.bac.DrinkDurationEstimator
 import de.tipau.promille.bac.BacCalculator
 import de.tipau.promille.bac.StomachStatus
@@ -164,7 +163,7 @@ object ServingSizeCatalog {
 @Composable
 fun AmountInputSheet(
     template: DrinkTemplateEntity,
-    profile: Profile?,
+    peakRise: PeakRise?,
     onDismiss: () -> Unit,
     onDrinkAdded: (DrinkEntity) -> Unit
 ) {
@@ -524,8 +523,8 @@ fun AmountInputSheet(
 
             // Sektion PROGNOSE (Geschätzte Wirkung)
             // iOS: AmountInputSheet.swift:58 bacContribution.
-            val projectedPeak = remember(volume, template.abv, profile) {
-                addedBacFor(volume, template.abv, profile)
+            val projectedPeak = remember(volume, template.abv, template.categoryRaw, durationMinutes, peakRise) {
+                peakRise?.ofNewDrink(volume, template.abv, DrinkCategory.from(template.categoryRaw), durationMinutes)
             }
 
             if (projectedPeak != null) Row(
