@@ -227,7 +227,8 @@ private fun BottleTemplatePickerContent(
                             .background(AppColors.accent.copy(alpha = 0.1f)),
                         contentAlignment = Alignment.Center
                     ) {
-                        androidx.compose.material3.Icon(de.tipau.promille.ui.components.AppIcons.Bottle, null, tint = AppColors.accent, modifier = Modifier.size(20.dp))
+                        // iOS: BottleModeSheet.swift:133 DrinkIconView(template:size: 16).
+                        de.tipau.promille.ui.components.DrinkIconView(template = template, size = 16.dp, tint = AppColors.accent)
                     }
 
                     Spacer(Modifier.width(14.dp))
