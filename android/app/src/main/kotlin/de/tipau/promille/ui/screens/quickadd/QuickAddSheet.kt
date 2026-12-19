@@ -39,8 +39,6 @@ import de.tipau.promille.AppColors
 import de.tipau.promille.R
 import de.tipau.promille.bac.BacCalculator
 import de.tipau.promille.bac.DrinkCategory
-import de.tipau.promille.bac.DrinkDurationEstimator
-import de.tipau.promille.bac.DrinkInput
 import de.tipau.promille.bac.Profile
 import de.tipau.promille.data.CustomMixDao
 import de.tipau.promille.data.DrinkEntity
@@ -1031,7 +1029,7 @@ private fun QAFavoriteCard(
     onLongPress: () -> Unit
 ) {
     val estimatedBac = remember(template.volume, template.abv, template.categoryRaw, profile) {
-        projectedPeakFor(template.volume, template.abv, DrinkCategory.from(template.categoryRaw), profile)
+        addedBacFor(template.volume, template.abv, profile)
     }
     val haptics = de.tipau.promille.ui.components.rememberHapticManager()
 
@@ -1144,7 +1142,7 @@ private fun QADrinkRow(
     onTuneClick: () -> Unit
 ) {
     val estimatedBac = remember(template.volume, template.abv, template.categoryRaw, profile) {
-        projectedPeakFor(template.volume, template.abv, DrinkCategory.from(template.categoryRaw), profile)
+        addedBacFor(template.volume, template.abv, profile)
     }
     val haptics = de.tipau.promille.ui.components.rememberHapticManager()
 
@@ -1283,7 +1281,7 @@ private fun CustomBrandSheet(
     val volume = volumeText.toDoubleOrNull() ?: 0.0
     val abv = abvText.replace(',', '.').toDoubleOrNull() ?: 0.0
     val isValid = name.isNotBlank() && volume > 0 && abv > 0 && abv <= 96
-    val estimatedBac = projectedPeakFor(volume, abv, DrinkCategory.from("other"), profile)
+    val estimatedBac = addedBacFor(volume, abv, profile)
 
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
@@ -1426,34 +1424,20 @@ private fun CustomBrandSheet(
 }
 
 /**
- * Peak BAC this drink adds for the user's own body (weight, height, age, sex via
- * Watson r; their elimination rate, default stomach and conservative setting), as
- * the live curve will actually reach it. Null without a profile or a dose: a
- * placeholder body would show a confidently wrong number.
- * iOS: QuickAddSheet.swift:497 bacContribution(for:profile:).
+ * What this drink adds on top of the current BAC for the user's own body
+ * (Watson r from weight, height, age, sex; default stomach; conservative mode):
+ * absorbed dose = Widmark x resorption deficit. Elimination runs at its fixed
+ * rate whether or not you drink, so it is not charged to the drink; doing that
+ * made shots, wine and small beers read +0,00 and the badge vanished.
+ * Null without a profile or a dose, never a placeholder body.
  */
-internal fun projectedPeakFor(
-    volumeML: Double,
-    abv: Double,
-    category: DrinkCategory,
-    profile: Profile?,
-    drinkDurationMinutes: Double = 0.0
-): Double? {
+internal fun addedBacFor(volumeML: Double, abv: Double, profile: Profile?): Double? {
     if (profile == null || volumeML <= 0.0 || abv <= 0.0) return null
-    // 0 means "auto" (Drink.drinkDurationMinutes); the engine requires a positive
-    // span, so resolve it the way a logged drink does.
-    val duration = if (drinkDurationMinutes > 0.0) drinkDurationMinutes
-        else DrinkDurationEstimator.estimate(category, volumeML)
-    return BacCalculator.projectedPeak(
-        drink = DrinkInput(
-            offsetMinutes = 0.0,
-            volumeML = volumeML,
-            abv = abv,
-            category = category,
-            drinkDurationMinutes = duration
-        ),
-        profile = profile,
-        stomach = profile.defaultStomachStatus,
-        conservative = profile.conservativeForApp
-    )
+    val resorption = if (profile.conservativeForApp) 1.0 else profile.defaultStomachStatus.peakFactor
+    return BacCalculator.bacContribution(
+        volumeML = volumeML,
+        abv = abv,
+        weightKg = profile.validatedWeight,
+        distributionFactor = profile.distributionFactor
+    ) * resorption
 }

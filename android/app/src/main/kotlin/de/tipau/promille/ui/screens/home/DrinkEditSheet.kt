@@ -25,7 +25,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import de.tipau.promille.AppColors
 import de.tipau.promille.bac.*
-import de.tipau.promille.ui.screens.quickadd.projectedPeakFor
+import de.tipau.promille.ui.screens.quickadd.addedBacFor
 import de.tipau.promille.ui.components.DrinkIconView
 import de.tipau.promille.ui.components.DurationChipRow
 import de.tipau.promille.ui.components.PrimaryButton
@@ -112,15 +112,8 @@ fun DrinkEditSheet(
         timeFormatter.format(Instant.ofEpochSecond(endSec))
     }
 
-    val bacContribution = remember(volume, drink.abv, drink.category, durationMinutes, profile) {
-        if (!isValid) null
-        else projectedPeakFor(
-            volumeML = volume,
-            abv = drink.abv,
-            category = drink.category,
-            profile = profile,
-            drinkDurationMinutes = if (effectiveDurationMinutes > 0.0) effectiveDurationMinutes else 15.0
-        )
+    val bacContribution = remember(volume, drink.abv, profile) {
+        if (!isValid) null else addedBacFor(volume, drink.abv, profile)
     }
 
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)

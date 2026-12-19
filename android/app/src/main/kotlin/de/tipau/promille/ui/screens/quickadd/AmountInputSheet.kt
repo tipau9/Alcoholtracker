@@ -524,8 +524,8 @@ fun AmountInputSheet(
 
             // Sektion PROGNOSE (Geschätzte Wirkung)
             // iOS: AmountInputSheet.swift:58 bacContribution.
-            val projectedPeak = remember(volume, template.abv, template.categoryRaw, durationMinutes, profile) {
-                projectedPeakFor(volume, template.abv, DrinkCategory.from(template.categoryRaw), profile, durationMinutes)
+            val projectedPeak = remember(volume, template.abv, profile) {
+                addedBacFor(volume, template.abv, profile)
             }
 
             if (projectedPeak != null) Row(

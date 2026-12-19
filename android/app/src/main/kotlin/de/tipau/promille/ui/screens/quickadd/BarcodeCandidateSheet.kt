@@ -62,8 +62,8 @@ fun BarcodeCandidateSheet(
     }
 
     // iOS: QuickAddSheet.swift:1105.
-    val projectedPeak = remember(volume, abv, category, profile) {
-        projectedPeakFor(volume, abv, category, profile)
+    val projectedPeak = remember(volume, abv, profile) {
+        addedBacFor(volume, abv, profile)
     }
 
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
