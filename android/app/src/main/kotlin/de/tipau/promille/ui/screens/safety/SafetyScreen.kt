@@ -70,6 +70,8 @@ fun SafetyScreen(
     val contactName by viewModel.emergencyContactName.collectAsState()
     val contactPhone by viewModel.emergencyContactPhone.collectAsState()
     val isProbationary by viewModel.isProbationaryDriver.collectAsState()
+    val soberThreshold by viewModel.soberThreshold.collectAsState()
+    val driveLimit by viewModel.driveLimit.collectAsState()
     val drinks by viewModel.domainDrinks.collectAsState()
     val vomits by viewModel.vomitEpochSeconds.collectAsState()
     val meals by viewModel.mealEvents.collectAsState()
@@ -204,7 +206,7 @@ fun SafetyScreen(
                 ) {
                     Column {
                         // Nüchtern Timer Row
-                        val isSoberReady = bac <= 0.01
+                        val isSoberReady = bac <= soberThreshold
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -249,7 +251,7 @@ fun SafetyScreen(
                         )
 
                         // Fahrtauglich Timer Row
-                        val isUnderDriveLimit = if (isProbationary) bac <= 0.01 else bac < 0.5
+                        val isUnderDriveLimit = if (isProbationary) bac <= driveLimit else bac < driveLimit
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
