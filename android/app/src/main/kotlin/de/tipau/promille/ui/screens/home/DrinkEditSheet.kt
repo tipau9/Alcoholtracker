@@ -78,9 +78,8 @@ fun DrinkEditSheet(
         )
     }
 
-    // Only the absorption-end clock may fall back to a default body; the
-    // "+x ‰" preview is hidden instead, so it never shows someone else's number.
-    val timingProfile = bacContext?.profile ?: Profile.DEFAULT
+    // The stomach the drink's own day or session uses; only the clock falls back.
+    val stomach = bacContext?.stomachStatus ?: StomachStatus.LIGHT
 
     val autoDurationMinutes = remember(drink.category, volume) {
         DrinkDurationEstimator.estimate(drink.category, volume)
@@ -103,11 +102,11 @@ fun DrinkEditSheet(
         timeFormatter.format(Instant.ofEpochSecond(endSec))
     }
 
-    val absorptionEndTimeStr = remember(drink.category, volume, durationMinutes, timestampSeconds, timingProfile) {
+    val absorptionEndTimeStr = remember(drink.category, volume, durationMinutes, timestampSeconds, stomach) {
         val windowMin = BacCalculator.absorptionWindowMinutes(
             category = drink.category,
             drinkDurationMinutes = if (effectiveDurationMinutes > 0.0) effectiveDurationMinutes else 15.0,
-            gastricMinutes = timingProfile.defaultStomachStatus.absorptionMinutes
+            gastricMinutes = stomach.absorptionMinutes
         )
         val endSec = timestampSeconds + (windowMin * 60).toLong()
         timeFormatter.format(Instant.ofEpochSecond(endSec))

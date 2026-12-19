@@ -39,6 +39,7 @@ import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.roundToInt
 import de.tipau.promille.AppSerif
 
 data class BottleSizeOption(val label: String, val volumeML: Double)
@@ -516,7 +517,7 @@ private fun BottleLevelContent(
                             )
                             Text(
                                 // iOS: .system(size: 13, weight: .semibold, design: .serif) (swift:354).
-                                text = "${(startLevel * 100).toInt()}%",
+                                text = "${(startLevel * 100).roundToInt()}%",
                                 color = AppColors.textDim,
                                 fontSize = 13.sp,
                                 fontWeight = FontWeight.SemiBold,
@@ -562,7 +563,7 @@ private fun BottleLevelContent(
                             )
                             Text(
                                 // iOS: .system(size: 13, weight: .semibold, design: .serif) (swift:376).
-                                text = "${(currentLevel * 100).toInt()}%",
+                                text = "${(currentLevel * 100).roundToInt()}%",
                                 color = AppColors.accent,
                                 fontSize = 13.sp,
                                 fontWeight = FontWeight.SemiBold,
@@ -572,7 +573,7 @@ private fun BottleLevelContent(
 
                         de.tipau.promille.ui.components.AppSlider(
                             value = currentLevel.toFloat(),
-                            onValueChange = { currentLevel = min(it.toDouble(), startLevel) },
+                            onValueChange = { currentLevel = min(Math.round(it * 100) / 100.0, startLevel) },
                             valueRange = 0f..startLevel.toFloat().coerceAtLeast(0.01f)
                         )
 
@@ -596,8 +597,8 @@ private fun BottleLevelContent(
                 verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 BottleDetailRow(label = "Flaschengröße", value = "${bottleSize.toInt()} ml")
-                BottleDetailRow(label = "Start", value = "${(startLevel * bottleSize).toInt()} ml (${(startLevel * 100).toInt()}%)")
-                BottleDetailRow(label = "Jetzt", value = "${(currentLevel * bottleSize).toInt()} ml (${(currentLevel * 100).toInt()}%)")
+                BottleDetailRow(label = "Start", value = "${(startLevel * bottleSize).toInt()} ml (${(startLevel * 100).roundToInt()}%)")
+                BottleDetailRow(label = "Jetzt", value = "${(currentLevel * bottleSize).toInt()} ml (${(currentLevel * 100).roundToInt()}%)")
                 BottleDetailRow(label = "Getrunken", value = "${consumedML.toInt()} ml")
             }
         }
@@ -622,7 +623,7 @@ private fun LevelButtonRow(
                 0.5 -> "Halb"
                 0.75 -> "3/4"
                 1.0 -> "Voll"
-                else -> "${(v * 100).toInt()}%"
+                else -> "${(v * 100).roundToInt()}%"
             }
             Box(
                 modifier = Modifier

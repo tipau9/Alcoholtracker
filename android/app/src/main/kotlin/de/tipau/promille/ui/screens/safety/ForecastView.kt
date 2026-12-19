@@ -99,7 +99,7 @@ fun ForecastView(
         BacCalculator.bacContribution(
             volumeML = 330.0,
             abv = 5.0,
-            weightKg = profile.weightKg,
+            weightKg = profile.validatedWeight,
             distributionFactor = profile.distributionFactor
         ).coerceAtLeast(0.01)
     }

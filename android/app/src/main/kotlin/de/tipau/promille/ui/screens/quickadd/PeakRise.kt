@@ -15,7 +15,7 @@ import de.tipau.promille.bac.DrinkCategory
  * session snapshot and call [ofNewDrink] per row.
  */
 class PeakRise(
-    private val session: BacProjectionInput,
+    val session: BacProjectionInput,
     private val nowEpochSeconds: Long = System.currentTimeMillis() / 1000
 ) {
     private val baseline = futurePeak(session)

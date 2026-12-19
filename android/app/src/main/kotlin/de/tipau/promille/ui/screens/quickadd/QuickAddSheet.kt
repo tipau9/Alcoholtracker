@@ -1280,7 +1280,8 @@ private fun CustomBrandSheet(
     val volume = volumeText.toDoubleOrNull() ?: 0.0
     val abv = abvText.replace(',', '.').toDoubleOrNull() ?: 0.0
     val isValid = name.isNotBlank() && volume > 0 && abv > 0 && abv <= 96
-    val estimatedBac = peakRise?.ofNewDrink(volume, abv, DrinkCategory.OTHER)
+    // Session peak History will show once this drink is in.
+    val estimatedBac = peakRise?.sessionPeakWith(volume, abv, DrinkCategory.OTHER)
 
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
@@ -1385,13 +1386,13 @@ private fun CustomBrandSheet(
                     }
                     Spacer(Modifier.width(12.dp))
                     Text(
-                        text = "Geschätzte Wirkung",
+                        text = "Peak danach",
                         color = AppColors.textDim,
                         style = de.tipau.promille.AppText.caption,
                         modifier = Modifier.weight(1f)
                     )
                     Text(
-                        text = String.format(Locale.GERMANY, "+%.2f‰", estimatedBac),
+                        text = String.format(Locale.GERMANY, "%.2f ‰", estimatedBac),
                         color = AppColors.accent,
                         style = de.tipau.promille.AppText.captionBold
                     )

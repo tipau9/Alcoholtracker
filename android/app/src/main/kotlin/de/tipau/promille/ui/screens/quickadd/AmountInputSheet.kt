@@ -477,7 +477,8 @@ fun AmountInputSheet(
             val absorptionWindowMinutes = BacCalculator.absorptionWindowMinutes(
                 category = DrinkCategory.from(template.categoryRaw),
                 drinkDurationMinutes = maxOf(1.0, effectiveDurationMinutes),
-                gastricMinutes = StomachStatus.LIGHT.absorptionMinutes
+                // The session's stomach, as the logged drink will see it.
+                gastricMinutes = (peakRise?.session?.stomachStatus ?: StomachStatus.LIGHT).absorptionMinutes
             )
             val absorptionCal = (calNow.clone() as java.util.Calendar).apply {
                 add(java.util.Calendar.MINUTE, absorptionWindowMinutes.toInt())

@@ -41,6 +41,7 @@ import de.tipau.promille.AppColors
 import de.tipau.promille.ui.components.AppIcons
 import de.tipau.promille.AppSans
 import de.tipau.promille.TabularFigures
+import kotlin.math.roundToInt
 
 data class AccentColorOption(
     val name: String,
@@ -518,7 +519,7 @@ private fun AppleSpectrumColorPickerTab(
                 // No iOS source; matches SettingsSliderRow's label/value
                 // pairing (appBody / appCaptionBold) elsewhere in the app.
                 Text("Helligkeit", color = AppColors.text, style = de.tipau.promille.AppText.body)
-                Text("${(brightness * 100).toInt()} %", color = AppColors.textDim, style = de.tipau.promille.AppText.captionBold)
+                Text("${(brightness * 100).roundToInt()} %", color = AppColors.textDim, style = de.tipau.promille.AppText.captionBold)
             }
 
             val pureColorAtHue = Color(android.graphics.Color.HSVToColor(floatArrayOf(hue, saturation, 1.0f)))
