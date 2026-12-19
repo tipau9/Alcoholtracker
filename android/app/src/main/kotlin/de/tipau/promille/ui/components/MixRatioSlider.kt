@@ -31,10 +31,12 @@ import androidx.compose.ui.unit.sp
 import de.tipau.promille.appSpec
 import de.tipau.promille.AppColors
 import kotlin.math.abs
+import kotlin.math.roundToInt
 
 /**
  * Port of MixRatioSlider.swift.
- * Visual spirit/mixer ratio bar. spiritFraction is clamped to 0.10..0.75.
+ * Visual spirit/mixer ratio bar. spiritFraction is clamped to 0.10..0.99: nobody
+ * pours 99 %, but the app should not forbid it (iOS stops at 0.75).
  */
 @Composable
 fun MixRatioSlider(
@@ -44,7 +46,7 @@ fun MixRatioSlider(
 ) {
     val haptics = rememberHapticManager()
     val minFraction = 0.10
-    val maxFraction = 0.75
+    val maxFraction = 0.99
 
     val ratioPresets = listOf(
         "Leicht" to 0.10,
@@ -163,7 +165,7 @@ fun MixRatioSlider(
                 )
                 Text(
                     // iOS: .appCaptionBold (SemiBold, not Bold) - was 12sp Bold.
-                    text = "${(spiritFraction * 100).toInt()}%",
+                    text = "${(spiritFraction * 100).roundToInt()}%",
                     color = AppColors.text,
                     style = de.tipau.promille.AppText.captionBold
                 )
@@ -176,7 +178,7 @@ fun MixRatioSlider(
             ) {
                 Text(
                     // iOS: .appCaptionBold (SemiBold, not Bold) - was 12sp Bold.
-                    text = "${((1 - spiritFraction) * 100).toInt()}%",
+                    text = "${100 - (spiritFraction * 100).roundToInt()}%",
                     color = AppColors.text,
                     style = de.tipau.promille.AppText.captionBold
                 )
