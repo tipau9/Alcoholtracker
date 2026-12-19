@@ -636,7 +636,7 @@ fun DayDetailSheet(
     editingDrink?.let { drinkToEdit ->
         de.tipau.promille.ui.screens.home.DrinkEditSheet(
             drink = drinkToEdit,
-            profileEntity = null,
+            profile = profile,
             onDismiss = { editingDrink = null },
             onSave = { volume, timestampSeconds, durationMinutes ->
                 onUpdateDrink?.invoke(drinkToEdit, volume, timestampSeconds, durationMinutes)

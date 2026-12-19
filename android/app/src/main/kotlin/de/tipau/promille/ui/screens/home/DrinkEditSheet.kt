@@ -25,8 +25,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import de.tipau.promille.AppColors
 import de.tipau.promille.bac.*
-import de.tipau.promille.data.UserProfileEntity
-import de.tipau.promille.repository.UserProfileRepository
+import de.tipau.promille.ui.screens.quickadd.projectedPeakFor
 import de.tipau.promille.ui.components.DrinkIconView
 import de.tipau.promille.ui.components.DurationChipRow
 import de.tipau.promille.ui.components.PrimaryButton
@@ -47,7 +46,7 @@ import kotlin.math.roundToInt
 @Composable
 fun DrinkEditSheet(
     drink: Drink,
-    profileEntity: UserProfileEntity? = null,
+    profile: Profile?,
     onDismiss: () -> Unit,
     onSave: (volume: Double, timestampSeconds: Long, durationMinutes: Double) -> Unit,
     onDuplicate: (() -> Unit)? = null,
@@ -78,9 +77,9 @@ fun DrinkEditSheet(
         )
     }
 
-    val profile = remember(profileEntity) {
-        profileEntity?.let { UserProfileRepository.toProfile(it) } ?: Profile.DEFAULT
-    }
+    // Only the absorption-end clock may fall back to a default body; the
+    // "+x ‰" preview is hidden instead, so it never shows someone else's number.
+    val timingProfile = profile ?: Profile.DEFAULT
 
     val autoDurationMinutes = remember(drink.category, volume) {
         DrinkDurationEstimator.estimate(drink.category, volume)
@@ -103,11 +102,11 @@ fun DrinkEditSheet(
         timeFormatter.format(Instant.ofEpochSecond(endSec))
     }
 
-    val absorptionEndTimeStr = remember(drink.category, volume, durationMinutes, timestampSeconds, profile) {
+    val absorptionEndTimeStr = remember(drink.category, volume, durationMinutes, timestampSeconds, timingProfile) {
         val windowMin = BacCalculator.absorptionWindowMinutes(
             category = drink.category,
             drinkDurationMinutes = if (effectiveDurationMinutes > 0.0) effectiveDurationMinutes else 15.0,
-            gastricMinutes = profile.defaultStomachStatus.absorptionMinutes
+            gastricMinutes = timingProfile.defaultStomachStatus.absorptionMinutes
         )
         val endSec = timestampSeconds + (windowMin * 60).toLong()
         timeFormatter.format(Instant.ofEpochSecond(endSec))
@@ -115,21 +114,13 @@ fun DrinkEditSheet(
 
     val bacContribution = remember(volume, drink.abv, drink.category, durationMinutes, profile) {
         if (!isValid) null
-        else {
-            val input = DrinkInput(
-                offsetMinutes = 0.0,
-                volumeML = volume,
-                abv = drink.abv,
-                category = drink.category,
-                drinkDurationMinutes = if (effectiveDurationMinutes > 0.0) effectiveDurationMinutes else 15.0
-            )
-            BacCalculator.projectedPeak(
-                drink = input,
-                profile = profile,
-                stomach = profile.defaultStomachStatus,
-                conservative = profile.conservativeForApp
-            )
-        }
+        else projectedPeakFor(
+            volumeML = volume,
+            abv = drink.abv,
+            category = drink.category,
+            profile = profile,
+            drinkDurationMinutes = if (effectiveDurationMinutes > 0.0) effectiveDurationMinutes else 15.0
+        )
     }
 
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)

@@ -19,6 +19,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import de.tipau.promille.AppColors
 import de.tipau.promille.bac.DrinkCategory
+import de.tipau.promille.bac.Profile
 import de.tipau.promille.service.CandidateSource
 import de.tipau.promille.service.DrinkTemplateCandidate
 import de.tipau.promille.ui.components.AppIcons
@@ -36,6 +37,7 @@ import java.util.Locale
 @Composable
 fun BarcodeCandidateSheet(
     candidate: DrinkTemplateCandidate,
+    profile: Profile?,
     onDismiss: () -> Unit,
     onConfirm: (name: String, volume: Double, abv: Double, category: DrinkCategory) -> Unit
 ) {
@@ -59,11 +61,9 @@ fun BarcodeCandidateSheet(
         "${candidate.source.label}$suffix"
     }
 
-    val projectedPeak = remember(volume, abv) {
-        val pureAlcoholGrams = volume * (abv / 100.0) * 0.789
-        val r = 0.68
-        val bodyWeightKg = 75.0
-        (pureAlcoholGrams / (bodyWeightKg * r)).coerceAtLeast(0.0)
+    // iOS: QuickAddSheet.swift:1105.
+    val projectedPeak = remember(volume, abv, category, profile) {
+        projectedPeakFor(volume, abv, category, profile)
     }
 
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -177,7 +177,7 @@ fun BarcodeCandidateSheet(
                 }
             }
 
-            if (volume > 0 && abv > 0) {
+            if (projectedPeak != null) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()

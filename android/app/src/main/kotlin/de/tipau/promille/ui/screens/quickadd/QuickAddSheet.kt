@@ -37,7 +37,10 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.path
 import de.tipau.promille.AppColors
 import de.tipau.promille.R
+import de.tipau.promille.bac.BacCalculator
 import de.tipau.promille.bac.DrinkCategory
+import de.tipau.promille.bac.DrinkInput
+import de.tipau.promille.bac.Profile
 import de.tipau.promille.data.CustomMixDao
 import de.tipau.promille.data.DrinkEntity
 import de.tipau.promille.data.DrinkTemplateEntity
@@ -142,6 +145,7 @@ private val BarcodeViewfinderIcon: ImageVector = ImageVector.Builder(
 @Composable
 fun QuickAddSheet(
     templateRepository: DrinkTemplateRepository,
+    profile: Profile?,
     onDismiss: () -> Unit,
     onDrinkAdded: (DrinkEntity) -> Unit,
     onStartSipCounter: ((DrinkTemplateEntity) -> Unit)? = null,
@@ -320,6 +324,7 @@ fun QuickAddSheet(
 
     if (showCustomBrandDialog) {
         CustomBrandSheet(
+            profile = profile,
             onDismiss = { showCustomBrandDialog = false },
             onCreated = { drink ->
                 showCustomBrandDialog = false
@@ -331,6 +336,7 @@ fun QuickAddSheet(
 
     if (selectedTemplateForAmount != null) {
         AmountInputSheet(
+            profile = profile,
             template = selectedTemplateForAmount!!,
             onDismiss = { selectedTemplateForAmount = null },
             onDrinkAdded = { drink ->
@@ -343,6 +349,7 @@ fun QuickAddSheet(
 
     barcodeCandidate?.let { candidate ->
         BarcodeCandidateSheet(
+            profile = profile,
             candidate = candidate,
             onDismiss = { barcodeCandidate = null },
             onConfirm = { name, volume, abv, category ->
@@ -657,6 +664,7 @@ fun QuickAddSheet(
                                     favGrid.forEach { fav ->
                                         Box(modifier = Modifier.weight(1f)) {
                                             QAFavoriteCard(
+                                                profile = profile,
                                                 template = fav,
                                                 onClick = { addDrinkDirectly(fav) },
                                                 onLongPress = { selectedTemplateForAmount = fav }
@@ -704,6 +712,7 @@ fun QuickAddSheet(
                                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                     SectionLabel("ERGEBNISSE (${filteredTemplates.size})")
                                     QACategoryContainer(
+                                        profile = profile,
                                         templates = filteredTemplates,
                                         onDrinkClick = { addDrinkDirectly(it) },
                                         onTuneClick = { selectedTemplateForAmount = it }
@@ -806,6 +815,7 @@ fun QuickAddSheet(
                                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                         SectionLabel("DEINE EIGENEN MISCHEN (${userCustomMixes.size})")
                                         QACategoryContainer(
+                                            profile = profile,
                                             templates = userCustomMixes,
                                             onDrinkClick = { addDrinkDirectly(it) },
                                             onTuneClick = { selectedTemplateForAmount = it }
@@ -939,6 +949,7 @@ fun QuickAddSheet(
                                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                         SectionLabel("KLASSISCHE COCKTAILS & LONGDRINKS (${classicCocktails.size})")
                                         QACategoryContainer(
+                                            profile = profile,
                                             templates = classicCocktails,
                                             onDrinkClick = { addDrinkDirectly(it) },
                                             onTuneClick = { selectedTemplateForAmount = it }
@@ -968,6 +979,7 @@ fun QuickAddSheet(
                                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                         SectionLabel(catTitle)
                                         QACategoryContainer(
+                                            profile = profile,
                                             templates = itemsInCat,
                                             onDrinkClick = { addDrinkDirectly(it) },
                                             onTuneClick = { selectedTemplateForAmount = it }
@@ -1012,11 +1024,14 @@ fun QuickAddSheet(
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun QAFavoriteCard(
+    profile: Profile?,
     template: DrinkTemplateEntity,
     onClick: () -> Unit,
     onLongPress: () -> Unit
 ) {
-    val estimatedBac = (template.volume * (template.abv / 100.0) * 0.8) / (75.0 * 0.68)
+    val estimatedBac = remember(template.volume, template.abv, template.categoryRaw, profile) {
+        projectedPeakFor(template.volume, template.abv, DrinkCategory.from(template.categoryRaw), profile)
+    }
     val haptics = de.tipau.promille.ui.components.rememberHapticManager()
 
     Column(
@@ -1066,7 +1081,7 @@ private fun QAFavoriteCard(
             style = de.tipau.promille.AppText.micro
         )
 
-        if (estimatedBac > 0.005) {
+        if (estimatedBac != null && estimatedBac > 0.005) {
             Box(
                 modifier = Modifier
                     .clip(CircleShape)
@@ -1087,6 +1102,7 @@ private fun QAFavoriteCard(
 // MARK: - QACategoryContainer matching iOS QACategorySection card
 @Composable
 private fun QACategoryContainer(
+    profile: Profile?,
     templates: List<DrinkTemplateEntity>,
     onDrinkClick: (DrinkTemplateEntity) -> Unit,
     onTuneClick: (DrinkTemplateEntity) -> Unit
@@ -1101,6 +1117,7 @@ private fun QACategoryContainer(
     ) {
         templates.forEachIndexed { index, template ->
             QADrinkRow(
+                profile = profile,
                 template = template,
                 onClick = { onDrinkClick(template) },
                 onTuneClick = { onTuneClick(template) }
@@ -1120,11 +1137,14 @@ private fun QACategoryContainer(
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun QADrinkRow(
+    profile: Profile?,
     template: DrinkTemplateEntity,
     onClick: () -> Unit,
     onTuneClick: () -> Unit
 ) {
-    val estimatedBac = (template.volume * (template.abv / 100.0) * 0.8) / (75.0 * 0.68)
+    val estimatedBac = remember(template.volume, template.abv, template.categoryRaw, profile) {
+        projectedPeakFor(template.volume, template.abv, DrinkCategory.from(template.categoryRaw), profile)
+    }
     val haptics = de.tipau.promille.ui.components.rememberHapticManager()
 
     Row(
@@ -1176,7 +1196,7 @@ private fun QADrinkRow(
             )
         }
 
-        if (estimatedBac > 0.005) {
+        if (estimatedBac != null && estimatedBac > 0.005) {
             Box(
                 modifier = Modifier
                     .clip(CircleShape)
@@ -1251,6 +1271,7 @@ private fun QAActionChip(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun CustomBrandSheet(
+    profile: Profile?,
     onDismiss: () -> Unit,
     onCreated: (DrinkEntity) -> Unit
 ) {
@@ -1261,9 +1282,7 @@ private fun CustomBrandSheet(
     val volume = volumeText.toDoubleOrNull() ?: 0.0
     val abv = abvText.replace(',', '.').toDoubleOrNull() ?: 0.0
     val isValid = name.isNotBlank() && volume > 0 && abv > 0 && abv <= 96
-    val estimatedBac = if (volume > 0 && abv > 0) {
-        (volume * (abv / 100.0) * 0.8) / (75.0 * 0.68)
-    } else null
+    val estimatedBac = projectedPeakFor(volume, abv, DrinkCategory.from("other"), profile)
 
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
@@ -1403,4 +1422,33 @@ private fun CustomBrandSheet(
             )
         }
     }
+}
+
+/**
+ * Peak BAC this drink adds for the user's own body (weight, height, age, sex via
+ * Watson r; their elimination rate, default stomach and conservative setting), as
+ * the live curve will actually reach it. Null without a profile or a dose: a
+ * placeholder body would show a confidently wrong number.
+ * iOS: QuickAddSheet.swift:497 bacContribution(for:profile:).
+ */
+internal fun projectedPeakFor(
+    volumeML: Double,
+    abv: Double,
+    category: DrinkCategory,
+    profile: Profile?,
+    drinkDurationMinutes: Double = 0.0
+): Double? {
+    if (profile == null || volumeML <= 0.0 || abv <= 0.0) return null
+    return BacCalculator.projectedPeak(
+        drink = DrinkInput(
+            offsetMinutes = 0.0,
+            volumeML = volumeML,
+            abv = abv,
+            category = category,
+            drinkDurationMinutes = drinkDurationMinutes
+        ),
+        profile = profile,
+        stomach = profile.defaultStomachStatus,
+        conservative = profile.conservativeForApp
+    )
 }

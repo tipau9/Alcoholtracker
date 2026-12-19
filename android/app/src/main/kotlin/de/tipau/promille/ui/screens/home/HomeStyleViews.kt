@@ -603,11 +603,16 @@ private fun DrunkDrinksPanel(
     onAdd: () -> Unit
 ) {
     val drinks by viewModel.drinks.collectAsState()
+    val profileEntity by viewModel.profileEntity.collectAsState()
+    val bacProfile = remember(profileEntity) {
+        profileEntity?.let { de.tipau.promille.repository.UserProfileRepository.toProfile(it) }
+    }
     var editingDrink by remember { mutableStateOf<Drink?>(null) }
 
     editingDrink?.let { drink ->
         DrinkEditSheet(
             drink = drink,
+            profile = bacProfile,
             onDismiss = { editingDrink = null },
             onSave = { volume, timestamp, duration ->
                 viewModel.updateDrink(drink, volume, timestamp, duration)

@@ -32,6 +32,7 @@ import de.tipau.promille.bac.StomachStatus
 import de.tipau.promille.data.DrinkEntity
 import de.tipau.promille.data.DrinkTemplateEntity
 import de.tipau.promille.repository.DrinkTemplateRepository
+import de.tipau.promille.repository.UserProfileRepository
 import de.tipau.promille.ui.components.*
 import de.tipau.promille.ui.screens.quickadd.QuickAddSheet
 import de.tipau.promille.ui.viewmodels.SessionViewModel
@@ -80,6 +81,8 @@ fun SessionScreen(
     val pacingWarning by viewModel.pacingWarning.collectAsState()
     val undoAction by viewModel.undoAction.collectAsState()
     val profile by viewModel.profileEntity.collectAsState()
+    // Engine-side body data for the "+x ‰" previews in the add sheets.
+    val bacProfile = remember(profile) { profile?.let { UserProfileRepository.toProfile(it) } }
     val maxToday by viewModel.maxToday.collectAsState()
     val minutesSinceLast by viewModel.minutesSinceLastDrink.collectAsState()
     val weekCount by viewModel.currentWeekDrinkCount.collectAsState()
@@ -230,6 +233,7 @@ fun SessionScreen(
     amountTemplate?.let { template ->
         de.tipau.promille.ui.screens.quickadd.AmountInputSheet(
             template = template,
+            profile = bacProfile,
             onDismiss = { amountTemplate = null },
             onDrinkAdded = {
                 viewModel.addDrink(it)
@@ -329,6 +333,7 @@ fun SessionScreen(
     if (showQuickAdd) {
         QuickAddSheet(
             templateRepository = templateRepository,
+            profile = bacProfile,
             onDismiss = { showQuickAdd = false },
             onDrinkAdded = { drink ->
                 viewModel.addDrink(drink)
@@ -345,6 +350,7 @@ fun SessionScreen(
     if (editingDrink != null) {
         DrinkEditSheet(
             drink = editingDrink!!,
+            profile = bacProfile,
             onDismiss = { editingDrink = null },
             onSave = { vol, ts, dur ->
                 viewModel.updateDrink(editingDrink!!, vol, ts, dur)
