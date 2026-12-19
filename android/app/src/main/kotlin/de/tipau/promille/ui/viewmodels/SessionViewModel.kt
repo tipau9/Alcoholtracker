@@ -334,7 +334,11 @@ class SessionViewModel(
 
     private var sipCounterStartTime: Long? = null
 
-    val currentSipVolume: StateFlow<Double> = combine(activeSipDrink, profileEntity) { drink, profile ->
+    // Set by long-press-and-slide on the counter's ml badge; only for this count.
+    private val _sipVolumeOverride = MutableStateFlow<Double?>(null)
+
+    val currentSipVolume: StateFlow<Double> = combine(activeSipDrink, profileEntity, _sipVolumeOverride) { drink, profile, override ->
+        if (override != null) return@combine override
         val base = profile?.sipVolumeML ?: 25.0
         if (drink == null) return@combine base
         when {
@@ -543,6 +547,7 @@ class SessionViewModel(
         haptics()?.light()
         _activeSipDrink.value = template
         _sipCount.value = 0
+        _sipVolumeOverride.value = null
         sipCounterStartTime = System.currentTimeMillis() / 1000
     }
 
@@ -550,6 +555,11 @@ class SessionViewModel(
         if (_activeSipDrink.value == null) return
         haptics()?.medium()
         _sipCount.value += 1
+    }
+
+    /** Sip size for the running count, 1..100 ml; applies to every sip of it. */
+    fun setSipVolume(ml: Int) {
+        _sipVolumeOverride.value = ml.coerceIn(1, 100).toDouble()
     }
 
     fun removeSip() {
@@ -590,6 +600,7 @@ class SessionViewModel(
     fun cancelSipCounter() {
         _activeSipDrink.value = null
         _sipCount.value = 0
+        _sipVolumeOverride.value = null
         sipCounterStartTime = null
     }
 

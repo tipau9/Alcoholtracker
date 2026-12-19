@@ -923,6 +923,7 @@ fun SessionScreen(
                     currentSipVolume = currentSipVolume.toInt(),
                     onAddSip = { viewModel.addSip() },
                     onRemoveSip = { viewModel.removeSip() },
+                    onSipVolumeChange = { viewModel.setSipVolume(it) },
                     onCommit = { viewModel.commitSips() },
                     onCancel = { viewModel.cancelSipCounter() }
                 )
