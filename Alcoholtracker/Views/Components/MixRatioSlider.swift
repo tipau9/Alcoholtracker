@@ -2,14 +2,14 @@ import SwiftUI
 
 // MARK: - MixRatioSlider
 //
-// Visual spirit/mixer ratio bar. spiritFraction is clamped to 0.10...0.75
-// so neither side collapses to nothing.
+// Visual spirit/mixer ratio bar. spiritFraction is clamped to 0.01...0.99:
+// unusual mixes stay possible, neither side collapses to nothing.
 
 struct MixRatioSlider: View {
     @Binding var spiritFraction: Double
 
-    private let minFraction = 0.10
-    private let maxFraction = 0.75
+    private let minFraction = 0.01
+    private let maxFraction = 0.99
 
     var body: some View {
         VStack(spacing: 10) {
@@ -60,7 +60,7 @@ struct MixRatioSlider: View {
                     Text("Spirituose")
                         .font(.appCaption)
                         .foregroundStyle(Color.appTextDim)
-                    Text("\(Int(spiritFraction * 100))%")
+                    Text("\(spiritPercent)%")
                         .font(.appCaptionBold)
                         .foregroundStyle(Color.appText)
                         .contentTransition(.numericText())
@@ -69,7 +69,7 @@ struct MixRatioSlider: View {
                 Spacer()
 
                 HStack(spacing: 5) {
-                    Text("\(Int((1 - spiritFraction) * 100))%")
+                    Text("\(100 - spiritPercent)%")
                         .font(.appCaptionBold)
                         .foregroundStyle(Color.appText)
                         .contentTransition(.numericText())
@@ -91,6 +91,9 @@ struct MixRatioSlider: View {
             }
         }
     }
+
+    // Rounded, and the mixer is the remainder, so the two always add up to 100.
+    private var spiritPercent: Int { Int((spiritFraction * 100).rounded()) }
 
     private let ratioPresets: [(label: String, ratio: Double)] = [
         ("Leicht", 0.10),

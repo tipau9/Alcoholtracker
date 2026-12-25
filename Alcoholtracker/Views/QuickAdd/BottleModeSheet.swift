@@ -350,11 +350,22 @@ private struct BottleLevelView: View {
                                             .font(.appCaption)
                                             .foregroundStyle(Color.appText)
                                         Spacer()
-                                        Text("\(Int(startLevel * 100))%")
+                                        Text("\(Int((startLevel * 100).rounded()))%")
                                             .font(.system(size: 13, weight: .semibold, design: .serif))
                                             .foregroundStyle(Color.appTextDim)
                                             .monospacedDigit()
                                     }
+                                    Slider(
+                                        value: Binding(
+                                            get: { startLevel },
+                                            set: { v in
+                                                startLevel = v
+                                                if currentLevel > startLevel { currentLevel = startLevel }
+                                            }
+                                        ),
+                                        in: 0.01...1, step: 0.01
+                                    )
+                                    .tint(Color.appTextDim)
                                     LevelButtons(
                                         levels: [1.0, 0.75, 0.5, 0.25],
                                         selected: startLevel,
@@ -372,12 +383,12 @@ private struct BottleLevelView: View {
                                             .font(.appCaption)
                                             .foregroundStyle(Color.appText)
                                         Spacer()
-                                        Text("\(Int(currentLevel * 100))%")
+                                        Text("\(Int((currentLevel * 100).rounded()))%")
                                             .font(.system(size: 13, weight: .semibold, design: .serif))
                                             .foregroundStyle(Color.appAccent)
                                             .monospacedDigit()
                                     }
-                                    Slider(value: $currentLevel, in: 0...startLevel, step: 0.05)
+                                    Slider(value: $currentLevel, in: 0...startLevel, step: 0.01)
                                         .tint(Color.appAccent)
                                     LevelButtons(
                                         levels: [0.0, 0.25, 0.5, 0.75],
@@ -395,8 +406,8 @@ private struct BottleLevelView: View {
                         // Details
                         VStack(spacing: 6) {
                             bottleDetailRow(label: "Flaschengröße", value: "\(Int(bottleSize)) ml")
-                            bottleDetailRow(label: "Start", value: "\(Int(startLevel * bottleSize)) ml (\(Int(startLevel * 100))%)")
-                            bottleDetailRow(label: "Jetzt", value: "\(Int(currentLevel * bottleSize)) ml (\(Int(currentLevel * 100))%)")
+                            bottleDetailRow(label: "Start", value: "\(Int(startLevel * bottleSize)) ml (\(Int((startLevel * 100).rounded()))%)")
+                            bottleDetailRow(label: "Jetzt", value: "\(Int(currentLevel * bottleSize)) ml (\(Int((currentLevel * 100).rounded()))%)")
                             bottleDetailRow(label: "Getrunken", value: "\(Int(consumedML)) ml")
                         }
                         .padding(14)
@@ -438,7 +449,7 @@ private struct LevelButtons: View {
         case 0.5: return "Halb"
         case 0.75: return "3/4"
         case 1.0: return "Voll"
-        default: return "\(Int(v * 100))%"
+        default: return "\(Int((v * 100).rounded()))%"
         }
     }
 

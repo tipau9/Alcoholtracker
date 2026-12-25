@@ -156,8 +156,11 @@ final class SessionViewModel {
     var activeSipDrink: DrinkTemplate? = nil
     var sipCount: Int = 0
     private var sipCounterStartTime: Date? = nil
+    // Set by hold-and-slide on the counter's ml badge; only for the running count.
+    private var sipVolumeOverride: Double? = nil
 
     var currentSipVolume: Double {
+        if let sipVolumeOverride { return sipVolumeOverride }
         guard let p = profile else { return 25.0 }
         let base = p.sipVolumeML
         guard let drink = activeSipDrink else { return base }
@@ -172,17 +175,14 @@ final class SessionViewModel {
 
     var sipTotalML: Double { Double(sipCount) * currentSipVolume }
 
-    // Realistic peak this many sips reaches, matching the "+x ‰" badges shown when
-    // adding any other drink (QuickAdd/AmountInput/Mix all use projectedPeak). The
-    // old raw-Widmark term ignored the resorption deficit and absorption-window
-    // elimination, so the live sip readout overstated what actually landed on the
-    // home screen once the sips were committed through the full model.
+    // How much the sips raise the BAC peak on the live session curve, as if
+    // committed now: same ml, ABV, category and measured duration commitSips logs.
+    // The sober single-drink projectedPeak read 0 for the first few sips of a spirit.
     var sipPromille: Double {
-        guard let drink = activeSipDrink, let p = profile, sipTotalML > 0 else { return 0 }
-        return BACCalculator.projectedPeak(
-            volume: sipTotalML, abv: drink.abv, category: drink.category,
-            profile: p, stomachStatus: stomachStatus, conservative: conservative
-        )
+        guard let drink = activeSipDrink, let input = bacProjectionInput, sipTotalML > 0 else { return 0 }
+        let minutes = max(1, Date().timeIntervalSince(sipCounterStartTime ?? Date()) / 60.0)
+        return input.peakRise(volume: sipTotalML, abv: drink.abv, category: drink.category,
+                              drinkDurationMinutes: minutes) ?? 0
     }
 
     // MARK: Computed
@@ -264,7 +264,8 @@ final class SessionViewModel {
     // here: History can edit an existing @Model in place without changing its id.
     private var lastLoadedProjectionKey = ""
 
-    private var bacProjectionInput: BACProjectionInput? {
+    // Internal so the add/edit sheets preview on the same session curve.
+    var bacProjectionInput: BACProjectionInput? {
         guard let profile else { return nil }
         return BACProjectionInput(
             drinks: drinks,
@@ -489,7 +490,13 @@ final class SessionViewModel {
     func startSipCounter(for drink: DrinkTemplate) {
         activeSipDrink = drink
         sipCount = 0
+        sipVolumeOverride = nil
         sipCounterStartTime = Date()
+    }
+
+    /// Sip size for the running count, 1...100 ml; applies to every sip of it.
+    func setSipVolume(_ ml: Int) {
+        sipVolumeOverride = Double(min(100, max(1, ml)))
     }
 
     func addSip() {
@@ -529,6 +536,7 @@ final class SessionViewModel {
     func cancelSipCounter() {
         activeSipDrink = nil
         sipCount = 0
+        sipVolumeOverride = nil
         sipCounterStartTime = nil
     }
 

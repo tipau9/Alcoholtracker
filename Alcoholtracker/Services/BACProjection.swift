@@ -95,6 +95,65 @@ struct BACProjectionInput {
     }
 }
 
+// MARK: - Peak rise
+
+// What the drink previews show, so they match History: the session's BAC peak
+// with the drink versus without it. A sober single-drink peak (projectedPeak)
+// subtracts elimination over the absorption window and read 0 for a 330 ml beer
+// or the first sips of a spirit, while History showed a real peak afterwards.
+extension BACProjectionInput {
+
+    private func replacingDrinks(_ newDrinks: [Drink]) -> BACProjectionInput {
+        BACProjectionInput(
+            drinks: newDrinks,
+            profile: profile,
+            stomachStatus: stomachStatus,
+            conservative: conservative,
+            vomitTimes: vomitTimes,
+            mealEvents: mealEvents
+        )
+    }
+
+    private func adding(volume: Double, abv: Double, category: DrinkCategory,
+                        drinkDurationMinutes: Double, at now: Date) -> BACProjectionInput? {
+        guard volume > 0, abv > 0 else { return nil }
+        // Unmanaged: never inserted into a ModelContext.
+        let preview = Drink(name: "preview", volume: volume, abv: abv, calories: 0,
+                            iconName: "", category: category, timestamp: now)
+        preview.drinkDurationMinutes = drinkDurationMinutes
+        return replacingDrinks(drinks + [preview])
+    }
+
+    // ponytail: 8 h horizon at 5 min steps; a later peak than that is cut off.
+    private func futurePeak(from now: Date) -> Double {
+        guard !drinks.isEmpty else { return 0 }
+        return curve(from: now, hours: 8, intervalMinutes: 5).map(\.bac).max() ?? 0
+    }
+
+    /// "+x ‰": how much the drink, logged now, raises the peak still ahead.
+    func peakRise(volume: Double, abv: Double, category: DrinkCategory,
+                  drinkDurationMinutes: Double = 0, at now: Date = Date()) -> Double? {
+        guard let with = adding(volume: volume, abv: abv, category: category,
+                                drinkDurationMinutes: drinkDurationMinutes, at: now) else { return nil }
+        return max(0, with.futurePeak(from: now) - futurePeak(from: now))
+    }
+
+    /// "Peak x ‰": the whole-session peak History will show with the drink in.
+    func sessionPeak(addingVolume volume: Double, abv: Double, category: DrinkCategory,
+                     drinkDurationMinutes: Double = 0, at now: Date = Date()) -> Double? {
+        adding(volume: volume, abv: abv, category: category,
+               drinkDurationMinutes: drinkDurationMinutes, at: now)?.peakBAC()
+    }
+
+    /// Edit sheet: the peak with the edited drink minus the peak without it.
+    func peakRise(replacing original: Drink, with edited: Drink) -> Double {
+        let others = drinks.filter { $0.id != original.id }
+        let with = replacingDrinks(others + [edited]).peakBAC()
+        let without = others.isEmpty ? 0 : replacingDrinks(others).peakBAC()
+        return max(0, with - without)
+    }
+}
+
 // MARK: - DrinkTimingModel
 
 // Separates "how long the user drinks" from "how long alcohol absorption takes".

@@ -9,6 +9,9 @@ struct SipCounterView: View {
     @Bindable var session: SessionViewModel
     let profile: UserProfile?
 
+    @State private var adjustingSipVolume = false
+    @State private var sipVolumeAtPress = 0
+
     var body: some View {
         VStack(spacing: 16) {
             header
@@ -100,21 +103,96 @@ struct SipCounterView: View {
             }
             .buttonStyle(.pressableChip)
 
-            // Sip size display
-            VStack(spacing: 2) {
-                Text("\(Int(session.currentSipVolume))")
-                    .font(.system(size: 16, weight: .semibold, design: .serif))
-                    .foregroundStyle(Color.appTextDim)
+            sipVolumeBadge
+        }
+    }
+
+    // Sip size: hold, then slide sideways to change it, like the keyboard's accent
+    // picker. 1 ml per 6 pt, 1...100 ml; the released value sticks for this count.
+    private var sipVolumeBadge: some View {
+        let ml = Int(session.currentSipVolume)
+        return VStack(spacing: 2) {
+            Text("\(ml)")
+                .font(.system(size: 16, weight: .semibold, design: .serif))
+                .foregroundStyle(adjustingSipVolume ? Color.appAccent : Color.appTextDim)
+                .monospacedDigit()
+            Text("ml")
+                .font(.system(size: 10))
+                .foregroundStyle(Color.appTextMuted)
+        }
+        .frame(width: 56, height: 56)
+        .background(adjustingSipVolume ? Color.appAccent.opacity(0.15) : Color.appBackground)
+        .clipShape(Circle())
+        .overlay(Circle().strokeBorder(adjustingSipVolume ? Color.appAccent : Color.appBorder, lineWidth: 1))
+        // Anchored to the badge's trailing edge so it never runs off screen.
+        .overlay(alignment: .bottomTrailing) {
+            if adjustingSipVolume {
+                sipVolumePopup(ml: ml)
+                    .fixedSize()
+                    .offset(y: -68)
+            }
+        }
+        .gesture(
+            LongPressGesture(minimumDuration: 0.35)
+                .sequenced(before: DragGesture(minimumDistance: 0))
+                .onChanged { value in
+                    guard case .second(true, let drag) = value else { return }
+                    if !adjustingSipVolume {
+                        adjustingSipVolume = true
+                        sipVolumeAtPress = Int(session.currentSipVolume)
+                        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                    }
+                    guard let drag else { return }
+                    let steps = Int((drag.translation.width / 6).rounded())
+                    let next = min(100, max(1, sipVolumeAtPress + steps))
+                    if next != Int(session.currentSipVolume) {
+                        session.setSipVolume(next)
+                        UISelectionFeedbackGenerator().selectionChanged()
+                    }
+                }
+                .onEnded { _ in adjustingSipVolume = false }
+        )
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Schluckgröße")
+        .accessibilityValue("\(ml) ml")
+        .accessibilityHint("Gedrückt halten und zur Seite wischen zum Ändern")
+        .accessibilityAdjustableAction { direction in
+            switch direction {
+            case .increment: session.setSipVolume(ml + 1)
+            case .decrement: session.setSipVolume(ml - 1)
+            @unknown default: break
+            }
+        }
+    }
+
+    private func sipVolumePopup(ml: Int) -> some View {
+        VStack(spacing: 8) {
+            HStack(spacing: 10) {
+                Image(systemName: "chevron.left")
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundStyle(Color.appTextMuted)
+                Text("\(ml) ml")
+                    .font(.system(size: 20, weight: .semibold, design: .serif))
+                    .foregroundStyle(Color.appText)
                     .monospacedDigit()
-                Text("ml")
-                    .font(.system(size: 10))
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 11, weight: .semibold))
                     .foregroundStyle(Color.appTextMuted)
             }
-            .frame(width: 56, height: 56)
-            .background(Color.appBackground)
-            .clipShape(Circle())
-            .overlay(Circle().strokeBorder(Color.appBorder, lineWidth: 1))
+            GeometryReader { geo in
+                ZStack(alignment: .leading) {
+                    Capsule().fill(Color.appBorder)
+                    Capsule().fill(Color.appAccent)
+                        .frame(width: geo.size.width * Double(ml - 1) / 99)
+                }
+            }
+            .frame(width: 140, height: 4)
         }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 10)
+        .background(Color.appCard)
+        .clipShape(RoundedRectangle(cornerRadius: 14))
+        .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(Color.appBorder, lineWidth: 0.5))
     }
 
     private var commitButton: some View {
