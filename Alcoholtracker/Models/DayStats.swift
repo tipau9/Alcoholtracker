@@ -10,6 +10,10 @@ struct DayStats: Identifiable {
     let date: Date       // logical day start (06:00)
     let drinks: [Drink]
     let note: DayNote?
+    // The day's logged vomits and meals: the detail sheet's peak counts them, so
+    // the calendar color has to as well or the two disagree on such days.
+    var vomitTimes: [Date] = []
+    var meals: [MealEventValue] = []
 
     var id: Date { date }
 
@@ -24,7 +28,8 @@ struct DayStats: Identifiable {
             profile: profile,
             stomachStatus: profile.defaultStomachStatus,
             conservative: profile.conservativeForApp,
-            vomitTimes: []
+            vomitTimes: vomitTimes,
+            mealEvents: meals
         ).peakBAC()
     }
 

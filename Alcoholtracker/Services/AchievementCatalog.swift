@@ -4,9 +4,8 @@ import Foundation
 //
 // Original design avoided quantity-based achievements. The expanded catalog
 // (v2) adds BAC-level, streak, and milestone achievements per user request.
-// BAC estimates use the real user profile via BACCalculator.peakBAC; the
-// 70 kg / 0.68 approximation is only a fallback when no profile exists yet
-// (0.68 is a gender-neutral blood-r, consistent with UserProfile.distributionFactor).
+// BAC estimates use the real user profile via BACCalculator.peakBAC; with no
+// profile yet there is no estimate.
 // Day grouping uses the logical day (06:00 to 05:59, matches SessionViewModel).
 
 enum AchievementCatalog {
@@ -317,14 +316,14 @@ enum AchievementCatalog {
     }
 
     // Highest single-day peak BAC across all history, using the real user
-    // profile and absorption/elimination curve. Falls back to a simple
-    // Widmark accumulation with average body stats when no profile exists.
+    // profile and absorption/elimination curve; 0 without a profile.
     private static func peakDayBAC(drinks: [Drink], profile: UserProfile?) -> Double {
         let grouped = Dictionary(grouping: drinks.filter { $0.abv > 0 }) {
             logicalDay(of: $0.timestamp)
         }
 
-        if let p = profile {
+        // No profile, no body data: no estimate rather than a made-up 70 kg person.
+        guard let p = profile else { return 0 }
         return grouped.values.map { dayDrinks in
             BACProjectionInput(
                 drinks: dayDrinks,
@@ -333,29 +332,6 @@ enum AchievementCatalog {
                 conservative: p.conservativeForApp,
                 vomitTimes: []
             ).peakBAC()
-        }.max() ?? 0.0
-    }
-
-        return grouped.values.map { dayDrinks in
-            let sorted = dayDrinks.sorted { $0.timestamp < $1.timestamp }
-            guard let first = sorted.first else { return 0.0 }
-
-            var currentBAC = 0.0
-            var lastTime = first.timestamp
-            var peak = 0.0
-
-            for d in sorted {
-                let hoursPassed = d.timestamp.timeIntervalSince(lastTime) / 3600.0
-                currentBAC = max(0, currentBAC - (hoursPassed * 0.15))
-
-                currentBAC += BACCalculator.bacContribution(
-                    volume: d.volume, abv: d.abv,
-                    weight: 70, distributionFactor: 0.68
-                )
-                peak = max(peak, currentBAC)
-                lastTime = d.timestamp
-            }
-            return peak
         }.max() ?? 0.0
     }
 

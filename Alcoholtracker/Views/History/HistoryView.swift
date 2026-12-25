@@ -14,6 +14,9 @@ struct HistoryView: View {
     // one-per-day and small enough to keep as a @Query.
     @Query private var allNotes: [DayNote]
     @Query private var profiles: [UserProfile]
+    // Small tables; the calendar's day peaks count vomits and meals like the detail sheet.
+    @Query private var vomitEvents: [VomitEvent]
+    @Query private var mealEvents: [MealEvent]
     @Environment(\.modelContext) private var context
 
     @State private var vm = HistoryViewModel()
@@ -26,7 +29,7 @@ struct HistoryView: View {
 
     var body: some View {
         let windowDrinks = vm.windowDrinks
-        let monthStats = vm.monthStats(drinks: windowDrinks, notes: allNotes)
+        let monthStats = vm.monthStats(drinks: windowDrinks, notes: allNotes, vomits: vomitEvents, meals: mealEvents)
         let trend = vm.previousMonthComparison(drinks: windowDrinks, notes: allNotes)
         ZStack {
             Color.appBackground.ignoresSafeArea()

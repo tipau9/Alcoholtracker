@@ -232,13 +232,15 @@ final class HistoryViewModel {
     }
 
     // Logical day: 06:00 on `date` to 05:59 the next day (matches SessionViewModel).
-    func monthStats(drinks: [Drink], notes: [DayNote]) -> MonthStats {
-        monthStats(for: visibleMonth, drinks: drinks, notes: notes)
+    func monthStats(drinks: [Drink], notes: [DayNote],
+                    vomits: [VomitEvent] = [], meals: [MealEvent] = []) -> MonthStats {
+        monthStats(for: visibleMonth, drinks: drinks, notes: notes, vomits: vomits, meals: meals)
     }
 
     // limitToDays: only aggregate the first N days, used to compare a running
     // month fairly against the same range of the previous month.
-    func monthStats(for month: Date, drinks: [Drink], notes: [DayNote], limitToDays: Int? = nil) -> MonthStats {
+    func monthStats(for month: Date, drinks: [Drink], notes: [DayNote], limitToDays: Int? = nil,
+                    vomits: [VomitEvent] = [], meals: [MealEvent] = []) -> MonthStats {
         guard let range = cal.range(of: .day, in: .month, for: month),
               let firstDay = cal.date(from: cal.dateComponents([.year, .month], from: month))
         else { return MonthStats(byDay: [:], drinkDays: 0, totalDrinks: 0, totalCals: 0) }
@@ -261,6 +263,15 @@ final class HistoryViewModel {
             drinksByDay[cal.logicalDay(for: drink.timestamp), default: []].append(drink)
         }
 
+        var vomitsByDay: [Date: [Date]] = [:]
+        for v in vomits where v.timestamp >= windowStart && v.timestamp < windowEnd {
+            vomitsByDay[cal.logicalDay(for: v.timestamp), default: []].append(v.timestamp)
+        }
+        var mealsByDay: [Date: [MealEventValue]] = [:]
+        for m in meals where m.timestamp >= windowStart && m.timestamp < windowEnd {
+            mealsByDay[cal.logicalDay(for: m.timestamp), default: []].append(m.value)
+        }
+
         var notesByDay: [Date: DayNote] = [:]
         for note in notes {
             notesByDay[cal.startOfDay(for: note.dayStart)] = note
@@ -271,7 +282,8 @@ final class HistoryViewModel {
         for (date, start) in zip(dayDates, dayStarts) {
             let key = cal.startOfDay(for: date)
             let dayDrinks = (drinksByDay[key] ?? []).sorted { $0.timestamp < $1.timestamp }
-            let s = DayStats(date: start, drinks: dayDrinks, note: notesByDay[key])
+            let s = DayStats(date: start, drinks: dayDrinks, note: notesByDay[key],
+                             vomitTimes: vomitsByDay[key] ?? [], meals: mealsByDay[key] ?? [])
             byDay[date] = s
             if s.hadAlcohol { drinkDays += 1 }
             totalDrinks += s.drinkCount

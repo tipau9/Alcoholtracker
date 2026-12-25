@@ -72,17 +72,24 @@ struct DayDetailSheet: View {
         allNotes.first { cal.isDate($0.dayStart, inSameDayAs: date) }
     }
 
+    // Same inputs as the calendar cell color (DayStats.peakBAC) so both agree;
+    // also the context the edit sheet previews on.
+    private var dayProjection: BACProjectionInput? {
+        profile.map {
+            BACProjectionInput(
+                drinks: dayDrinks,
+                profile: $0,
+                stomachStatus: $0.defaultStomachStatus,
+                conservative: $0.conservativeForApp,
+                vomitTimes: dayVomitTimes,
+                mealEvents: dayMeals.map(\.value)
+            )
+        }
+    }
+
     private var peakBAC: Double {
-        guard let p = profile, !dayDrinks.isEmpty else { return 0 }
-        // Same computation as the calendar cell color so both always agree.
-        return BACProjectionInput(
-            drinks: dayDrinks,
-            profile: p,
-            stomachStatus: p.defaultStomachStatus,
-            conservative: p.conservativeForApp,
-            vomitTimes: dayVomitTimes,
-            mealEvents: dayMeals.map(\.value)
-        ).peakBAC()
+        guard !dayDrinks.isEmpty, let projection = dayProjection else { return 0 }
+        return projection.peakBAC()
     }
 
     private var bacStatusForDay: BACStatus {
@@ -185,12 +192,8 @@ struct DayDetailSheet: View {
                 },
                 onDelete: { deleteDrink(drink) }
             )
-            // The day's own context, computed like History's day peak (DayStats).
-            .environment(\.bacSession, profile.map {
-                BACProjectionInput(drinks: Array(dayDrinks), profile: $0,
-                                   stomachStatus: $0.defaultStomachStatus,
-                                   conservative: $0.conservativeForApp, vomitTimes: [])
-            })
+            // The day's own context, the one its peak is computed from.
+            .environment(\.bacSession, dayProjection)
         }
         .onAppear {
             if let note = existingNote {
