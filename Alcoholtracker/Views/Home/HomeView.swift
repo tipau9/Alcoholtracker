@@ -383,6 +383,8 @@ struct HomeView: View {
                 }
             }
         }
+        // Last, so every sheet above previews on the live session.
+        .environment(\.bacSession, session.bacProjectionInput)
     }
 
     // Publishes the BAC to the backend at most once every 2 minutes, plus

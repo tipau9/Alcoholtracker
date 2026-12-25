@@ -494,19 +494,18 @@ private struct QASearchBar: View {
 
 // MARK: - BAC contribution helper (shared by Favourites, Category, and Search sections)
 
-private func bacContribution(for template: DrinkTemplate, profile: UserProfile?) -> Double? {
-    guard let p = profile else { return nil }
-    // Realistic peak the drink reaches in the live model, so the shown badge
-    // matches what the BAC display will actually climb to (not raw Widmark).
-    return BACCalculator.projectedPeak(
-        volume: template.volume, abv: template.abv, category: template.category,
-        profile: p, stomachStatus: p.defaultStomachStatus, conservative: p.conservativeForApp
-    )
+// "+x ‰": how much the drink raises the session's BAC peak, matching History.
+// Hidden below 0,005 so water and the like show no badge.
+private func bacContribution(for template: DrinkTemplate, session: BACProjectionInput?) -> Double? {
+    guard let rise = session?.peakRise(volume: template.volume, abv: template.abv,
+                                       category: template.category), rise > 0.005 else { return nil }
+    return rise
 }
 
 // MARK: - Favourites Grid
 
 private struct QAFavouritesSection: View {
+    @Environment(\.bacSession) private var bacSession
     let templates: [DrinkTemplate]
     let profile: UserProfile?
     let onAdd: (DrinkTemplate) -> Void
@@ -522,7 +521,7 @@ private struct QAFavouritesSection: View {
                 ForEach(templates) { t in
                     QADrinkCard(
                         template: t,
-                        contribution: bacContribution(for: t, profile: profile),
+                        contribution: bacContribution(for: t, session: bacSession),
                         onAdd: { onAdd(t) },
                         onLongPress: { onLongPress(t) }
                     )
@@ -579,6 +578,7 @@ private struct QADrinkCard: View {
 // MARK: - Category List
 
 private struct QACategorySection: View {
+    @Environment(\.bacSession) private var bacSession
     let category: DrinkCategory
     let templates: [DrinkTemplate]
     let profile: UserProfile?
@@ -598,7 +598,7 @@ private struct QACategorySection: View {
                     let t = templates[idx]
                     QADrinkRow(
                         template: t,
-                        contribution: bacContribution(for: t, profile: profile),
+                        contribution: bacContribution(for: t, session: bacSession),
                         onAdd: { onAdd(t) },
                         onLongPress: { onLongPress(t) }
                     )
@@ -665,6 +665,7 @@ private struct QADrinkRow: View {
 // MARK: - Search Results
 
 private struct QASearchResults: View {
+    @Environment(\.bacSession) private var bacSession
     let templates: [DrinkTemplate]
     let query: String
     let profile: UserProfile?
@@ -696,7 +697,7 @@ private struct QASearchResults: View {
                         let t = templates[idx]
                         QADrinkRow(
                             template: t,
-                            contribution: bacContribution(for: t, profile: profile),
+                            contribution: bacContribution(for: t, session: bacSession),
                             onAdd: { onAdd(t) },
                             onLongPress: { onLongPress(t) }
                         )
@@ -879,12 +880,11 @@ struct CustomBrandSheet: View {
         !name.trimmingCharacters(in: .whitespaces).isEmpty && volume > 0 && abv > 0 && abv <= 96
     }
 
+    @Environment(\.bacSession) private var bacSession
+
+    // Session peak History will show once this drink is in.
     private var bacPreview: Double? {
-        guard let p = profile, volume > 0, abv > 0 else { return nil }
-        return BACCalculator.projectedPeak(
-            volume: volume, abv: abv, category: .other,
-            profile: p, stomachStatus: p.defaultStomachStatus, conservative: p.conservativeForApp
-        )
+        bacSession?.sessionPeak(addingVolume: volume, abv: abv, category: .other)
     }
 
     var body: some View {
@@ -1003,13 +1003,13 @@ private struct QABACPreviewRow: View {
                 .background(Color.appAccent.opacity(0.10))
                 .clipShape(RoundedRectangle(cornerRadius: 9))
 
-            Text("Geschätzte Wirkung")
+            Text("Peak danach")
                 .font(.appCaption)
                 .foregroundStyle(Color.appTextDim)
 
             Spacer()
 
-            Text(contribution.signedPermilleString)
+            Text(contribution.permilleString)
                 .font(.appCaptionBold)
                 .foregroundStyle(Color.statusOrange)
         }
@@ -1100,12 +1100,11 @@ struct BarcodeCandidateSheet: View {
         return "\(candidate.source.label)\(suffix)"
     }
 
+    @Environment(\.bacSession) private var bacSession
+
+    // Session peak History will show once this drink is in.
     private var bacPreview: Double? {
-        guard let p = profile, volume > 0, abv > 0 else { return nil }
-        return BACCalculator.projectedPeak(
-            volume: volume, abv: abv, category: category,
-            profile: p, stomachStatus: p.defaultStomachStatus, conservative: p.conservativeForApp
-        )
+        bacSession?.sessionPeak(addingVolume: volume, abv: abv, category: category)
     }
 
     var body: some View {

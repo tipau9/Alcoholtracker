@@ -221,10 +221,12 @@ private struct BottleLevelView: View {
     }
 
     private var consumedML: Double { max(0, (startLevel - currentLevel) * bottleSize) }
+    @Environment(\.bacSession) private var bacSession
+
+    // How much the poured amount raises the session's peak (raw Widmark ignored
+    // the stomach, absorption and every other drink of the session).
     private var promilleContrib: Double {
-        guard let p = profile else { return 0 }
-        let grams = (consumedML * template.abv / 100.0) * 0.789
-        return grams / (p.weight * p.distributionFactor)
+        bacSession?.peakRise(volume: consumedML, abv: template.abv, category: template.category) ?? 0
     }
 
     var body: some View {

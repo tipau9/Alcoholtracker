@@ -185,6 +185,12 @@ struct DayDetailSheet: View {
                 },
                 onDelete: { deleteDrink(drink) }
             )
+            // The day's own context, computed like History's day peak (DayStats).
+            .environment(\.bacSession, profile.map {
+                BACProjectionInput(drinks: Array(dayDrinks), profile: $0,
+                                   stomachStatus: $0.defaultStomachStatus,
+                                   conservative: $0.conservativeForApp, vomitTimes: [])
+            })
         }
         .onAppear {
             if let note = existingNote {

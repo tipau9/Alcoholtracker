@@ -55,14 +55,13 @@ struct AmountInputSheet: View {
 
     private var isValid: Bool { volume > 0 }
 
+    @Environment(\.bacSession) private var bacSession
+
+    // Session peak History will show with this drink in: same volume, ABV,
+    // category and duration that "Hinzufügen" logs.
     private var bacContribution: Double? {
-        guard let p = profile, volume > 0 else { return nil }
-        // Realistic peak this drink reaches, so the preview matches the live BAC.
-        return BACCalculator.projectedPeak(
-            volume: volume, abv: template.abv, category: template.category,
-            profile: p, stomachStatus: p.defaultStomachStatus,
-            drinkDurationMinutes: durationMinutes, conservative: p.conservativeForApp
-        )
+        bacSession?.sessionPeak(addingVolume: volume, abv: template.abv, category: template.category,
+                                drinkDurationMinutes: durationMinutes)
     }
 
     private var autoDurationMinutes: Double {
@@ -82,7 +81,8 @@ struct AmountInputSheet: View {
             category: template.category,
             volumeML: volume,
             drinkDurationMinutes: durationMinutes,
-            gastric: profile?.defaultStomachStatus.absorptionMinutes ?? StomachStatus.light.absorptionMinutes
+            // The session's stomach, as the logged drink will see it.
+            gastric: (bacSession?.stomachStatus ?? profile?.defaultStomachStatus ?? .light).absorptionMinutes
         )
         return startTime.addingTimeInterval(window * 60)
     }
@@ -262,11 +262,11 @@ struct AmountInputSheet: View {
                                     .frame(width: 32, height: 32)
                                     .background(Color.appAccent.opacity(0.10))
                                     .clipShape(RoundedRectangle(cornerRadius: 9))
-                                Text("Geschätzte Wirkung")
+                                Text("Peak danach")
                                     .font(.appCaption)
                                     .foregroundStyle(Color.appTextDim)
                                 Spacer()
-                                Text(bac.signedPermilleString)
+                                Text(bac.permilleString)
                                     .font(.appCaptionBold)
                                     .foregroundStyle(Color.statusOrange)
                                     .contentTransition(.numericText())

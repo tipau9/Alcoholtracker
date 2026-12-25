@@ -21,18 +21,17 @@ struct MixCreatorSheet: View {
     @State private var showCommunity = false
     @State private var shareConfirm = false
 
+    @Environment(\.bacSession) private var bacSession
+
     private var totalBACContribution: Double {
-        guard let p = profile, !ingredients.isEmpty else { return 0 }
+        guard let session = bacSession, !ingredients.isEmpty else { return 0 }
         let totalVolume = ingredients.reduce(0.0) { $0 + $1.volume }
         guard totalVolume > 0 else { return 0 }
-        // Combine the ingredients into one drink (same total alcohol) and show the
-        // realistic peak, consistent with the live BAC rather than raw Widmark.
+        // Combine the ingredients into one drink (same total alcohol) and show how
+        // much it raises the session's peak, as the drink rows do.
         let alcoholMl = ingredients.reduce(0.0) { $0 + $1.volume * $1.abv / 100.0 }
         let effectiveABV = alcoholMl / totalVolume * 100.0
-        return BACCalculator.projectedPeak(
-            volume: totalVolume, abv: effectiveABV, category: .cocktail,
-            profile: p, stomachStatus: p.defaultStomachStatus, conservative: p.conservativeForApp
-        )
+        return session.peakRise(volume: totalVolume, abv: effectiveABV, category: .cocktail) ?? 0
     }
 
     private var isReadyToAdd: Bool  { !ingredients.isEmpty }

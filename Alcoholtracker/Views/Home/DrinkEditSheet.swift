@@ -37,13 +37,16 @@ struct DrinkEditSheet: View {
 
     private var isValid: Bool { volume > 0 && volume <= 3000 }
 
+    @Environment(\.bacSession) private var bacSession
+
+    // What this drink adds to its session's (or history day's) peak, as edited.
     private var bacContribution: Double? {
-        guard let p = profile, volume > 0 else { return nil }
-        return BACCalculator.projectedPeak(
-            volume: volume, abv: drink.abv, category: drink.category,
-            profile: p, stomachStatus: p.defaultStomachStatus,
-            drinkDurationMinutes: durationMinutes, conservative: p.conservativeForApp
-        )
+        guard isValid, let context = bacSession else { return nil }
+        // Unmanaged copy: never inserted, so the stored drink is untouched.
+        let edited = Drink(name: drink.name, volume: volume, abv: drink.abv, calories: drink.calories,
+                           iconName: drink.iconName, category: drink.category, timestamp: timestamp)
+        edited.drinkDurationMinutes = durationMinutes
+        return context.peakRise(replacing: drink, with: edited)
     }
 
     private var autoDurationMinutes: Double {
@@ -63,7 +66,8 @@ struct DrinkEditSheet: View {
             category: drink.category,
             volumeML: volume,
             drinkDurationMinutes: durationMinutes,
-            gastric: profile?.defaultStomachStatus.absorptionMinutes ?? StomachStatus.light.absorptionMinutes
+            // The stomach of the drink's own session or history day.
+            gastric: (bacSession?.stomachStatus ?? profile?.defaultStomachStatus ?? .light).absorptionMinutes
         )
         return timestamp.addingTimeInterval(window * 60)
     }

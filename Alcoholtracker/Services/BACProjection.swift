@@ -1,4 +1,5 @@
 import Foundation
+import SwiftUI
 
 // MARK: - BACProjectionInput
 
@@ -151,6 +152,19 @@ extension BACProjectionInput {
         let with = replacingDrinks(others + [edited]).peakBAC()
         let without = others.isEmpty ? 0 : replacingDrinks(others).peakBAC()
         return max(0, with - without)
+    }
+}
+
+// The session the add/edit sheets preview on. HomeView sets it from
+// SessionViewModel; History's day detail sets the day's own context.
+private struct BACSessionKey: EnvironmentKey {
+    static let defaultValue: BACProjectionInput? = nil
+}
+
+extension EnvironmentValues {
+    var bacSession: BACProjectionInput? {
+        get { self[BACSessionKey.self] }
+        set { self[BACSessionKey.self] = newValue }
     }
 }
 

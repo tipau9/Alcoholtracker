@@ -51,13 +51,12 @@ struct QuickMixSheet: View {
         return spirit.abv * spiritFraction
     }
 
+    @Environment(\.bacSession) private var bacSession
+
+    // Session peak History will show with this mix in: the same total volume,
+    // blended ABV and category the add button logs.
     private var bacContribution: Double {
-        guard let spirit = selectedSpirit, let p = profile else { return 0 }
-        // Realistic peak of the mixed drink, consistent with the live BAC.
-        return BACCalculator.projectedPeak(
-            volume: spiritVol, abv: spirit.abv, category: .cocktail,
-            profile: p, stomachStatus: p.defaultStomachStatus, conservative: p.conservativeForApp
-        )
+        bacSession?.sessionPeak(addingVolume: totalVolumeMl, abv: effectiveABV, category: .mixed) ?? 0
     }
 
     private var totalCalories: Int {
@@ -183,7 +182,7 @@ struct QuickMixSheet: View {
                 Image(systemName: "chart.bar.fill")
                     .font(.system(size: 12))
                     .foregroundStyle(bacStatusColor)
-                Text(bacContribution.signedPermilleString)
+                Text("Peak \(bacContribution.permilleString)")
                     .font(.appCaptionBold)
                     .foregroundStyle(bacStatusColor)
                     .contentTransition(.numericText())
