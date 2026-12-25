@@ -68,9 +68,9 @@ final class SupabaseService {
 
     // Reusable ISO-8601 formatters. Building an ISO8601DateFormatter is
     // expensive, so we create each exactly once and share it across every
-    // decode. ISO8601DateFormatter is thread-safe for `date(from:)` once its
-    // options are set, and these are only ever read; nonisolated(unsafe) lets
-    // the Sendable decoding closure reference them without main-actor hops.
+    // decode and encode. ISO8601DateFormatter is thread-safe once its options
+    // are set, and these are never reconfigured; nonisolated(unsafe) lets the
+    // Sendable decoding closure reference them without main-actor hops.
     nonisolated(unsafe) private static let iso8601WithFractional: ISO8601DateFormatter = {
         let f = ISO8601DateFormatter()
         f.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
@@ -128,9 +128,8 @@ final class SupabaseService {
 
     func signOut() async {
         guard let s = session else { return }
-        var req = buildRequest("/auth/v1/logout", method: "POST")
-        req.setValue("Bearer \(s.accessToken)", forHTTPHeaderField: "Authorization")
-        _ = try? await URLSession.shared.data(for: req)
+        // Best effort: the local session is cleared even if the server call fails.
+        _ = try? await send("/auth/v1/logout", method: "POST", token: s.accessToken)
         clearSession()
     }
 
@@ -204,12 +203,8 @@ final class SupabaseService {
     }
 
     func uploadDrinkHistory(_ rows: [[String: Any]]) async throws {
-        guard let s = session else { throw SupabaseError.notSignedIn }
         try await refreshIfNeeded()
-        let withUser = rows.map { row -> [String: Any] in
-            var r = row; r["user_id"] = s.userId; return r
-        }
-        try await upsert("/rest/v1/drink_history", rows: withUser)
+        try await upsertOwnedRows("/rest/v1/drink_history", rows: rows)
     }
 
     func deleteDrinkHistory(ids: [UUID]) async throws {
@@ -226,12 +221,8 @@ final class SupabaseService {
     }
 
     func uploadDayNotes(_ rows: [[String: Any]]) async throws {
-        guard let s = session else { throw SupabaseError.notSignedIn }
         try await refreshIfNeeded()
-        let withUser = rows.map { row -> [String: Any] in
-            var r = row; r["user_id"] = s.userId; return r
-        }
-        try await upsert("/rest/v1/day_notes", rows: withUser)
+        try await upsertOwnedRows("/rest/v1/day_notes", rows: rows)
     }
 
     func deleteDayNotes(days: [String]) async throws {
@@ -252,22 +243,22 @@ final class SupabaseService {
     }
 
     func uploadUserBackup(_ dataObject: Any) async throws {
-        guard let s = session else { throw SupabaseError.notSignedIn }
         try await refreshIfNeeded()
-        let row: [String: Any] = ["user_id": s.userId, "data": dataObject]
-        try await upsert("/rest/v1/user_backup", rows: [row])
+        try await upsertOwnedRows("/rest/v1/user_backup", rows: [["data": dataObject]])
     }
 
     // Bulk upsert (POST + resolution=merge-duplicates) of a JSON array of rows.
-    private func upsert(_ path: String, rows: [[String: Any]]) async throws {
+    // Every row is stamped with the signed-in user's id, which RLS requires.
+    private func upsertOwnedRows(_ path: String, rows: [[String: Any]]) async throws {
         guard let s = session else { throw SupabaseError.notSignedIn }
         guard !rows.isEmpty else { return }
-        var req = buildRequest(path, method: "POST")
-        req.setValue("Bearer \(s.accessToken)", forHTTPHeaderField: "Authorization")
-        req.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        req.setValue("return=minimal,resolution=merge-duplicates", forHTTPHeaderField: "Prefer")
-        req.httpBody = try JSONSerialization.data(withJSONObject: rows)
-        _ = try await perform(req)
+        let owned = rows.map { row -> [String: Any] in
+            var r = row
+            r["user_id"] = s.userId
+            return r
+        }
+        _ = try await send(path, method: "POST", token: s.accessToken, jsonBody: owned,
+                           prefer: "return=minimal,resolution=merge-duplicates")
     }
 
     // MARK: Profile
@@ -279,35 +270,30 @@ final class SupabaseService {
         myProfile = try Self.decoder.decode([FriendProfile].self, from: data).first
     }
 
-    func publishBAC(_ bac: Double) async throws {
+    // PATCH on the signed-in user's own profile row.
+    private func patchMyProfile(_ body: [String: Any]) async throws {
         guard let s = session else { throw SupabaseError.notSignedIn }
         try await refreshIfNeeded()
-        let isoNow = Self.iso8601WithFractional.string(from: Date())
-        try await restPATCH(
-            "/rest/v1/profiles?id=eq.\(s.userId)",
-            body: ["current_bac": bac, "bac_updated_at": isoNow]
-        )
+        try await restPATCH("/rest/v1/profiles?id=eq.\(s.userId)", body: body)
+    }
+
+    func publishBAC(_ bac: Double) async throws {
+        let now = Date()
+        try await patchMyProfile([
+            "current_bac":    bac,
+            "bac_updated_at": Self.iso8601WithFractional.string(from: now)
+        ])
         myProfile?.currentBac = bac
-        myProfile?.bacUpdatedAt = Date()
+        myProfile?.bacUpdatedAt = now
     }
 
     func updateDisplayName(_ name: String) async throws {
-        guard let s = session else { throw SupabaseError.notSignedIn }
-        try await refreshIfNeeded()
-        try await restPATCH(
-            "/rest/v1/profiles?id=eq.\(s.userId)",
-            body: ["display_name": name]
-        )
+        try await patchMyProfile(["display_name": name])
         myProfile?.displayName = name
     }
 
     func updateSharing(_ sharing: Bool) async throws {
-        guard let s = session else { throw SupabaseError.notSignedIn }
-        try await refreshIfNeeded()
-        try await restPATCH(
-            "/rest/v1/profiles?id=eq.\(s.userId)",
-            body: ["is_sharing": sharing]
-        )
+        try await patchMyProfile(["is_sharing": sharing])
         myProfile?.isSharing = sharing
     }
 
@@ -316,12 +302,7 @@ final class SupabaseService {
     // own limit. Requires a boolean column on the profiles table:
     //   ALTER TABLE profiles ADD COLUMN is_probationary boolean NOT NULL DEFAULT false;
     func updateProbation(_ on: Bool) async throws {
-        guard let s = session else { throw SupabaseError.notSignedIn }
-        try await refreshIfNeeded()
-        try await restPATCH(
-            "/rest/v1/profiles?id=eq.\(s.userId)",
-            body: ["is_probationary": on]
-        )
+        try await patchMyProfile(["is_probationary": on])
         myProfile?.isProbationary = on
     }
 
@@ -330,13 +311,10 @@ final class SupabaseService {
     //   ALTER TABLE profiles ADD COLUMN sos_active boolean NOT NULL DEFAULT false;
     //   ALTER TABLE profiles ADD COLUMN sos_updated_at timestamptz;
     func setSOS(_ active: Bool) async throws {
-        guard let s = session else { throw SupabaseError.notSignedIn }
-        try await refreshIfNeeded()
-        let isoNow = Self.iso8601WithFractional.string(from: Date())
-        try await restPATCH(
-            "/rest/v1/profiles?id=eq.\(s.userId)",
-            body: ["sos_active": active, "sos_updated_at": isoNow]
-        )
+        try await patchMyProfile([
+            "sos_active":     active,
+            "sos_updated_at": Self.iso8601WithFractional.string(from: Date())
+        ])
         myProfile?.sosActive = active
     }
 
@@ -355,30 +333,21 @@ final class SupabaseService {
         try await refreshIfNeeded()
         let clean = Self.sanitizeCode(code)
         guard !clean.isEmpty else { throw SupabaseError.friendNotFound }
-        let data = try await restRPC("friend_profiles_by_codes", body: ["p_codes": [clean]])
-        let list = try Self.decoder.decode([FriendProfile].self, from: data)
-        guard let found = list.first else { throw SupabaseError.friendNotFound }
+        guard let found = try await friendProfiles(codes: [clean]).first else {
+            throw SupabaseError.friendNotFound
+        }
         return found
     }
 
+    // Returns all friends (including those with BAC sharing off) so their SOS
+    // state is reliably updated and active alerts are never frozen or missed.
     func fetchFriendsBAC(codes: [String]) async throws -> [FriendProfile] {
         guard isConfigured, !codes.isEmpty else { return [] }
         try await refreshIfNeeded()
         let cleaned = codes.map { Self.sanitizeCode($0) }.filter { !$0.isEmpty }
         guard !cleaned.isEmpty else { return [] }
-        var profiles: [FriendProfile] = []
-        for batch in cleaned.chunked(into: 50) {
-            let data = try await restRPC("friend_profiles_by_codes", body: ["p_codes": batch])
-            profiles += try Self.decoder.decode([FriendProfile].self, from: data)
-        }
-        // Returns all friends (including those with BAC sharing off) so their
-        // SOS state is reliably updated and active alerts are never frozen or missed.
-        for p in profiles {
-            let code = Self.sanitizeCode(p.friendCode)
-            if !code.isEmpty {
-                friendCodeToHostIDCache[code] = p.id
-            }
-        }
+        let profiles = try await friendProfiles(codes: cleaned)
+        cacheHostIDs(profiles)
         return profiles
     }
 
@@ -386,8 +355,7 @@ final class SupabaseService {
     func friendCode(ofUser userID: String) async throws -> String? {
         guard !userID.isEmpty, UUID(uuidString: userID) != nil else { return nil }
         try await refreshIfNeeded()
-        let data = try await restRPC("friend_profiles_by_ids", body: ["p_ids": [userID]])
-        return try Self.decoder.decode([FriendProfile].self, from: data).first?.friendCode
+        return try await friendProfiles(ids: [userID]).first?.friendCode
     }
 
     // Profiles for a set of user ids (mutual friends display).
@@ -395,12 +363,34 @@ final class SupabaseService {
         let valid = ids.filter { UUID(uuidString: $0) != nil }
         guard !valid.isEmpty else { return [] }
         try await refreshIfNeeded()
+        return try await friendProfiles(ids: valid)
+    }
+
+    private func friendProfiles(codes: [String]) async throws -> [FriendProfile] {
+        try await friendProfiles(rpc: "friend_profiles_by_codes", param: "p_codes", values: codes)
+    }
+
+    private func friendProfiles(ids: [String]) async throws -> [FriendProfile] {
+        try await friendProfiles(rpc: "friend_profiles_by_ids", param: "p_ids", values: ids)
+    }
+
+    // Batched so one long friend list cannot blow up a single RPC payload.
+    private func friendProfiles(rpc: String, param: String, values: [String]) async throws -> [FriendProfile] {
         var profiles: [FriendProfile] = []
-        for batch in valid.chunked(into: 50) {
-            let data = try await restRPC("friend_profiles_by_ids", body: ["p_ids": batch])
+        for batch in values.chunked(into: 50) {
+            let data = try await restRPC(rpc, body: [param: batch])
             profiles += try Self.decoder.decode([FriendProfile].self, from: data)
         }
         return profiles
+    }
+
+    // Remembers which user id a friend code belongs to so jam discovery does not
+    // have to resolve codes it has already seen.
+    private func cacheHostIDs(_ profiles: [FriendProfile]) {
+        for p in profiles {
+            let code = Self.sanitizeCode(p.friendCode)
+            if !code.isEmpty { friendCodeToHostIDCache[code] = p.id }
+        }
     }
 
     // MARK: Friendships (server-side follow model)
@@ -460,12 +450,7 @@ final class SupabaseService {
     // MARK: Shared achievements
 
     func publishAchievements(_ ids: [String]) async throws {
-        guard let s = session else { throw SupabaseError.notSignedIn }
-        try await refreshIfNeeded()
-        try await restPATCH(
-            "/rest/v1/profiles?id=eq.\(s.userId)",
-            body: ["achievements": ids.sorted()]
-        )
+        try await patchMyProfile(["achievements": ids.sorted()])
     }
 
     // MARK: Jams
@@ -484,23 +469,43 @@ final class SupabaseService {
             "settings":     settingsObj
         ])
         let me = jam.participants.first(where: { $0.userID == s.userId })
-        var participantBody: [String: Any] = [
-            "id":              (me?.id ?? UUID()).uuidString,
-            "jam_id":          jam.id.uuidString,
+        try await upsertMyJamParticipant(
+            jamID: jam.id,
+            participantID: me?.id ?? UUID(),
+            displayName: myProfile?.displayName ?? jam.hostName,
+            connectionType: "Code",
+            bac: me?.currentBAC
+        )
+    }
+
+    // Insert-or-update of the caller's own participant row. The unique
+    // (jam_id, user_id) constraint makes a re-join a 409; that case falls back
+    // to a PATCH of the existing row instead of failing the join.
+    private func upsertMyJamParticipant(
+        jamID: UUID,
+        participantID: UUID,
+        displayName: String,
+        connectionType: String,
+        bac: Double?
+    ) async throws {
+        guard let s = session else { throw SupabaseError.notSignedIn }
+        var body: [String: Any] = [
+            "id":              participantID.uuidString,
+            "jam_id":          jamID.uuidString,
             "user_id":         s.userId,
-            "display_name":    myProfile?.displayName ?? jam.hostName,
-            "connection_type": "Code",
+            "display_name":    displayName,
+            "connection_type": connectionType,
             "has_sos_active":  false,
-            "last_updated":    ISO8601DateFormatter().string(from: Date())
+            "last_updated":    Self.iso8601Plain.string(from: Date())
         ]
-        participantBody["current_bac"] = me?.currentBAC ?? NSNull()
-        
+        body["current_bac"] = bac ?? NSNull()
+
         do {
-            try await restPOST("/rest/v1/jam_participants?on_conflict=jam_id,user_id", body: participantBody, ignoreDuplicates: true)
+            try await restPOST("/rest/v1/jam_participants?on_conflict=jam_id,user_id", body: body, ignoreDuplicates: true)
         } catch let SupabaseError.serverError(code, msg) where code == 409 || msg.contains("409") || msg.contains("jam_participants_one_row_per_user") {
             try await restPATCH(
-                "/rest/v1/jam_participants?jam_id=eq.\(jam.id.uuidString)&user_id=eq.\(s.userId)",
-                body: participantBody
+                "/rest/v1/jam_participants?jam_id=eq.\(jamID.uuidString)&user_id=eq.\(s.userId)",
+                body: body
             )
         }
     }
@@ -520,31 +525,25 @@ final class SupabaseService {
     }
 
     func fetchAdminMetrics() async throws -> [AdminMetric] {
-        try await refreshIfNeeded()
-        let data = try await restRPC("admin_metrics", body: [:])
-        return try Self.decoder.decode([AdminMetric].self, from: data)
+        try await decodedRPC("admin_metrics")
     }
 
     func fetchAdminQueue() async throws -> [AdminQueueItem] {
-        try await refreshIfNeeded()
-        let data = try await restRPC("admin_moderation_queue", body: [:])
-        return try Self.decoder.decode([AdminQueueItem].self, from: data)
+        try await decodedRPC("admin_moderation_queue")
     }
 
     func fetchAdminContent(status: String? = "approved", search: String = "", limit: Int = 200, offset: Int = 0) async throws -> [AdminQueueItem] {
-        try await refreshIfNeeded()
-        let data = try await restRPC("admin_content_list", body: [
+        let items: [AdminQueueItem] = try await decodedRPC("admin_content_list", body: [
             "p_status": status ?? NSNull(),
             "p_search": search,
             "p_limit":  limit,
             "p_offset": offset
         ])
-        return try Self.decoder.decode([AdminQueueItem].self, from: data)
+        return items
     }
 
     func setAdminModerationStatus(itemType: String, id: UUID, status: String, reason: String? = nil) async throws {
-        try await refreshIfNeeded()
-        _ = try await restRPC("admin_set_moderation_status", body: [
+        try await callRPC("admin_set_moderation_status", body: [
             "p_item_type": itemType,
             "p_id":        id.uuidString.lowercased(),
             "p_status":    status,
@@ -561,8 +560,7 @@ final class SupabaseService {
         calories: Int,
         iconName: String?
     ) async throws {
-        try await refreshIfNeeded()
-        _ = try await restRPC("admin_update_drink", body: [
+        try await callRPC("admin_update_drink", body: [
             "p_id":        id.uuidString.lowercased(),
             "p_name":      name,
             "p_category":  category,
@@ -581,8 +579,7 @@ final class SupabaseService {
         totalABV: Double,
         calories: Int
     ) async throws {
-        try await refreshIfNeeded()
-        _ = try await restRPC("admin_update_mix", body: [
+        try await callRPC("admin_update_mix", body: [
             "p_id":           id.uuidString.lowercased(),
             "p_name":         name,
             "p_ingredients":  ingredients,
@@ -593,14 +590,11 @@ final class SupabaseService {
     }
 
     func fetchAdminReports() async throws -> [AdminReport] {
-        try await refreshIfNeeded()
-        let data = try await restRPC("admin_reports_list", body: [:])
-        return try Self.decoder.decode([AdminReport].self, from: data)
+        try await decodedRPC("admin_reports_list")
     }
 
     func resolveAdminReport(id: UUID, status: String, note: String? = nil) async throws {
-        try await refreshIfNeeded()
-        _ = try await restRPC("admin_resolve_report", body: [
+        try await callRPC("admin_resolve_report", body: [
             "p_id":     id.uuidString.lowercased(),
             "p_status": status,
             "p_note":   note ?? NSNull()
@@ -613,8 +607,7 @@ final class SupabaseService {
         reason: String,
         details: [String: Any] = [:]
     ) async throws {
-        try await refreshIfNeeded()
-        _ = try await restRPC("submit_report", body: [
+        try await callRPC("submit_report", body: [
             "p_item_type": itemType,
             "p_reason":    reason,
             "p_item_id":   itemID?.uuidString.lowercased() ?? NSNull(),
@@ -623,13 +616,10 @@ final class SupabaseService {
     }
 
     func fetchAdminFeatureFlags() async throws -> [AdminFeatureFlag] {
-        try await refreshIfNeeded()
-        let data = try await restRPC("admin_feature_flags_list", body: [:])
-        return try Self.decoder.decode([AdminFeatureFlag].self, from: data)
+        try await decodedRPC("admin_feature_flags_list")
     }
 
     func setAdminFeatureFlag(key: String, enabled: Bool, isPublic: Bool, value: String, description: String) async throws {
-        try await refreshIfNeeded()
         let jsonValue: Any
         if value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
             jsonValue = [:]
@@ -640,7 +630,7 @@ final class SupabaseService {
             jsonValue = ["value": value]
         }
 
-        _ = try await restRPC("admin_set_feature_flag", body: [
+        try await callRPC("admin_set_feature_flag", body: [
             "p_key":         key,
             "p_enabled":     enabled,
             "p_value":       jsonValue,
@@ -656,34 +646,26 @@ final class SupabaseService {
     }
 
     func fetchAdminAuditLog() async throws -> [AdminAuditEntry] {
-        try await refreshIfNeeded()
-        let data = try await restRPC("admin_audit_log_list", body: [:])
-        return try Self.decoder.decode([AdminAuditEntry].self, from: data)
+        try await decodedRPC("admin_audit_log_list")
     }
 
     func fetchAdminUsers() async throws -> [AdminUserRole] {
-        try await refreshIfNeeded()
-        let data = try await restRPC("admin_users_list", body: [:])
-        return try Self.decoder.decode([AdminUserRole].self, from: data)
+        try await decodedRPC("admin_users_list")
     }
 
     func setAdminUserRole(userID: String, role: String) async throws {
-        try await refreshIfNeeded()
-        _ = try await restRPC("admin_set_user_role", body: [
+        try await callRPC("admin_set_user_role", body: [
             "p_user_id": userID,
             "p_role":    role
         ])
     }
 
     func fetchAdminBlockedVoters() async throws -> [AdminBlockedVoter] {
-        try await refreshIfNeeded()
-        let data = try await restRPC("admin_blocked_voters_list", body: [:])
-        return try Self.decoder.decode([AdminBlockedVoter].self, from: data)
+        try await decodedRPC("admin_blocked_voters_list")
     }
 
     func setAdminVoterBlock(voter: String, blocked: Bool, reason: String) async throws {
-        try await refreshIfNeeded()
-        _ = try await restRPC("admin_set_voter_block", body: [
+        try await callRPC("admin_set_voter_block", body: [
             "p_voter":   voter,
             "p_blocked": blocked,
             "p_reason":  reason
@@ -695,35 +677,21 @@ final class SupabaseService {
     // code filter and enumerate every jam. The exact code is the secret that
     // authorises the lookup. See supabase/jams_security.sql ("jam_by_code").
     func findJamByCode(_ code: String) async throws -> Jam? {
-        try await refreshIfNeeded()
         let clean = Self.sanitizeCode(code)
         guard !clean.isEmpty else { return nil }
-        let data = try await restRPC("jam_by_code", body: ["p_code": clean])
-        return try Self.decoder.decode([JamRow].self, from: data).compactMap { $0.toJam() }.first
+        let rows: [JamRow] = try await decodedRPC("jam_by_code", body: ["p_code": clean])
+        return rows.compactMap { $0.toJam() }.first
     }
 
     func joinJam(_ jamID: UUID, participantID: UUID, initialBAC: Double?, connectionType: String = "Code") async throws {
-        guard let s = session else { throw SupabaseError.notSignedIn }
         try await refreshIfNeeded()
-        var body: [String: Any] = [
-            "id":              participantID.uuidString,
-            "jam_id":          jamID.uuidString,
-            "user_id":         s.userId,
-            "display_name":    myProfile?.displayName ?? "Anonym",
-            "connection_type": connectionType,
-            "has_sos_active":  false,
-            "last_updated":    ISO8601DateFormatter().string(from: Date())
-        ]
-        body["current_bac"] = initialBAC ?? NSNull()
-
-        do {
-            try await restPOST("/rest/v1/jam_participants?on_conflict=jam_id,user_id", body: body, ignoreDuplicates: true)
-        } catch let SupabaseError.serverError(code, msg) where code == 409 || msg.contains("409") || msg.contains("jam_participants_one_row_per_user") {
-            try await restPATCH(
-                "/rest/v1/jam_participants?jam_id=eq.\(jamID.uuidString)&user_id=eq.\(s.userId)",
-                body: body
-            )
-        }
+        try await upsertMyJamParticipant(
+            jamID: jamID,
+            participantID: participantID,
+            displayName: myProfile?.displayName ?? "Anonym",
+            connectionType: connectionType,
+            bac: initialBAC
+        )
     }
 
     func leaveJam(_ jamID: UUID) async throws {
@@ -777,7 +745,7 @@ final class SupabaseService {
         try await refreshIfNeeded()
         var body: [String: Any] = [
             "has_sos_active": sosActive,
-            "last_updated":   ISO8601DateFormatter().string(from: Date())
+            "last_updated":   Self.iso8601Plain.string(from: Date())
         ]
         body["current_bac"]    = bac ?? NSNull()
         body["current_status"] = status ?? NSNull()
@@ -792,26 +760,23 @@ final class SupabaseService {
     // no longer directly SELECTable and cannot be enumerated across jams.
     // See supabase/jams_security.sql.
     func fetchJamParticipants(_ jamID: UUID) async throws -> [JamParticipant] {
-        try await refreshIfNeeded()
-        let data = try await restRPC(
+        let rows: [JamParticipantRow] = try await decodedRPC(
             "jam_participants_for_member",
             body: ["p_jam_id": jamID.uuidString]
         )
-        return try Self.decoder.decode([JamParticipantRow].self, from: data)
-            .compactMap { $0.toParticipant() }
+        return rows.compactMap { $0.toParticipant() }
     }
 
     // MARK: Jam mini-games (water contest + roulette) over the server
     //
-    // All five go through SECURITY DEFINER RPCs that check jam membership, so a
+    // They all go through SECURITY DEFINER RPCs that check jam membership, so a
     // member sees and contributes to the games no matter how they joined (online
     // by code or by Bluetooth). See supabase/jam_games.sql.
 
     // The participant id is derived server-side from the caller's membership, so
     // it is not sent here (a client-supplied id would be spoofable).
     func submitJamWaterTime(jamID: UUID, name: String, ms: Int) async throws {
-        try await refreshIfNeeded()
-        _ = try await restRPC("jam_submit_water", body: [
+        try await callRPC("jam_submit_water", body: [
             "p_jam_id": jamID.uuidString,
             "p_name":   name,
             "p_ms":     ms
@@ -819,20 +784,17 @@ final class SupabaseService {
     }
 
     func resetJamWater(_ jamID: UUID) async throws {
-        try await refreshIfNeeded()
-        _ = try await restRPC("jam_reset_water", body: ["p_jam_id": jamID.uuidString])
+        try await callRPC("jam_reset_water", body: ["p_jam_id": jamID.uuidString])
     }
 
     func fetchJamWaterScores(_ jamID: UUID) async throws -> [WaterScore] {
-        try await refreshIfNeeded()
-        let data = try await restRPC("jam_water_board", body: ["p_jam_id": jamID.uuidString])
-        return try Self.decoder.decode([JamWaterScoreRow].self, from: data).compactMap { $0.toScore() }
+        let rows: [JamWaterScoreRow] = try await decodedRPC("jam_water_board", body: ["p_jam_id": jamID.uuidString])
+        return rows.compactMap { $0.toScore() }
     }
 
     func setJamRoulette(_ payload: JamRoulettePayload) async throws {
         guard let starterID = payload.starterID else { return }
-        try await refreshIfNeeded()
-        _ = try await restRPC("jam_set_roulette", body: [
+        try await callRPC("jam_set_roulette", body: [
             "p_jam_id":       payload.jamID.uuidString,
             "p_draw_id":      payload.id.uuidString,
             "p_participants": payload.participants,
@@ -843,14 +805,12 @@ final class SupabaseService {
     }
 
     func fetchJamRoulette(_ jamID: UUID) async throws -> JamRoulettePayload? {
-        try await refreshIfNeeded()
-        let data = try await restRPC("jam_roulette", body: ["p_jam_id": jamID.uuidString])
-        return try Self.decoder.decode([JamRouletteRow].self, from: data).first?.toPayload(jamID: jamID)
+        let rows: [JamRouletteRow] = try await decodedRPC("jam_roulette", body: ["p_jam_id": jamID.uuidString])
+        return rows.first?.toPayload(jamID: jamID)
     }
 
     func setJamArcadeRound(_ round: JamArcadeRoundPayload) async throws {
-        try await refreshIfNeeded()
-        _ = try await restRPC("jam_set_arcade_round", body: [
+        try await callRPC("jam_set_arcade_round", body: [
             "p_jam_id": round.jamID.uuidString,
             "p_round_id": round.id.uuidString,
             "p_game_type": round.game.rawValue,
@@ -863,14 +823,12 @@ final class SupabaseService {
     }
 
     func fetchJamArcadeRound(_ jamID: UUID) async throws -> JamArcadeRoundPayload? {
-        try await refreshIfNeeded()
-        let data = try await restRPC("jam_arcade_round", body: ["p_jam_id": jamID.uuidString])
-        return try Self.decoder.decode([JamArcadeRoundRow].self, from: data).first?.toPayload(jamID: jamID)
+        let rows: [JamArcadeRoundRow] = try await decodedRPC("jam_arcade_round", body: ["p_jam_id": jamID.uuidString])
+        return rows.first?.toPayload(jamID: jamID)
     }
 
     func submitJamArcadeResult(_ result: JamArcadeResultPayload) async throws {
-        try await refreshIfNeeded()
-        _ = try await restRPC("jam_submit_arcade_result", body: [
+        try await callRPC("jam_submit_arcade_result", body: [
             "p_jam_id": result.jamID.uuidString,
             "p_round_id": result.roundID.uuidString,
             "p_name": result.participantName,
@@ -880,13 +838,11 @@ final class SupabaseService {
     }
 
     func fetchJamArcadeResults(jamID: UUID, roundID: UUID) async throws -> [JamArcadeResultPayload] {
-        try await refreshIfNeeded()
-        let data = try await restRPC("jam_arcade_board", body: [
+        let rows: [JamArcadeResultRow] = try await decodedRPC("jam_arcade_board", body: [
             "p_jam_id": jamID.uuidString,
             "p_round_id": roundID.uuidString
         ])
-        return try Self.decoder.decode([JamArcadeResultRow].self, from: data)
-            .compactMap { $0.toPayload(jamID: jamID, roundID: roundID) }
+        return rows.compactMap { $0.toPayload(jamID: jamID, roundID: roundID) }
     }
 
     // "Von Freunden" means exactly that: only jams whose host is one of the
@@ -905,43 +861,27 @@ final class SupabaseService {
         guard !cleaned.isEmpty else { return [] }
         try await refreshIfNeeded()
 
-        var hostIDs: [String] = []
-        var missingCodes: [String] = []
-
-        for code in cleaned {
-            if let cached = friendCodeToHostIDCache[code] {
-                hostIDs.append(cached)
-            } else {
-                missingCodes.append(code)
-            }
-        }
+        var hostIDs = cleaned.compactMap { friendCodeToHostIDCache[$0] }
+        let missingCodes = cleaned.filter { friendCodeToHostIDCache[$0] == nil }
 
         if !missingCodes.isEmpty {
-            let profileData = try await restRPC("friend_profiles_by_codes", body: ["p_codes": missingCodes])
-            let fetched = try Self.decoder.decode([FriendProfile].self, from: profileData)
-            for p in fetched {
-                let code = Self.sanitizeCode(p.friendCode)
-                if !code.isEmpty {
-                    friendCodeToHostIDCache[code] = p.id
-                }
-                hostIDs.append(p.id)
-            }
+            let fetched = try await friendProfiles(codes: missingCodes)
+            cacheHostIDs(fetched)
+            hostIDs += fetched.map(\.id)
         }
 
         let validHostIDs = hostIDs.filter { UUID(uuidString: $0) != nil }
         guard !validHostIDs.isEmpty else { return [] }
 
         // friend_jams already excludes the caller's own jams (shown as currentJam).
-        let data = try await restRPC("friend_jams", body: ["p_host_ids": validHostIDs])
-        return try Self.decoder.decode([JamRow].self, from: data).compactMap { $0.toJam() }
+        let rows: [JamRow] = try await decodedRPC("friend_jams", body: ["p_host_ids": validHostIDs])
+        return rows.compactMap { $0.toJam() }
     }
 
     // Server-side mutual friends intersection (supabase/mutual_friends.sql).
     func fetchMutualFriends(with otherUserID: String) async throws -> [FriendProfile] {
         guard isConfigured, session != nil, UUID(uuidString: otherUserID) != nil else { return [] }
-        try await refreshIfNeeded()
-        let data = try await restRPC("mutual_friends_with", body: ["p_other": otherUserID])
-        return try Self.decoder.decode([FriendProfile].self, from: data)
+        return try await decodedRPC("mutual_friends_with", body: ["p_other": otherUserID])
     }
 
     // MARK: Community Drinks
@@ -1113,43 +1053,49 @@ final class SupabaseService {
 
     // MARK: HTTP primitives
 
+    // One request builder for every call below. `token` nil means "apikey only"
+    // (the GoTrue endpoints, which must work without a session); a non-nil
+    // jsonBody sets Content-Type, `accept` asks for JSON back, `prefer` carries
+    // the PostgREST Prefer header.
+    private func send(
+        _ path: String,
+        method: String,
+        token: String?,
+        jsonBody: Any? = nil,
+        accept: Bool = false,
+        prefer: String? = nil
+    ) async throws -> Data {
+        var req = buildRequest(path, method: method)
+        if let token {
+            req.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        }
+        if let jsonBody {
+            req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+            req.httpBody = try JSONSerialization.data(withJSONObject: jsonBody)
+        }
+        if accept {
+            req.setValue("application/json", forHTTPHeaderField: "Accept")
+        }
+        if let prefer {
+            req.setValue(prefer, forHTTPHeaderField: "Prefer")
+        }
+        return try await perform(req)
+    }
+
     private func authPOST(_ path: String, body: [String: Any]) async throws -> Data {
-        var req = buildRequest(path, method: "POST")
-        req.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        req.httpBody = try JSONSerialization.data(withJSONObject: body)
-        return try await perform(req)
+        try await send(path, method: "POST", token: nil, jsonBody: body)
     }
 
-    // Public GET — uses anon key as Bearer (works for RLS policies that allow anon role)
+    // Public GET: uses the anon key as Bearer (works for RLS policies that allow the anon role).
     private func publicGET(_ path: String) async throws -> Data {
-        var req = buildRequest(path, method: "GET")
-        req.setValue("Bearer \(SupabaseConfig.anonKey)", forHTTPHeaderField: "Authorization")
-        req.setValue("application/json", forHTTPHeaderField: "Accept")
-        return try await perform(req)
+        try await send(path, method: "GET", token: SupabaseConfig.anonKey, accept: true)
     }
 
-    // Public POST — uses anon key as Bearer; ignoreDuplicates uses ON CONFLICT DO NOTHING
-    private func publicPOST(_ path: String, body: [String: Any], ignoreDuplicates: Bool = false) async throws {
-        var req = buildRequest(path, method: "POST")
-        req.setValue("Bearer \(SupabaseConfig.anonKey)", forHTTPHeaderField: "Authorization")
-        req.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        let prefer = ignoreDuplicates
-            ? "return=minimal,resolution=ignore-duplicates"
-            : "return=minimal"
-        req.setValue(prefer, forHTTPHeaderField: "Prefer")
-        req.httpBody = try JSONSerialization.data(withJSONObject: body)
-        _ = try await perform(req)
-    }
-
-    // Public RPC — POST to /rest/v1/rpc/{function} with anon key; returns response Data
-    // for RPCs that return rows (unlike publicPOST which discards the body).
+    // Public RPC: POST to /rest/v1/rpc/{function} with the anon key; returns the
+    // response body for RPCs that return rows.
     private func publicRPC(_ function: String, body: [String: Any]) async throws -> Data {
-        var req = buildRequest("/rest/v1/rpc/\(function)", method: "POST")
-        req.setValue("Bearer \(SupabaseConfig.anonKey)", forHTTPHeaderField: "Authorization")
-        req.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        req.setValue("application/json", forHTTPHeaderField: "Accept")
-        req.httpBody = try JSONSerialization.data(withJSONObject: body)
-        return try await perform(req)
+        try await send("/rest/v1/rpc/\(function)", method: "POST",
+                       token: SupabaseConfig.anonKey, jsonBody: body, accept: true)
     }
 
     // Community contribution write. Prefers the signed-in user's token so the
@@ -1158,21 +1104,14 @@ final class SupabaseService {
     // contribute_* RPCs are SECURITY DEFINER and validate the payload, so either
     // role only ever reaches the controlled insert-and-vote path.
     private func communityPOST(_ path: String, body: [String: Any]) async throws {
-        var req = buildRequest(path, method: "POST")
-        let token = session?.accessToken ?? SupabaseConfig.anonKey
-        req.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
-        req.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        req.setValue("return=minimal", forHTTPHeaderField: "Prefer")
-        req.httpBody = try JSONSerialization.data(withJSONObject: body)
-        _ = try await perform(req)
+        _ = try await send(path, method: "POST",
+                           token: session?.accessToken ?? SupabaseConfig.anonKey,
+                           jsonBody: body, prefer: "return=minimal")
     }
 
     private func restGET(_ path: String) async throws -> Data {
         guard let s = session else { throw SupabaseError.notSignedIn }
-        var req = buildRequest(path, method: "GET")
-        req.setValue("Bearer \(s.accessToken)", forHTTPHeaderField: "Authorization")
-        req.setValue("application/json", forHTTPHeaderField: "Accept")
-        return try await perform(req)
+        return try await send(path, method: "GET", token: s.accessToken, accept: true)
     }
 
     // Calls a Postgres function as the signed-in user and returns its rows.
@@ -1181,41 +1120,39 @@ final class SupabaseService {
     // supabase/profiles_security.sql).
     private func restRPC(_ function: String, body: [String: Any]) async throws -> Data {
         guard let s = session else { throw SupabaseError.notSignedIn }
-        var req = buildRequest("/rest/v1/rpc/\(function)", method: "POST")
-        req.setValue("Bearer \(s.accessToken)", forHTTPHeaderField: "Authorization")
-        req.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        req.setValue("application/json", forHTTPHeaderField: "Accept")
-        req.httpBody = try JSONSerialization.data(withJSONObject: body)
-        return try await perform(req)
+        return try await send("/rest/v1/rpc/\(function)", method: "POST",
+                              token: s.accessToken, jsonBody: body, accept: true)
+    }
+
+    // The two shapes almost every RPC call site needs: refresh the token, call
+    // the function, and either decode its rows or discard them.
+    private func decodedRPC<T: Decodable>(_ function: String, body: [String: Any] = [:]) async throws -> T {
+        try await refreshIfNeeded()
+        let data = try await restRPC(function, body: body)
+        return try Self.decoder.decode(T.self, from: data)
+    }
+
+    private func callRPC(_ function: String, body: [String: Any] = [:]) async throws {
+        try await refreshIfNeeded()
+        _ = try await restRPC(function, body: body)
     }
 
     private func restPATCH(_ path: String, body: [String: Any]) async throws {
         guard let s = session else { throw SupabaseError.notSignedIn }
-        var req = buildRequest(path, method: "PATCH")
-        req.setValue("Bearer \(s.accessToken)", forHTTPHeaderField: "Authorization")
-        req.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        req.setValue("return=minimal", forHTTPHeaderField: "Prefer")
-        req.httpBody = try JSONSerialization.data(withJSONObject: body)
-        _ = try await perform(req)
+        _ = try await send(path, method: "PATCH", token: s.accessToken,
+                           jsonBody: body, prefer: "return=minimal")
     }
 
+    // ignoreDuplicates maps to ON CONFLICT DO NOTHING.
     private func restPOST(_ path: String, body: [String: Any], ignoreDuplicates: Bool = false) async throws {
         guard let s = session else { throw SupabaseError.notSignedIn }
-        var req = buildRequest(path, method: "POST")
-        req.setValue("Bearer \(s.accessToken)", forHTTPHeaderField: "Authorization")
-        req.setValue("application/json", forHTTPHeaderField: "Content-Type")
         let prefer = ignoreDuplicates ? "return=minimal,resolution=ignore-duplicates" : "return=minimal"
-        req.setValue(prefer, forHTTPHeaderField: "Prefer")
-        req.httpBody = try JSONSerialization.data(withJSONObject: body)
-        _ = try await perform(req)
+        _ = try await send(path, method: "POST", token: s.accessToken, jsonBody: body, prefer: prefer)
     }
 
     private func restDELETE(_ path: String) async throws {
         guard let s = session else { throw SupabaseError.notSignedIn }
-        var req = buildRequest(path, method: "DELETE")
-        req.setValue("Bearer \(s.accessToken)", forHTTPHeaderField: "Authorization")
-        req.setValue("return=minimal", forHTTPHeaderField: "Prefer")
-        _ = try await perform(req)
+        _ = try await send(path, method: "DELETE", token: s.accessToken, prefer: "return=minimal")
     }
 
     private func buildRequest(_ path: String, method: String) -> URLRequest {
@@ -1379,16 +1316,16 @@ private struct JamParticipantRow: Decodable {
         userID = try container.decodeIfPresent(String.self, forKey: .userID)
         displayName = try container.decodeIfPresent(String.self, forKey: .displayName)
         connectionType = try container.decodeIfPresent(String.self, forKey: .connectionType)
-        
-        // Robustes Parsing für NUMERIC (fängt ab, falls PostgREST die Zahl als String oder mit Komma liefert)
-        if let bacDouble = try? container.decodeIfPresent(Double.self, forKey: .currentBAC) {
-            currentBAC = bacDouble
-        } else if let bacStr = try? container.decodeIfPresent(String.self, forKey: .currentBAC), let bac = Double(bacStr.replacingOccurrences(of: ",", with: ".")) {
+
+        // NUMERIC can arrive as a JSON string, possibly with a decimal comma.
+        if let bac = try? container.decodeIfPresent(Double.self, forKey: .currentBAC) {
             currentBAC = bac
+        } else if let text = try? container.decodeIfPresent(String.self, forKey: .currentBAC) {
+            currentBAC = Double(text.replacingOccurrences(of: ",", with: "."))
         } else {
             currentBAC = nil
         }
-        
+
         currentStatus = try container.decodeIfPresent(String.self, forKey: .currentStatus)
         hasSOSActive = try container.decodeIfPresent(Bool.self, forKey: .hasSOSActive)
         joinedAt = try container.decodeIfPresent(Date.self, forKey: .joinedAt)

@@ -3,6 +3,54 @@ import SwiftData
 import Charts
 import UIKit
 
+// MARK: - Shared helpers
+
+// Anonymous city trend ping, opt-in via "shareAnonymousCityInsights". Shared by
+// the home root and the detailed mode, which both log drinks. Main-actor bound
+// like its callers: the services it reads are @MainActor.
+@MainActor
+private func pingCityTrend(
+    drink: Drink,
+    session: SessionViewModel,
+    supabase: SupabaseService,
+    location: LocationService
+) {
+    guard UserDefaults.standard.bool(forKey: "shareAnonymousCityInsights") else { return }
+    guard let city = location.currentCity else { return }
+    let sessionMinutes = Int(Date().timeIntervalSince(
+        session.drinks.map(\.timestamp).min() ?? drink.timestamp
+    ) / 60)
+    Task {
+        await supabase.pingCityDrink(
+            city: city,
+            drinkName: drink.name,
+            category: drink.categoryRaw,
+            currentBAC: session.currentBAC,
+            sessionDurationMinutes: sessionMinutes,
+            drinkDurationMinutes: Int(drink.effectiveDrinkDurationMinutes.rounded())
+        )
+    }
+}
+
+// Orientation band around the app estimate, shown next to a breathalyser
+// reading: +/- (0,10 plus 18 % of the value), never below zero.
+private func breathalyzerEstimateRange(bac: Double) -> String {
+    let uncertainty = 0.10 + bac * 0.18
+    return "\(max(0, bac - uncertainty).permilleString)–\((bac + uncertainty).permilleString)"
+}
+
+// The standard promille card: filled surface, rounded corners, hairline border.
+private extension View {
+    func homeCard(_ cornerRadius: CGFloat, lineWidth: CGFloat = 0.5) -> some View {
+        background(Color.appCard)
+            .clipShape(RoundedRectangle(cornerRadius: cornerRadius))
+            .overlay(
+                RoundedRectangle(cornerRadius: cornerRadius)
+                    .strokeBorder(Color.appBorder, lineWidth: lineWidth)
+            )
+    }
+}
+
 // MARK: - HomeView
 
 struct HomeView: View {
@@ -255,13 +303,13 @@ struct HomeView: View {
                 lastBottleLevels: session.lastBottleLevels,
                 onAdd: { drink in
                     session.addDrink(drink)
-                    pingCityTrend(drink: drink)
+                    pingCity(drink)
                 },
                 onBottleDrink: { template, size, start, current in
                     session.addBottleDrink(template: template, bottleSize: size,
                                            startLevel: start, currentLevel: current)
                     if let latest = session.drinks.max(by: { $0.timestamp < $1.timestamp }) {
-                        pingCityTrend(drink: latest)
+                        pingCity(latest)
                     }
                 },
                 onStartSipCounter: { template in
@@ -277,7 +325,7 @@ struct HomeView: View {
         .sheet(item: $amountTemplate) { template in
             AmountInputSheet(template: template, profile: profile) { drink in
                 session.addDrink(drink)
-                pingCityTrend(drink: drink)
+                pingCity(drink)
             }
         }
         .sheet(item: $editingDrink) { drink in
@@ -359,22 +407,8 @@ struct HomeView: View {
         }
     }
 
-    private func pingCityTrend(drink: Drink) {
-        guard UserDefaults.standard.bool(forKey: "shareAnonymousCityInsights") else { return }
-        guard let city = locationService.currentCity else { return }
-        let sessionMinutes = Int(Date().timeIntervalSince(
-            session.drinks.map(\.timestamp).min() ?? drink.timestamp
-        ) / 60)
-        Task {
-            await supabase.pingCityDrink(
-                city: city,
-                drinkName: drink.name,
-                category: drink.categoryRaw,
-                currentBAC: session.currentBAC,
-                sessionDurationMinutes: sessionMinutes,
-                drinkDurationMinutes: Int(drink.effectiveDrinkDurationMinutes.rounded())
-            )
-        }
+    private func pingCity(_ drink: Drink) {
+        pingCityTrend(drink: drink, session: session, supabase: supabase, location: locationService)
     }
 }
 
@@ -395,7 +429,6 @@ private struct DetailedHomeView: View {
     @Environment(LocationService.self) private var locationService
     @Environment(WeatherProvider.self) private var weather
 
-    // FIX FEATURE8: full-screen chart on tap
     @State private var showFullChart = false
     // 0 = top (hero full size), 1 = scrolled into the list (hero de-emphasised),
     // so attention shifts to the content below as you scroll.
@@ -626,12 +659,12 @@ private struct DetailedHomeView: View {
 
     // MARK: Widget sections (order-driven rendering + in-place edit)
 
-    private var activeGridTiles: Bool {
+    private var hasActiveGridTile: Bool {
         Self.gridTiles.contains { activeWidgets.contains($0) }
     }
 
     private func isSectionActive(_ id: String) -> Bool {
-        if id == Self.gridSectionID { return activeGridTiles }
+        if id == Self.gridSectionID { return hasActiveGridTile }
         guard let type = WidgetType(rawValue: id) else { return false }
         return activeWidgets.contains(type)
     }
@@ -666,7 +699,7 @@ private struct DetailedHomeView: View {
             )
             .padding(.horizontal, 16)
             .padding(.top, 12)
-            // FIX FEATURE8: tap opens full-screen interactive chart
+            // Tap opens the full-screen interactive chart.
             .onTapGesture { showFullChart = true }
             .overlay(alignment: .topTrailing) {
                 Image(systemName: "arrow.up.left.and.arrow.down.right")
@@ -684,14 +717,14 @@ private struct DetailedHomeView: View {
                 .padding(.top, 16)
 
         case WidgetType.hydration.rawValue:
-                HydrationWidget(
-                    drinks: session.drinks,
-                    profile: profile,
-                    extraSweatML: weatherSweatML,
-                    vomitCount: session.vomitEvents.count
-                )
-                .padding(.horizontal, 16)
-                .padding(.top, 20)
+            HydrationWidget(
+                drinks: session.drinks,
+                profile: profile,
+                extraSweatML: weatherSweatML,
+                vomitCount: session.vomitEvents.count
+            )
+            .padding(.horizontal, 16)
+            .padding(.top, 20)
 
         case Self.gridSectionID:
             HomeWidgetGrid(session: session, active: activeWidgets, extraSweatML: weatherSweatML)
@@ -712,7 +745,7 @@ private struct DetailedHomeView: View {
                         template: template,
                         volume: ServingSizeMemory.volume(for: template.id))
                     session.addDrink(drink)
-                    pingCityTrend(drink: drink)
+                    pingCity(drink)
                 },
                 onLongPress: onLongPressFavourite
             )
@@ -751,12 +784,7 @@ private struct DetailedHomeView: View {
                 .foregroundStyle(Color.appTextMuted)
         }
         .padding(14)
-        .background(Color.appCard)
-        .clipShape(RoundedRectangle(cornerRadius: 14))
-        .overlay(
-            RoundedRectangle(cornerRadius: 14)
-                .strokeBorder(Color.appBorder, lineWidth: 0.5)
-        )
+        .homeCard(14)
         .padding(.horizontal, 16)
         .padding(.top, 16)
     }
@@ -949,22 +977,8 @@ private struct DetailedHomeView: View {
         try? modelContext.save()
     }
 
-    private func pingCityTrend(drink: Drink) {
-        guard UserDefaults.standard.bool(forKey: "shareAnonymousCityInsights") else { return }
-        guard let city = locationService.currentCity else { return }
-        let sessionMinutes = Int(Date().timeIntervalSince(
-            session.drinks.map(\.timestamp).min() ?? drink.timestamp
-        ) / 60)
-        Task {
-            await supabase.pingCityDrink(
-                city: city,
-                drinkName: drink.name,
-                category: drink.categoryRaw,
-                currentBAC: session.currentBAC,
-                sessionDurationMinutes: sessionMinutes,
-                drinkDurationMinutes: Int(drink.effectiveDrinkDurationMinutes.rounded())
-            )
-        }
+    private func pingCity(_ drink: Drink) {
+        pingCityTrend(drink: drink, session: session, supabase: supabase, location: locationService)
     }
 }
 
@@ -992,10 +1006,7 @@ private struct MinimalHomeView: View {
                             .monospacedDigit()
                             // Long-press to exit minimal mode without needing Settings
                             .contextMenu {
-                                Button {
-                                    profile?.homeStyle = .detailed
-                                    try? context.save()
-                                } label: {
+                                Button(action: switchToDetailed) {
                                     Label("Detaillierter Modus", systemImage: "slider.horizontal.3")
                                 }
                                 Button {
@@ -1024,10 +1035,7 @@ private struct MinimalHomeView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
 
             // Small exit button in corner as always-visible affordance
-            Button {
-                profile?.homeStyle = .detailed
-                try? context.save()
-            } label: {
+            Button(action: switchToDetailed) {
                 Image(systemName: "rectangle.expand.diagonal")
                     .font(.system(size: 13, weight: .medium))
                     .foregroundStyle(Color.appTextMuted)
@@ -1040,6 +1048,11 @@ private struct MinimalHomeView: View {
             .padding(.trailing, 20)
             .padding(.bottom, 110)
         }
+    }
+
+    private func switchToDetailed() {
+        profile?.homeStyle = .detailed
+        try? context.save()
     }
 }
 
@@ -1402,9 +1415,7 @@ private struct DrunkDrinkManageCard: View {
             }
         }
         .padding(16)
-        .background(Color.appCard)
-        .clipShape(RoundedRectangle(cornerRadius: 20))
-        .overlay(RoundedRectangle(cornerRadius: 20).strokeBorder(Color.appBorder, lineWidth: 0.6))
+        .homeCard(20, lineWidth: 0.6)
     }
 }
 
@@ -1539,15 +1550,7 @@ private struct DrunkMorePanel: View {
                         Text("MAGENSTATUS")
                             .font(.appCaptionBold)
                             .foregroundStyle(Color.appTextDim)
-                        HStack(spacing: 10) {
-                            ForEach(StomachStatus.allCases, id: \.self) { status in
-                                StomachChip(
-                                    status: status,
-                                    isSelected: session.stomachStatus == status,
-                                    onSelect: { session.stomachStatus = status }
-                                )
-                            }
-                        }
+                        StomachChipRow(session: session, spacing: 10)
                     }
 
                     MealActionCard(session: session)
@@ -1567,9 +1570,7 @@ private struct DrunkMorePanel: View {
                             .foregroundStyle(Color.appText)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 17)
-                            .background(Color.appCard)
-                            .clipShape(RoundedRectangle(cornerRadius: 18))
-                            .overlay(RoundedRectangle(cornerRadius: 18).strokeBorder(Color.appBorder, lineWidth: 0.7))
+                            .homeCard(18, lineWidth: 0.7)
                     }
                     .buttonStyle(.pressable)
                 }
@@ -1622,29 +1623,22 @@ private struct HomeTopBar: View {
         HStack(spacing: 12) {
             SectionLabel(text: "AKTUELL")
             Spacer()
-
-            Button(action: onReset) {
-                Image(systemName: "arrow.counterclockwise")
-                    .font(.system(size: 14, weight: .medium))
-                    .foregroundStyle(Color.appTextDim)
-                    .frame(width: 34, height: 34)
-                    .background(Color.appCard)
-                    .clipShape(Circle())
-                    .overlay(Circle().strokeBorder(Color.appBorder, lineWidth: 0.5))
-            }
-            .buttonStyle(.plain)
-
-            Button(action: onEdit) {
-                Image(systemName: "slider.horizontal.3")
-                    .font(.system(size: 14, weight: .medium))
-                    .foregroundStyle(Color.appTextDim)
-                    .frame(width: 34, height: 34)
-                    .background(Color.appCard)
-                    .clipShape(Circle())
-                    .overlay(Circle().strokeBorder(Color.appBorder, lineWidth: 0.5))
-            }
-            .buttonStyle(.plain)
+            circleButton(icon: "arrow.counterclockwise", action: onReset)
+            circleButton(icon: "slider.horizontal.3", action: onEdit)
         }
+    }
+
+    private func circleButton(icon: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: icon)
+                .font(.system(size: 14, weight: .medium))
+                .foregroundStyle(Color.appTextDim)
+                .frame(width: 34, height: 34)
+                .background(Color.appCard)
+                .clipShape(Circle())
+                .overlay(Circle().strokeBorder(Color.appBorder, lineWidth: 0.5))
+        }
+        .buttonStyle(.plain)
     }
 }
 
@@ -1723,6 +1717,18 @@ private struct BACDisplaySection: View {
     // the system; static when sober.
     @State private var glowPulse = false
 
+    private var shouldPulse: Bool { !reducedMotion && bac > 0.01 }
+
+    private var glowScale: CGFloat {
+        if reducedMotion { return 1.0 }
+        return glowPulse ? 1.07 : 0.96
+    }
+
+    private var glowOpacity: Double {
+        if reducedMotion { return 0.82 }
+        return glowPulse ? 1.0 : 0.72
+    }
+
     var body: some View {
         VStack(spacing: 20) {
             ZStack {
@@ -1730,26 +1736,23 @@ private struct BACDisplaySection: View {
                     .fill(
                         RadialGradient(
                             colors: [status.color.opacity(0.10), Color.clear],
-                        center: .center,
+                            center: .center,
                             startRadius: 60,
                             endRadius: 140
                         )
                     )
                     .frame(width: 280, height: 280)
                     .animation(reducedMotion ? nil : .easeInOut(duration: 0.6), value: status)
-                    .scaleEffect(reducedMotion ? 1.0 : (glowPulse ? 1.07 : 0.96))
-                    .opacity(reducedMotion ? 0.82 : (glowPulse ? 1.0 : 0.72))
+                    .scaleEffect(glowScale)
+                    .opacity(glowOpacity)
                     .animation(
-                        !reducedMotion && bac > 0.01
+                        shouldPulse
                             ? .easeInOut(duration: 2.4).repeatForever(autoreverses: true)
                             : nil,
                         value: glowPulse
                     )
-                    .onAppear { glowPulse = !reducedMotion && bac > 0.01 }
-                    .onChange(of: bac > 0.01) { _, active in glowPulse = !reducedMotion && active }
-                    .onChange(of: reducedMotion) { _, isReduced in
-                        glowPulse = !isReduced && bac > 0.01
-                    }
+                    .onAppear { glowPulse = shouldPulse }
+                    .onChange(of: shouldPulse) { _, pulse in glowPulse = pulse }
 
                 Circle()
                     .strokeBorder(status.color.opacity(0.20), lineWidth: 1)
@@ -1941,12 +1944,7 @@ private struct BACCurveChartView: View {
             }
         }
         .padding(16)
-        .background(Color.appCard)
-        .clipShape(RoundedRectangle(cornerRadius: 16))
-        .overlay(
-            RoundedRectangle(cornerRadius: 16)
-                .strokeBorder(Color.appBorder, lineWidth: 0.5)
-        )
+        .homeCard(16)
     }
 }
 
@@ -1978,14 +1976,23 @@ private struct StomachStatusPicker: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             SectionLabel(text: "MAGEN")
-            HStack(spacing: 8) {
-                ForEach(StomachStatus.allCases, id: \.self) { status in
-                    StomachChip(
-                        status: status,
-                        isSelected: session.stomachStatus == status,
-                        onSelect: { session.stomachStatus = status }
-                    )
-                }
+            StomachChipRow(session: session, spacing: 8)
+        }
+    }
+}
+
+private struct StomachChipRow: View {
+    let session: SessionViewModel
+    let spacing: CGFloat
+
+    var body: some View {
+        HStack(spacing: spacing) {
+            ForEach(StomachStatus.allCases, id: \.self) { status in
+                StomachChip(
+                    status: status,
+                    isSelected: session.stomachStatus == status,
+                    onSelect: { session.stomachStatus = status }
+                )
             }
         }
     }
@@ -2052,9 +2059,7 @@ private struct MealActionCard: View {
                     .foregroundStyle(Color.appAccent)
             }
             .padding(15)
-            .background(Color.appCard)
-            .clipShape(RoundedRectangle(cornerRadius: 16))
-            .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(Color.appBorder, lineWidth: 0.5))
+            .homeCard(16)
         }
         .buttonStyle(.plain)
         .sheet(isPresented: $showSheet) { MealLoggingSheet(session: session) }
@@ -2124,10 +2129,7 @@ private struct BreathalyzerCard: View {
     @State private var showSheet = false
 
     private var estimateRange: String {
-        let uncertainty = 0.10 + session.currentBAC * 0.18
-        let lower = max(0, session.currentBAC - uncertainty)
-        let upper = session.currentBAC + uncertainty
-        return "\(lower.permilleString)–\(upper.permilleString)"
+        breathalyzerEstimateRange(bac: session.currentBAC)
     }
 
     var body: some View {
@@ -2157,9 +2159,7 @@ private struct BreathalyzerCard: View {
                     .foregroundStyle(Color.appAccent)
             }
             .padding(15)
-            .background(Color.appCard)
-            .clipShape(RoundedRectangle(cornerRadius: 16))
-            .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(Color.appBorder, lineWidth: 0.5))
+            .homeCard(16)
         }
         .buttonStyle(.plain)
         .sheet(isPresented: $showSheet) { BreathalyzerLoggingSheet(session: session) }
@@ -2178,8 +2178,7 @@ private struct BreathalyzerLoggingSheet: View {
     }
 
     private var estimateRange: String {
-        let uncertainty = 0.10 + session.currentBAC * 0.18
-        return "\(max(0, session.currentBAC - uncertainty).permilleString)–\((session.currentBAC + uncertainty).permilleString)"
+        breathalyzerEstimateRange(bac: session.currentBAC)
     }
 
     var body: some View {
@@ -2285,12 +2284,7 @@ private struct VomitActionCard: View {
                 .accessibilityLabel("Übergeben loggen")
             }
             .padding(14)
-            .background(Color.appCard)
-            .clipShape(RoundedRectangle(cornerRadius: 14))
-            .overlay(
-                RoundedRectangle(cornerRadius: 14)
-                    .strokeBorder(Color.appBorder, lineWidth: 0.5)
-            )
+            .homeCard(14)
         }
         .confirmationDialog("Übergeben loggen?", isPresented: $showConfirm, titleVisibility: .visible) {
             Button("Übergeben loggen") { session.logVomit() }
@@ -2615,12 +2609,7 @@ private struct DrinkRowView: View {
             }
         }
         .padding(12)
-        .background(Color.appCard)
-        .clipShape(RoundedRectangle(cornerRadius: 14))
-        .overlay(
-            RoundedRectangle(cornerRadius: 14)
-                .strokeBorder(Color.appBorder, lineWidth: 0.5)
-        )
+        .homeCard(14)
         .appleLichtkante(cornerRadius: 14)
     }
 
@@ -2850,12 +2839,7 @@ private struct WeeklyLimitCard: View {
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 14)
-        .background(Color.appCard)
-        .clipShape(RoundedRectangle(cornerRadius: 16))
-        .overlay(
-            RoundedRectangle(cornerRadius: 16)
-                .strokeBorder(Color.appBorder, lineWidth: 0.5)
-        )
+        .homeCard(16)
     }
 }
 
@@ -2905,12 +2889,7 @@ private struct MilestoneCard: View {
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 14)
-            .background(Color.appCard)
-            .clipShape(RoundedRectangle(cornerRadius: 16))
-            .overlay(
-                RoundedRectangle(cornerRadius: 16)
-                    .strokeBorder(Color.appBorder, lineWidth: 0.5)
-            )
+            .homeCard(16)
         }
     }
 
@@ -2921,17 +2900,17 @@ private struct MilestoneCard: View {
         return "um \(eta.formatted(date: .omitted, time: .shortened)) Uhr"
     }
 
-    @ViewBuilder
-    private func countdownPill(hours: Double?) -> some View {
-        let (text, color): (String, Color) = {
-            guard let h = hours else { return ("> 72 h", Color.statusOrange) }
-            guard h > 0 else { return ("Jetzt", Color.statusGreen) }
-            let totalMinutes = Int((h * 60).rounded())
-            if totalMinutes < 60 { return ("in \(totalMinutes) min", Color.appAccent) }
-            return ("in \(totalMinutes / 60) h \(totalMinutes % 60) min", Color.appAccent)
-        }()
+    private func countdownLabel(hours: Double?) -> (text: String, color: Color) {
+        guard let h = hours else { return ("> 72 h", Color.statusOrange) }
+        guard h > 0 else { return ("Jetzt", Color.statusGreen) }
+        let totalMinutes = Int((h * 60).rounded())
+        if totalMinutes < 60 { return ("in \(totalMinutes) min", Color.appAccent) }
+        return ("in \(totalMinutes / 60) h \(totalMinutes % 60) min", Color.appAccent)
+    }
 
-        Text(text)
+    private func countdownPill(hours: Double?) -> some View {
+        let (text, color) = countdownLabel(hours: hours)
+        return Text(text)
             .font(.appCaptionBold)
             .monospacedDigit()
             .foregroundStyle(color)
@@ -2971,12 +2950,7 @@ private struct DayStatsCard: View {
                 }
             }
             .padding(.vertical, 16)
-            .background(Color.appCard)
-            .clipShape(RoundedRectangle(cornerRadius: 16))
-            .overlay(
-                RoundedRectangle(cornerRadius: 16)
-                    .strokeBorder(Color.appBorder, lineWidth: 0.5)
-            )
+            .homeCard(16)
         }
         .task { refreshMax() }
         .onChange(of: session.currentBAC) { _, _ in refreshMax() }
