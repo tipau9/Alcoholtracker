@@ -57,11 +57,11 @@ struct AmountInputSheet: View {
 
     @Environment(\.bacSession) private var bacSession
 
-    // Session peak History will show with this drink in: same volume, ABV,
+    // Peak after this drink or how much it adds (setting): same volume, ABV,
     // category and duration that "Hinzufügen" logs.
     private var bacContribution: Double? {
-        bacSession?.sessionPeak(addingVolume: volume, abv: template.abv, category: template.category,
-                                drinkDurationMinutes: durationMinutes)
+        bacSession?.preview(volume: volume, abv: template.abv, category: template.category,
+                            drinkDurationMinutes: durationMinutes)
     }
 
     private var autoDurationMinutes: Double {
@@ -262,11 +262,11 @@ struct AmountInputSheet: View {
                                     .frame(width: 32, height: 32)
                                     .background(Color.appAccent.opacity(0.10))
                                     .clipShape(RoundedRectangle(cornerRadius: 9))
-                                Text("Peak danach")
+                                Text(BACProjectionInput.previewLabel)
                                     .font(.appCaption)
                                     .foregroundStyle(Color.appTextDim)
                                 Spacer()
-                                Text(bac.permilleString)
+                                Text(BACProjectionInput.previewText(bac))
                                     .font(.appCaptionBold)
                                     .foregroundStyle(Color.statusOrange)
                                     .contentTransition(.numericText())

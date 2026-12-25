@@ -84,7 +84,10 @@ fun SessionScreen(
     val profile by viewModel.profileEntity.collectAsState()
     // Live session behind the "+x ‰" previews: how much a drink lifts the peak.
     val projection by viewModel.projection.collectAsState()
-    val peakRise = remember(projection) { projection?.let { PeakRise(it) } }
+    val showPeakAfter = de.tipau.promille.ui.screens.quickadd.rememberShowPeakAfter()
+    val peakRise = remember(projection, showPeakAfter) {
+        projection?.let { PeakRise(it, showPeakAfter = showPeakAfter) }
+    }
     val maxToday by viewModel.maxToday.collectAsState()
     val minutesSinceLast by viewModel.minutesSinceLastDrink.collectAsState()
     val weekCount by viewModel.currentWeekDrinkCount.collectAsState()

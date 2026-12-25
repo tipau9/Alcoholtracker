@@ -1028,7 +1028,7 @@ private fun QAFavoriteCard(
     onLongPress: () -> Unit
 ) {
     val estimatedBac = remember(template.volume, template.abv, template.categoryRaw, peakRise) {
-        peakRise?.ofNewDrink(template.volume, template.abv, DrinkCategory.from(template.categoryRaw))
+        peakRise?.preview(template.volume, template.abv, DrinkCategory.from(template.categoryRaw))
     }
     val haptics = de.tipau.promille.ui.components.rememberHapticManager()
 
@@ -1088,7 +1088,7 @@ private fun QAFavoriteCard(
             ) {
                 // iOS: .appMicro (QuickAddSheet.swift:731).
                 Text(
-                    text = String.format(Locale.GERMANY, "+%.2f‰", estimatedBac),
+                    text = peakRise?.format(estimatedBac) ?: "",
                     color = AppColors.accent,
                     style = de.tipau.promille.AppText.micro
                 )
@@ -1141,7 +1141,7 @@ private fun QADrinkRow(
     onTuneClick: () -> Unit
 ) {
     val estimatedBac = remember(template.volume, template.abv, template.categoryRaw, peakRise) {
-        peakRise?.ofNewDrink(template.volume, template.abv, DrinkCategory.from(template.categoryRaw))
+        peakRise?.preview(template.volume, template.abv, DrinkCategory.from(template.categoryRaw))
     }
     val haptics = de.tipau.promille.ui.components.rememberHapticManager()
 
@@ -1203,7 +1203,7 @@ private fun QADrinkRow(
             ) {
                 // iOS: .appMicro (QuickAddSheet.swift:731).
                 Text(
-                    text = String.format(Locale.GERMANY, "+%.2f‰", estimatedBac),
+                    text = peakRise?.format(estimatedBac) ?: "",
                     color = AppColors.accent,
                     style = de.tipau.promille.AppText.micro
                 )
@@ -1280,8 +1280,8 @@ private fun CustomBrandSheet(
     val volume = volumeText.toDoubleOrNull() ?: 0.0
     val abv = abvText.replace(',', '.').toDoubleOrNull() ?: 0.0
     val isValid = name.isNotBlank() && volume > 0 && abv > 0 && abv <= 96
-    // Session peak History will show once this drink is in.
-    val estimatedBac = peakRise?.sessionPeakWith(volume, abv, DrinkCategory.OTHER)
+    // Peak after this drink, or how much it adds, per the setting.
+    val estimatedBac = peakRise?.preview(volume, abv, DrinkCategory.OTHER)
 
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
@@ -1386,13 +1386,13 @@ private fun CustomBrandSheet(
                     }
                     Spacer(Modifier.width(12.dp))
                     Text(
-                        text = "Peak danach",
+                        text = peakRise?.label.orEmpty(),
                         color = AppColors.textDim,
                         style = de.tipau.promille.AppText.caption,
                         modifier = Modifier.weight(1f)
                     )
                     Text(
-                        text = String.format(Locale.GERMANY, "%.2f ‰", estimatedBac),
+                        text = peakRise?.format(estimatedBac).orEmpty(),
                         color = AppColors.accent,
                         style = de.tipau.promille.AppText.captionBold
                     )

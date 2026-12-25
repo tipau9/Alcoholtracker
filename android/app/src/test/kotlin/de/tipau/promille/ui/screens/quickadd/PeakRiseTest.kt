@@ -82,4 +82,16 @@ class PeakRiseTest {
         val history = DayStats(LocalDate.now(), listOf(d)).peakBAC(body)
         assertTrue(abs(rise - history) < 1e-9, "rise $rise vs history $history")
     }
+
+    @Test
+    fun settingSwitchesPreviewBetweenRiseAndPeakAfter() {
+        val s = session(amstel(now - 3600))
+        val rise = PeakRise(s, now).preview(330.0, 5.0, DrinkCategory.BEER)!!
+        val after = PeakRise(s, now, showPeakAfter = true).preview(330.0, 5.0, DrinkCategory.BEER)!!
+        assertTrue(abs(rise - PeakRise(s, now).ofNewDrink(330.0, 5.0, DrinkCategory.BEER)!!) < 1e-12)
+        assertTrue(abs(after - PeakRise(s, now).sessionPeakWith(330.0, 5.0, DrinkCategory.BEER)!!) < 1e-12)
+        assertTrue(after > rise, "after $after vs rise $rise")
+        assertTrue(PeakRise(s, now).format(0.03) == "+0,03 ‰")
+        assertTrue(PeakRise(s, now, showPeakAfter = true).format(1.03) == "1,03 ‰")
+    }
 }

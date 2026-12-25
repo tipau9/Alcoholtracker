@@ -522,11 +522,10 @@ fun AmountInputSheet(
                 }
             }
 
-            // Sektion PROGNOSE: the session peak History will show once this drink is
-            // in, from the same volume, ABV, category and duration "Hinzufügen" logs.
-            // iOS shows "+x ‰" (AmountInputSheet.swift:58); the user wants the peak.
+            // Sektion PROGNOSE: peak after this drink or how much it adds (setting),
+            // from the same volume, ABV, category and duration "Hinzufügen" logs.
             val projectedPeak = remember(volume, template.abv, template.categoryRaw, durationMinutes, peakRise) {
-                peakRise?.sessionPeakWith(volume, template.abv, DrinkCategory.from(template.categoryRaw), durationMinutes)
+                peakRise?.preview(volume, template.abv, DrinkCategory.from(template.categoryRaw), durationMinutes)
             }
 
             if (projectedPeak != null) Row(
@@ -556,7 +555,7 @@ fun AmountInputSheet(
 
                 // iOS: .appCaption (AmountInputSheet.swift:266).
                 Text(
-                    text = "Peak danach",
+                    text = peakRise?.label.orEmpty(),
                     color = AppColors.textDim,
                     style = de.tipau.promille.AppText.caption,
                     modifier = Modifier.weight(1f)
@@ -564,7 +563,7 @@ fun AmountInputSheet(
 
                 // iOS: .appCaptionBold (AmountInputSheet.swift:270).
                 Text(
-                    text = String.format(Locale.GERMANY, "%.2f ‰", projectedPeak),
+                    text = peakRise?.format(projectedPeak).orEmpty(),
                     color = AppColors.statusOrange,
                     style = de.tipau.promille.AppText.captionBold.merge(TabularFigures)
                 )

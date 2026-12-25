@@ -53,10 +53,10 @@ struct QuickMixSheet: View {
 
     @Environment(\.bacSession) private var bacSession
 
-    // Session peak History will show with this mix in: the same total volume,
+    // Peak after this mix or how much it adds (setting): the same total volume,
     // blended ABV and category the add button logs.
     private var bacContribution: Double {
-        bacSession?.sessionPeak(addingVolume: totalVolumeMl, abv: effectiveABV, category: .mixed) ?? 0
+        bacSession?.preview(volume: totalVolumeMl, abv: effectiveABV, category: .mixed) ?? 0
     }
 
     private var totalCalories: Int {
@@ -182,7 +182,7 @@ struct QuickMixSheet: View {
                 Image(systemName: "chart.bar.fill")
                     .font(.system(size: 12))
                     .foregroundStyle(bacStatusColor)
-                Text("Peak \(bacContribution.permilleString)")
+                Text("Peak \(BACProjectionInput.previewText(bacContribution))")
                     .font(.appCaptionBold)
                     .foregroundStyle(bacStatusColor)
                     .contentTransition(.numericText())

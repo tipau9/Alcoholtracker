@@ -73,6 +73,7 @@ fun SettingsScreen(
     var showStomachDialog by remember { mutableStateOf(false) }
     var showHomeStyleDialog by remember { mutableStateOf(false) }
     var showUpdateSheet by remember { mutableStateOf(false) }
+    val showPeakAfter = de.tipau.promille.ui.screens.quickadd.rememberShowPeakAfter()
 
     val supabase = appContainer?.supabase
     val isSignedIn by (supabase?.isSignedIn ?: MutableStateFlow(false)).collectAsState()
@@ -565,6 +566,17 @@ fun SettingsScreen(
                         checked = p.conservativeEverywhere,
                         onCheckedChange = { viewModel.updateConservativeEverywhere(it) },
                         icon = AppIcons.Shield
+                    )
+                    SettingsDivider()
+                    SettingsToggleRow(
+                        title = "Peak danach anzeigen",
+                        subtitle = "Neben Drinks den Peak nach dem Drink zeigen statt wie viel er dazu kommt (+x ‰)",
+                        checked = showPeakAfter,
+                        onCheckedChange = {
+                            context.getSharedPreferences(de.tipau.promille.ui.screens.quickadd.PeakRise.PREFS, android.content.Context.MODE_PRIVATE)
+                                .edit().putBoolean(de.tipau.promille.ui.screens.quickadd.PeakRise.KEY_SHOW_PEAK_AFTER, it).apply()
+                        },
+                        icon = AppIcons.Gauge
                     )
                     SettingsDivider()
                     SettingsToggleRow(

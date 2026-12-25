@@ -129,7 +129,7 @@ fun QuickMixSheet(
     // Same volume, ABV and category the "Hinzufügen" button logs below, so the
     // preview is exactly what the live curve and History will show.
     val mixPeak = remember(peakRise, totalVolumeMl, effectiveABV) {
-        peakRise?.sessionPeakWith(totalVolumeMl, effectiveABV, DrinkCategory.MIXED)
+        peakRise?.preview(totalVolumeMl, effectiveABV, DrinkCategory.MIXED)
     }
 
     fun shareMix() {
@@ -274,7 +274,7 @@ fun QuickMixSheet(
                         )
                     }
 
-                    // BAC badge: the session peak History will show once the mix is in.
+                    // BAC badge: peak after the mix or how much it adds, per the setting.
                     if (mixPeak != null) {
                         Row(
                             modifier = Modifier
@@ -287,7 +287,7 @@ fun QuickMixSheet(
                         ) {
                             Icon(de.tipau.promille.ui.components.AppIcons.Gauge, null, tint = AppColors.statusOrange, modifier = Modifier.size(14.dp))
                             Text(
-                                text = String.format(Locale.GERMANY, "Peak %.2f ‰", mixPeak),
+                                text = "Peak " + peakRise?.format(mixPeak).orEmpty(),
                                 color = AppColors.statusOrange,
                                 style = de.tipau.promille.AppText.captionBold.merge(de.tipau.promille.TabularFigures)
                             )

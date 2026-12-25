@@ -146,6 +146,31 @@ extension BACProjectionInput {
                drinkDurationMinutes: drinkDurationMinutes, at: now)?.peakBAC()
     }
 
+    /// Settings toggle "Peak danach anzeigen": drink previews show the session
+    /// peak with the drink instead of how much it adds.
+    static let showPeakAfterKey = "bacPreviewPeakAfter"
+    // Read per render: Settings is a separate screen, so a sheet never stays
+    // open across a flip of the toggle.
+    static var showPeakAfter: Bool { UserDefaults.standard.bool(forKey: showPeakAfterKey) }
+
+    /// The number drink lists and add sheets show: sessionPeak or peakRise, per the setting.
+    func preview(volume: Double, abv: Double, category: DrinkCategory,
+                 drinkDurationMinutes: Double = 0, at now: Date = Date()) -> Double? {
+        Self.showPeakAfter
+            ? sessionPeak(addingVolume: volume, abv: abv, category: category,
+                          drinkDurationMinutes: drinkDurationMinutes, at: now)
+            : peakRise(volume: volume, abv: abv, category: category,
+                       drinkDurationMinutes: drinkDurationMinutes, at: now)
+    }
+
+    /// "1,03 ‰" or "+0,03 ‰", matching preview.
+    static func previewText(_ value: Double) -> String {
+        showPeakAfter ? value.permilleString : value.signedPermilleString
+    }
+
+    /// Row title next to the value in the add sheets.
+    static var previewLabel: String { showPeakAfter ? "Peak danach" : "Zum Peak" }
+
     /// Edit sheet: the peak with the edited drink minus the peak without it.
     func peakRise(replacing original: Drink, with edited: Drink) -> Double {
         let others = drinks.filter { $0.id != original.id }

@@ -193,6 +193,7 @@ struct SettingsLimitsSection: View {
 struct SettingsDisplaySection: View {
     let p: UserProfile
     let save: () -> Void
+    @AppStorage(BACProjectionInput.showPeakAfterKey) var showPeakAfter = false
 
     var body: some View {
         AppleInsetGroupedSection(title: "DARSTELLUNG") {
@@ -232,6 +233,13 @@ struct SettingsDisplaySection: View {
                         if $0 { p.conservativeSafety = true }
                         save()
                     })
+                )
+                Divider().background(Color.appBorder).padding(.leading, 16)
+                STToggleRow(
+                    icon: "gauge.with.dots.needle.33percent",
+                    label: "Peak danach anzeigen",
+                    subtitle: "Neben Drinks den Peak nach dem Drink zeigen statt wie viel er dazu kommt (+x ‰)",
+                    isOn: $showPeakAfter
                 )
                 Divider().background(Color.appBorder).padding(.leading, 16)
                 STToggleRow(

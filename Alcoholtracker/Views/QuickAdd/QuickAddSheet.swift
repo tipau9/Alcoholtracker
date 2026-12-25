@@ -494,10 +494,10 @@ private struct QASearchBar: View {
 
 // MARK: - BAC contribution helper (shared by Favourites, Category, and Search sections)
 
-// "+x ‰": how much the drink raises the session's BAC peak, matching History.
-// Hidden below 0,005 so water and the like show no badge.
+// "+x ‰" (how much the drink raises the session's BAC peak) or the peak after
+// it, per the setting. Hidden below 0,005 so water and the like show no badge.
 private func bacContribution(for template: DrinkTemplate, session: BACProjectionInput?) -> Double? {
-    guard let rise = session?.peakRise(volume: template.volume, abv: template.abv,
+    guard let rise = session?.preview(volume: template.volume, abv: template.abv,
                                        category: template.category), rise > 0.005 else { return nil }
     return rise
 }
@@ -728,7 +728,7 @@ private struct QABACBadge: View {
     private var tint: Color { contribution > 0.3 ? .statusOrange : .statusGreen }
 
     var body: some View {
-        Text(String(format: "+%.2f‰", locale: germanLocale, contribution))
+        Text(BACProjectionInput.previewText(contribution))
             .font(.appMicro)
             .foregroundStyle(tint)
             .padding(.horizontal, 7)
@@ -882,9 +882,9 @@ struct CustomBrandSheet: View {
 
     @Environment(\.bacSession) private var bacSession
 
-    // Session peak History will show once this drink is in.
+    // Peak after this drink or how much it adds, per the setting.
     private var bacPreview: Double? {
-        bacSession?.sessionPeak(addingVolume: volume, abv: abv, category: .other)
+        bacSession?.preview(volume: volume, abv: abv, category: .other)
     }
 
     var body: some View {
@@ -1003,13 +1003,13 @@ private struct QABACPreviewRow: View {
                 .background(Color.appAccent.opacity(0.10))
                 .clipShape(RoundedRectangle(cornerRadius: 9))
 
-            Text("Peak danach")
+            Text(BACProjectionInput.previewLabel)
                 .font(.appCaption)
                 .foregroundStyle(Color.appTextDim)
 
             Spacer()
 
-            Text(contribution.permilleString)
+            Text(BACProjectionInput.previewText(contribution))
                 .font(.appCaptionBold)
                 .foregroundStyle(Color.statusOrange)
         }
@@ -1102,9 +1102,9 @@ struct BarcodeCandidateSheet: View {
 
     @Environment(\.bacSession) private var bacSession
 
-    // Session peak History will show once this drink is in.
+    // Peak after this drink or how much it adds, per the setting.
     private var bacPreview: Double? {
-        bacSession?.sessionPeak(addingVolume: volume, abv: abv, category: category)
+        bacSession?.preview(volume: volume, abv: abv, category: category)
     }
 
     var body: some View {

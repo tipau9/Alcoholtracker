@@ -60,9 +60,9 @@ fun BarcodeCandidateSheet(
         "${candidate.source.label}$suffix"
     }
 
-    // Session peak History will show once this drink is in (iOS: "+x ‰", QuickAddSheet.swift:1105).
+    // Peak after this drink or how much it adds, per the setting.
     val projectedPeak = remember(volume, abv, category, peakRise) {
-        peakRise?.sessionPeakWith(volume, abv, category)
+        peakRise?.preview(volume, abv, category)
     }
 
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -189,10 +189,10 @@ fun BarcodeCandidateSheet(
                 ) {
                     Icon(AppIcons.Gauge, contentDescription = null, tint = AppColors.accent, modifier = Modifier.size(18.dp))
                     // iOS: .appCaption (QuickAddSheet.swift:1145).
-                    Text(text = "Peak danach", color = AppColors.textDim, style = de.tipau.promille.AppText.caption, modifier = Modifier.weight(1f))
+                    Text(text = peakRise?.label.orEmpty(), color = AppColors.textDim, style = de.tipau.promille.AppText.caption, modifier = Modifier.weight(1f))
                     // iOS: .appCaptionBold + TabularFigures (QuickAddSheet.swift:1150).
                     Text(
-                        text = String.format(Locale.GERMANY, "%.2f ‰", projectedPeak),
+                        text = peakRise?.format(projectedPeak).orEmpty(),
                         color = AppColors.statusOrange,
                         style = de.tipau.promille.AppText.captionBold.merge(de.tipau.promille.TabularFigures)
                     )

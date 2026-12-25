@@ -3,6 +3,16 @@ package de.tipau.promille.ui.screens.quickadd
 import de.tipau.promille.bac.BacProjectionInput
 import de.tipau.promille.bac.Drink
 import de.tipau.promille.bac.DrinkCategory
+import android.content.Context
+import android.content.SharedPreferences
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
+import java.util.Locale
 
 /**
  * "+x ‰" next to a drink: how much higher the BAC peak gets because of it, on
@@ -16,7 +26,9 @@ import de.tipau.promille.bac.DrinkCategory
  */
 class PeakRise(
     val session: BacProjectionInput,
-    private val nowEpochSeconds: Long = System.currentTimeMillis() / 1000
+    private val nowEpochSeconds: Long = System.currentTimeMillis() / 1000,
+    /** Settings toggle: previews show the peak after the drink instead of "+x". */
+    val showPeakAfter: Boolean = false
 ) {
     private val baseline = futurePeak(session)
 
@@ -40,6 +52,23 @@ class PeakRise(
         durationMinutes: Double = 0.0
     ): Double? = withDrink(volumeML, abv, category, durationMinutes)?.peakBac()
 
+    /** The number drink lists and sheets show: [sessionPeakWith] or [ofNewDrink], per the setting. */
+    fun preview(
+        volumeML: Double,
+        abv: Double,
+        category: DrinkCategory,
+        durationMinutes: Double = 0.0
+    ): Double? =
+        if (showPeakAfter) sessionPeakWith(volumeML, abv, category, durationMinutes)
+        else ofNewDrink(volumeML, abv, category, durationMinutes)
+
+    /** "1,03 ‰" or "+0,03 ‰", matching [preview]. */
+    fun format(value: Double): String =
+        String.format(Locale.GERMANY, if (showPeakAfter) "%.2f ‰" else "+%.2f ‰", value)
+
+    /** Row title next to the value in the add sheets. */
+    val label: String get() = if (showPeakAfter) "Peak danach" else "Zum Peak"
+
     private fun withDrink(volumeML: Double, abv: Double, category: DrinkCategory, durationMinutes: Double): BacProjectionInput? {
         if (volumeML <= 0.0 || abv <= 0.0) return null
         val drink = Drink(
@@ -60,6 +89,9 @@ class PeakRise(
         else p.curve(nowEpochSeconds, 8.0, 5.0).maxOfOrNull { it.bac } ?: 0.0
 
     companion object {
+        const val PREFS = "promille_prefs"
+        const val KEY_SHOW_PEAK_AFTER = "bac_preview_peak_after"
+
         /**
          * An already logged drink, as edited: how much higher the day's peak is
          * with it than without it. [context] holds the drinks it belongs to.
@@ -71,4 +103,19 @@ class PeakRise(
             return (with - without).coerceAtLeast(0.0)
         }
     }
+}
+
+/** Live value of the "Peak danach anzeigen" setting; flips when Settings changes it. */
+@Composable
+fun rememberShowPeakAfter(): Boolean {
+    val prefs = LocalContext.current.getSharedPreferences(PeakRise.PREFS, Context.MODE_PRIVATE)
+    var value by remember { mutableStateOf(prefs.getBoolean(PeakRise.KEY_SHOW_PEAK_AFTER, false)) }
+    DisposableEffect(prefs) {
+        val listener = SharedPreferences.OnSharedPreferenceChangeListener { p, key ->
+            if (key == PeakRise.KEY_SHOW_PEAK_AFTER) value = p.getBoolean(key, false)
+        }
+        prefs.registerOnSharedPreferenceChangeListener(listener)
+        onDispose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
+    }
+    return value
 }
