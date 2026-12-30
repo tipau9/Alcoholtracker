@@ -427,9 +427,13 @@ struct HomeView: View {
         lastPublishAt = Date()
         let rate = profile?.effectiveEliminationRate ?? 0.15
         Task {
+            // The account may switch while this task waits to run or awaits
+            // the network: never send or queue this BAC as another account.
+            guard supabase.session?.userId == uid else { return }
             do {
                 try await supabase.publishBAC(bac)
             } catch {
+                guard supabase.session?.userId == uid else { return }
                 offlineSync.enqueueBACPublish(bac: bac, eliminationRate: rate)
             }
         }
