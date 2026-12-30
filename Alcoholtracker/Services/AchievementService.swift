@@ -101,7 +101,9 @@ final class AchievementService {
     func reset() {
         unlockedIDs = []
         newlyUnlocked = []
-        hasPublishedThisSession = false
+        // Publish again only on a real unlock: an evaluate() before the new
+        // account's drinks are imported must not overwrite its server set with [].
+        hasPublishedThisSession = true
         UserDefaults.standard.set([String](), forKey: defaultsKey)
     }
 }

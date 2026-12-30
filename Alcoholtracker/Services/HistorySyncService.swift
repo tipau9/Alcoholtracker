@@ -162,8 +162,10 @@ final class HistorySyncService {
             for d in try modelContext.fetch(FetchDescriptor<Drink>()) { modelContext.delete(d) }
             for n in try modelContext.fetch(FetchDescriptor<DayNote>()) { modelContext.delete(n) }
             for m in try modelContext.fetch(FetchDescriptor<CustomMix>()) { modelContext.delete(m) }
-            for t in try modelContext.fetch(FetchDescriptor<DrinkTemplate>()) where t.isCustom {
-                modelContext.delete(t)
+            for t in try modelContext.fetch(FetchDescriptor<DrinkTemplate>()) {
+                // Custom drinks are the old account's; built-in usage counts
+                // drive Home's favourites, so they reset too.
+                if t.isCustom { modelContext.delete(t) } else { t.usageCount = 0 }
             }
             // PhotoMemory stays: each photo is encrypted for its own account and
             // hidden from any other (PhotoMemory.visible).
@@ -185,6 +187,7 @@ final class HistorySyncService {
             return false
         }
         WaterLog.clear()
+        AchievementCatalog.totalJamsCreated = 0
         // The old account's widget snapshot, curve and Lock Screen / Live
         // Activity entries live in the App Group, not SwiftData: drop them all so
         // they are neither imported into the new account nor shown anywhere.

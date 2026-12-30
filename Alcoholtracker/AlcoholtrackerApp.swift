@@ -41,10 +41,12 @@ struct PromilleApp: App {
             modelContext: persistence.container.mainContext,
             supabase: sb
         )
-        let unlocks = achievements
-        history.onAccountSwitch = { unlocks.reset() }
         _historySync = State(initialValue: history)
         achievements.supabase = sb
+        // Only after every stored property is set: reading the @State earlier
+        // fails definite initialization.
+        let unlocks = achievements
+        history.onAccountSwitch = { unlocks.reset() }
 
         // Let the background-processing task flush the offline queue using the
         // already-running service (avoids rebuilding the SwiftData stack).
