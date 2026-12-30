@@ -384,7 +384,10 @@ struct HomeView: View {
             // every photo; fetch both on demand here instead of holding them in
             // view state, where any change re-rendered Home.
             let allDrinks = (try? context.fetch(FetchDescriptor<Drink>())) ?? []
-            let allPhotos = (try? context.fetch(FetchDescriptor<PhotoMemory>())) ?? []
+            // Only this account's photos count (another account's stay hidden).
+            let allPhotos = PhotoMemory.visible(
+                (try? context.fetch(FetchDescriptor<PhotoMemory>())) ?? [],
+                userId: supabase.session?.userId)
             await achievements.evaluate(
                 drinks: allDrinks, templates: allTemplates,
                 crew: crewMembers, photos: allPhotos,

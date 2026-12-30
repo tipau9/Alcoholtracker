@@ -152,8 +152,9 @@ struct PhotoDetailView: View {
         }
         .task {
             let filename = memory.filename
+            let owner = memory.ownerID
             image = await Task.detached(priority: .userInitiated) {
-                PhotoMemoryService.load(filename)
+                PhotoMemoryService.load(filename, owner: owner)
             }.value
         }
         .presentationDetents([.large])

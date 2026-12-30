@@ -70,6 +70,12 @@ final class HistorySyncService {
             UserDefaults.standard.set(userId, forKey: Self.lastUserKey)
         }
 
+        // Unowned photos belong to whoever owns the device data (the previous
+        // account if a switch is pending): encrypt them for it before the purge.
+        if let owner = UserDefaults.standard.string(forKey: Self.lastUserKey) {
+            encryptUnownedPhotos(for: owner)
+        }
+
         // A different account on this device must never inherit or upload the
         // previous user's local data. Purge it so the new account starts from
         // its own backup (or fresh), and restore the new account's settings.
@@ -112,6 +118,28 @@ final class HistorySyncService {
         }
     }
 
+    // Photos taken signed out, or before photos were encrypted, are plain
+    // JPEGs without an owner. Encrypt each into a new file, save the rows,
+    // then drop the plain files (or, if the save fails, the new ones).
+    private func encryptUnownedPhotos(for owner: String) {
+        let unowned = (try? modelContext.fetch(FetchDescriptor<PhotoMemory>(
+            predicate: #Predicate { $0.ownerID == nil }))) ?? []
+        var moved: [(plain: String, sealed: String)] = []
+        for photo in unowned {
+            guard let sealed = PhotoMemoryService.encryptCopy(photo.filename, owner: owner) else { continue }
+            moved.append((photo.filename, sealed))
+            photo.filename = sealed
+            photo.ownerID = owner
+        }
+        guard !moved.isEmpty else { return }
+        if modelContext.saveLogged() {
+            moved.forEach { PhotoMemoryService.delete($0.plain) }
+        } else {
+            modelContext.rollback()
+            moved.forEach { PhotoMemoryService.delete($0.sealed) }
+        }
+    }
+
     // Deletes the signed-out user's on-device data before another account's
     // sync runs. The UserProfile is reset to defaults in place, not deleted
     // (views still hold it): body data, emergency contact and medications of
@@ -137,6 +165,8 @@ final class HistorySyncService {
             for t in try modelContext.fetch(FetchDescriptor<DrinkTemplate>()) where t.isCustom {
                 modelContext.delete(t)
             }
+            // PhotoMemory stays: each photo is encrypted for its own account and
+            // hidden from any other (PhotoMemory.visible).
             // Local-only, never backed up, so not restorable: still the old
             // account's health log (meals also change the BAC curve), friends
             // (their codes would keep fetching their live BAC) and queued server

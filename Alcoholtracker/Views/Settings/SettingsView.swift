@@ -480,17 +480,14 @@ struct SettingsView: View {
         }
     }
 
+    // Deletes the photos this user can see; another account's encrypted photos
+    // on this device are not theirs to delete.
     private func deleteAllPhotos() {
-        let dir = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("PhotoMemories", isDirectory: true)
-        let files = (try? FileManager.default.contentsOfDirectory(atPath: dir.path)) ?? []
-        for file in files {
-            try? FileManager.default.removeItem(at: dir.appendingPathComponent(file))
-        }
-        let descriptor = FetchDescriptor<PhotoMemory>()
-        let all = (try? context.fetch(descriptor)) ?? []
-        all.forEach { context.delete($0) }
-        context.saveLogged()
+        let all = (try? context.fetch(FetchDescriptor<PhotoMemory>())) ?? []
+        let mine = PhotoMemory.visible(all, userId: supabase.session?.userId)
+        mine.forEach { context.delete($0) }
+        guard context.saveLogged() else { context.rollback(); return }
+        mine.forEach { PhotoMemoryService.delete($0.filename) }
     }
 }
 

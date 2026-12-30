@@ -99,7 +99,7 @@ struct CrewView: View {
                             MyCodeCard(code: myFriendCode, isLive: supabase.isSignedIn)
 
                             PhotoMemoryStrip(
-                                memories: memories,
+                                memories: PhotoMemory.visible(memories, userId: supabase.session?.userId),
                                 onAdd: { showCapture = true },
                                 onSelect: { selectedMemory = $0 }
                             )

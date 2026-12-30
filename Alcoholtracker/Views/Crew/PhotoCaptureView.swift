@@ -7,6 +7,7 @@ import SwiftUI
 struct PhotoCaptureView: View {
 
     @Environment(\.modelContext) private var context
+    @Environment(SupabaseService.self) private var supabase
     @Environment(\.dismiss) private var dismiss
 
     @State private var selectedItem: PhotosPickerItem?
@@ -187,13 +188,15 @@ struct PhotoCaptureView: View {
     private func saveMemory() {
         guard let image = selectedImage, !isSaving else { return }
         isSaving = true
-        guard let filename = PhotoMemoryService.save(image) else {
+        let owner = supabase.session?.userId
+        guard let filename = PhotoMemoryService.save(image, owner: owner) else {
             isSaving = false
             showSaveError = true
             return
         }
         let trimmed = caption.trimmingCharacters(in: .whitespaces)
-        let memory = PhotoMemory(filename: filename, caption: trimmed.isEmpty ? nil : trimmed)
+        let memory = PhotoMemory(filename: filename, caption: trimmed.isEmpty ? nil : trimmed,
+                                 ownerID: owner)
         context.insert(memory)
         context.saveLogged()
         isSaving = false

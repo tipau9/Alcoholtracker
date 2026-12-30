@@ -1,5 +1,6 @@
 import Foundation
 import SwiftData
+import UIKit
 
 // MARK: - RuntimeSelfCheck
 //
@@ -448,6 +449,32 @@ enum RuntimeSelfCheck {
             p26.isProbationaryDriver = true
             vm26.configure(profile: p26, context: ctx26)
             check("probationaryDrivingLimitWritten", UserDefaults.widgetShared.double(forKey: UserDefaults.keyDrivingLimit), 0, 0)
+        }
+
+        // 27) Photos are encrypted per account: the owner opens them, another
+        // account's key and the unowned (plain) path do not, and the stored file
+        // holds no readable JPEG.
+        do {
+            let a = "selfcheck-photo-a", b = "selfcheck-photo-b"
+            if PhotoKeychain.key(for: a, create: true) == nil || PhotoKeychain.key(for: b, create: true) == nil {
+                print("SELFCHECK SKIP photoEncryption keychain unavailable in this build")
+            } else {
+                let img = UIGraphicsImageRenderer(size: CGSize(width: 8, height: 8)).image { ctx in
+                    UIColor.red.setFill()
+                    ctx.fill(CGRect(x: 0, y: 0, width: 8, height: 8))
+                }
+                if let name = PhotoMemoryService.save(img, owner: a) {
+                    checkInt("photoEncryptedOnDisk", PhotoMemoryService.isEncryptedOnDisk(name) ? 1 : 0, 1)
+                    checkInt("photoOwnerCanOpen", PhotoMemoryService.load(name, owner: a) != nil ? 1 : 0, 1)
+                    checkInt("photoOtherAccountCannotOpen", PhotoMemoryService.load(name, owner: b) == nil ? 1 : 0, 1)
+                    checkInt("photoUnownedPathCannotOpen", PhotoMemoryService.load(name, owner: nil) == nil ? 1 : 0, 1)
+                    PhotoMemoryService.delete(name)
+                } else {
+                    checkInt("photoEncryptedSave", 0, 1)
+                }
+            }
+            PhotoKeychain.deleteKey(for: a)
+            PhotoKeychain.deleteKey(for: b)
         }
 
         print("SELFCHECK SUMMARY pass=\(pass) fail=\(fail)")

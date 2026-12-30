@@ -147,9 +147,10 @@ struct ActiveJamView: View {
                     do {
                         try jamService.sendPhoto(image)
                         // Save to personal photo history with BAC at time of capture.
-                        if let filename = PhotoMemoryService.save(image) {
+                        let owner = supabase.session?.userId
+                        if let filename = PhotoMemoryService.save(image, owner: owner) {
                             let bac = jamService.myCurrentBAC > 0 ? jamService.myCurrentBAC : nil
-                            context.insert(PhotoMemory(filename: filename, bacAtTime: bac))
+                            context.insert(PhotoMemory(filename: filename, bacAtTime: bac, ownerID: owner))
                             context.saveLogged()
                         }
                     } catch {

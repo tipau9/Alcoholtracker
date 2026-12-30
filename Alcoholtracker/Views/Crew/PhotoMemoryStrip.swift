@@ -90,8 +90,9 @@ private struct PMThumbnail: View {
         )
         .task(id: memory.filename) {
             let filename = memory.filename
+            let owner = memory.ownerID
             image = await Task.detached(priority: .userInitiated) {
-                PhotoMemoryService.loadThumbnail(filename)
+                PhotoMemoryService.loadThumbnail(filename, owner: owner)
             }.value
         }
     }
