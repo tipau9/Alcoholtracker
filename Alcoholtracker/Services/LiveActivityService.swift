@@ -28,14 +28,15 @@ final class LiveActivityService {
             soberAt: soberAt,
             driveReadyAt: driveReadyAt
         )
-        // Stale after BAC reaches zero plus a 10-min buffer, capped at 12 hours.
+        // Stale at the engine's sober time: from then on the view reads the
+        // shared curve instead of this snapshot. Linear fallback, capped at 12 h.
         let hoursToSober = eliminationRate > 0
             ? AlcoholKinetics.hoursUntilThreshold(peakBAC: bac, threshold: 0.001, beta: eliminationRate)
             : 6.0
-        let staleInterval = min(hoursToSober * 3600 + 600, 43_200)
+        let linearSober = Date().addingTimeInterval(hoursToSober * 3600 + 600)
         let content = ActivityContent(
             state: state,
-            staleDate: Date().addingTimeInterval(staleInterval)
+            staleDate: min(soberAt ?? linearSober, Date().addingTimeInterval(43_200))
         )
 
         let active = Activity<PromilleActivityAttributes>.activities
@@ -57,5 +58,22 @@ final class LiveActivityService {
                 } catch { /* denied or unsupported, fail silently */ }
             }
         }
+    }
+
+    /// Background refresh: moves the number on along the curve the app last
+    /// wrote, so a locked phone doesn't keep showing the BAC from when the app
+    /// was closed. Ends the activity once the user is below the sober threshold.
+    func refreshFromSharedCurve() async {
+        guard let activity = Activity<PromilleActivityAttributes>.activities
+            .first(where: { $0.activityState == .active }) else { return }
+        var state = activity.content.state
+        guard let bac = SharedStateStore.curveBAC(at: Date(), eliminationRate: state.eliminationRate) else { return }
+        if bac <= SharedStateStore.readStatusConfig().tipsyThreshold {
+            await activity.end(nil, dismissalPolicy: .immediate)
+            return
+        }
+        state.bac = bac
+        state.lastUpdated = Date()
+        await activity.update(ActivityContent(state: state, staleDate: activity.content.staleDate))
     }
 }

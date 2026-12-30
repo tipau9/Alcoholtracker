@@ -162,6 +162,26 @@ nonisolated enum SharedStateStore {
         return points
     }
 
+    /// BAC at `date` from the curve the app last wrote, linear elimination past
+    /// its end. nil until the app has written a curve. Used by the widget and by
+    /// the Live Activity when the app is not running to push a fresh number.
+    static func curveBAC(at date: Date, eliminationRate rate: Double) -> Double? {
+        let curve = readBACCurve()
+        guard let first = curve.first, let last = curve.last else { return nil }
+        if date <= first.date { return max(0, first.bac) }
+        if date >= last.date {
+            return max(0, last.bac - rate * date.timeIntervalSince(last.date) / 3600.0)
+        }
+        for i in 1..<curve.count where curve[i].date >= date {
+            let a = curve[i - 1], b = curve[i]
+            let span = b.date.timeIntervalSince(a.date)
+            guard span > 0 else { return max(0, b.bac) }
+            let t = date.timeIntervalSince(a.date) / span
+            return max(0, a.bac + (b.bac - a.bac) * t)
+        }
+        return max(0, last.bac)
+    }
+
     // MARK: Status config (thresholds + skin labels)
 
     static func writeStatusConfig(_ config: SharedStatusConfig) {

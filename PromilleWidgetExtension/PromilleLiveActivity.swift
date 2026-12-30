@@ -48,7 +48,7 @@ struct AddQuickBeerIntent: LiveActivityIntent {
 struct LALockScreenView: View {
     let context: ActivityViewContext<PromilleActivityAttributes>
 
-    private var bac: Double { context.state.bac }
+    private var bac: Double { laDisplayBAC(context) }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -70,8 +70,8 @@ struct LALockScreenView: View {
                         .font(.system(size: 9, weight: .semibold))
                         .tracking(1.5)
                         .foregroundStyle(laStatusColor(bac))
-                    if let clock = laSoberClock(context.state.soberAt) {
-                        Text("nüchtern ~ \(clock)")
+                    if let soberAt = context.state.soberAt, soberAt.timeIntervalSinceNow > 60 {
+                        Text("nüchtern ~ \(soberAt, style: .time)")
                             .font(.system(size: 10))
                             .foregroundStyle(Color(red: 0.659, green: 0.620, blue: 0.537))
                     }
@@ -87,13 +87,13 @@ struct LALockScreenView: View {
                     LATimerRow(
                         icon: "checkmark.circle.fill",
                         label: "Nüchtern",
-                        value: laCountdownTo(context.state.soberAt),
+                        target: context.state.soberAt,
                         color: Color(red: 0.420, green: 0.608, blue: 0.431)
                     )
                     LATimerRow(
                         icon: "car.fill",
                         label: "Grenzwert",
-                        value: laCountdownTo(context.state.driveReadyAt),
+                        target: context.state.driveReadyAt,
                         color: Color(red: 0.788, green: 0.502, blue: 0.184)
                     )
                 }
@@ -150,7 +150,7 @@ private struct LAQuickAddLabel: View {
 private struct LATimerRow: View {
     let icon: String
     let label: String
-    let value: String
+    let target: Date?
     let color: Color
 
     var body: some View {
@@ -162,11 +162,26 @@ private struct LATimerRow: View {
                 Text(label)
                     .font(.system(size: 10))
                     .foregroundStyle(Color(red: 0.659, green: 0.620, blue: 0.537))
-                Text(value)
+                LACountdown(target: target)
                     .font(.system(size: 14, weight: .semibold))
                     .foregroundStyle(Color(red: 0.941, green: 0.910, blue: 0.824))
                     .monospacedDigit()
             }
+        }
+    }
+}
+
+// Ticks on its own: the system redraws timer text every second, so the countdown
+// stays right on a locked phone between the app's updates. A fixed "2h 13m"
+// string froze at whatever it was when the app last pushed.
+private struct LACountdown: View {
+    let target: Date?
+
+    var body: some View {
+        if let target, target.timeIntervalSinceNow > 60 {
+            Text(timerInterval: Date()...target, countsDown: true)
+        } else {
+            Text(target == nil ? "> 24 h" : "Jetzt")
         }
     }
 }
@@ -181,7 +196,7 @@ struct PromilleLiveActivity: Widget {
                 .activitySystemActionForegroundColor(Color(red: 0.941, green: 0.910, blue: 0.824))
                 .widgetURL(URL(string: "promille://open"))
         } dynamicIsland: { context in
-            let bac = context.state.bac
+            let bac = laDisplayBAC(context)
 
             return DynamicIsland {
                 // Expanded: shown when user long-presses the island
@@ -227,13 +242,13 @@ struct PromilleLiveActivity: Widget {
                         LAExpandedTimer(
                             icon: "checkmark.circle.fill",
                             label: "Nüchtern",
-                            value: laCountdownTo(context.state.soberAt),
+                            target: context.state.soberAt,
                             color: Color(red: 0.420, green: 0.608, blue: 0.431)
                         )
                         LAExpandedTimer(
                             icon: "car.fill",
                             label: "Grenzwert",
-                            value: laCountdownTo(context.state.driveReadyAt),
+                            target: context.state.driveReadyAt,
                             color: Color(red: 0.788, green: 0.502, blue: 0.184)
                         )
                         Spacer(minLength: 0)
@@ -271,7 +286,7 @@ struct PromilleLiveActivity: Widget {
 private struct LAExpandedTimer: View {
     let icon: String
     let label: String
-    let value: String
+    let target: Date?
     let color: Color
 
     var body: some View {
@@ -283,7 +298,7 @@ private struct LAExpandedTimer: View {
                 Text(label)
                     .font(.system(size: 9))
                     .foregroundStyle(Color(red: 0.659, green: 0.620, blue: 0.537))
-                Text(value)
+                LACountdown(target: target)
                     .font(.system(size: 14, weight: .semibold))
                     .foregroundStyle(Color(red: 0.941, green: 0.910, blue: 0.824))
                     .monospacedDigit()
@@ -294,23 +309,27 @@ private struct LAExpandedTimer: View {
 
 // MARK: - File-local helpers (mirrors PromilleWidget.swift without private)
 
+// The pushed number until the stale date (the sober time). Past it the app has
+// not updated for hours, so read the curve it wrote instead of the old snapshot.
+private func laDisplayBAC(_ context: ActivityViewContext<PromilleActivityAttributes>) -> Double {
+    guard context.isStale else { return context.state.bac }
+    return SharedStateStore.curveBAC(at: Date(), eliminationRate: context.state.eliminationRate) ?? 0
+}
+
+// Thresholds and labels follow the user's settings and status skin, like the
+// widget and the app (SharedStatusConfig), instead of fixed 0,3 / 0,8 values.
 private func laStatusColor(_ bac: Double) -> Color {
+    let config = SharedStateStore.readStatusConfig()
     switch bac {
-    case ..<0.01: return Color(red: 0.420, green: 0.608, blue: 0.431)
-    case ..<0.3:  return Color(red: 0.898, green: 0.757, blue: 0.345)
-    case ..<0.8:  return Color(red: 0.898, green: 0.627, blue: 0.333)
-    default:      return Color(red: 0.898, green: 0.314, blue: 0.314)
+    case ..<config.tipsyThreshold:   return Color(red: 0.420, green: 0.608, blue: 0.431)
+    case ..<config.drunkThreshold:   return Color(red: 0.898, green: 0.757, blue: 0.345)
+    case ..<config.carefulThreshold: return Color(red: 0.898, green: 0.627, blue: 0.333)
+    default:                         return Color(red: 0.898, green: 0.314, blue: 0.314)
     }
 }
 
 private func laStatusLabel(_ bac: Double) -> String {
-    switch bac {
-    case ..<0.01: return "NÜCHTERN"
-    case ..<0.3:  return "LEICHT"
-    case ..<0.8:  return "BESCHWIPST"
-    case ..<1.5:  return "AUFPASSEN"
-    default:      return "GEFÄHRLICH"
-    }
+    SharedStateStore.readStatusConfig().label(forBAC: bac).uppercased(with: Locale(identifier: "de_DE"))
 }
 
 private func laFormatBAC(_ value: Double) -> String {
@@ -320,30 +339,4 @@ private func laFormatBAC(_ value: Double) -> String {
 private func laFormatBACShort(_ value: Double) -> String {
     if value < 0.01 { return "0,0" }
     return String(format: "%.1f", locale: Locale(identifier: "de_DE"), value)
-}
-
-// Absolute clock time the user is expected to drop below the sober threshold.
-// The app computes this with the full BAC engine (covering the still-rising
-// absorption phase) and passes the resulting Date in the activity state, so it
-// stays correct on the lock screen without further push updates.
-private func laSoberClock(_ soberAt: Date?) -> String? {
-    guard let soberAt, soberAt.timeIntervalSinceNow > 60 else { return nil }
-    let fmt = DateFormatter()
-    fmt.locale = Locale(identifier: "de_DE")
-    fmt.dateFormat = "HH:mm"
-    return fmt.string(from: soberAt)
-}
-
-// Countdown to a precomputed target Date. nil means the threshold is not reached
-// within the forecast horizon; a target at/near now reads as "Jetzt".
-private func laCountdownTo(_ target: Date?) -> String {
-    guard let target else { return "> 24 h" }
-    let seconds = target.timeIntervalSinceNow
-    guard seconds > 60 else { return "Jetzt" }
-    let totalMin = Int(seconds / 60)
-    let h = totalMin / 60
-    let m = totalMin % 60
-    if h > 0 && m > 0 { return "\(h)h \(m)m" }
-    if h > 0 { return "\(h)h" }
-    return "\(m)m"
 }

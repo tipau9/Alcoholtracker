@@ -52,9 +52,15 @@ enum BackgroundRefreshService {
 
     private static func handleWidgetRefresh(task: BGAppRefreshTask) {
         scheduleWidgetRefresh()
-        task.expirationHandler = { task.setTaskCompleted(success: false) }
         WidgetCenter.shared.reloadAllTimelines()
-        task.setTaskCompleted(success: true)
+        let work = Task {
+            await LiveActivityService.shared.refreshFromSharedCurve()
+            task.setTaskCompleted(success: !Task.isCancelled)
+        }
+        task.expirationHandler = {
+            work.cancel()
+            task.setTaskCompleted(success: false)
+        }
     }
 
     private static func handleSupabaseSync(task: BGProcessingTask) {

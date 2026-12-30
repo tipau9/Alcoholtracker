@@ -158,24 +158,9 @@ struct PromilleProvider: TimelineProvider {
     // absorption phase, so rising values are shown correctly). Falls back to
     // linear elimination from the last known point or the legacy scalar snapshot.
     private func projectedBAC(at date: Date, fallbackBAC: Double, fallbackUpdated: Date, rate: Double) -> Double {
-        let curve = SharedStateStore.readBACCurve()
-        guard let first = curve.first, let last = curve.last else {
-            let elapsedH = date.timeIntervalSince(fallbackUpdated) / 3600.0
-            return max(0, fallbackBAC - rate * elapsedH)
-        }
-        if date <= first.date { return max(0, first.bac) }
-        if date >= last.date {
-            let elapsedH = date.timeIntervalSince(last.date) / 3600.0
-            return max(0, last.bac - rate * elapsedH)
-        }
-        for i in 1..<curve.count where curve[i].date >= date {
-            let a = curve[i - 1], b = curve[i]
-            let span = b.date.timeIntervalSince(a.date)
-            guard span > 0 else { return max(0, b.bac) }
-            let t = date.timeIntervalSince(a.date) / span
-            return max(0, a.bac + (b.bac - a.bac) * t)
-        }
-        return max(0, last.bac)
+        if let bac = SharedStateStore.curveBAC(at: date, eliminationRate: rate) { return bac }
+        let elapsedH = date.timeIntervalSince(fallbackUpdated) / 3600.0
+        return max(0, fallbackBAC - rate * elapsedH)
     }
 }
 
