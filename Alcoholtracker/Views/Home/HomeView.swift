@@ -65,7 +65,6 @@ struct HomeView: View {
     // Meals move the absorption curve just like drinks do, so a meal deleted or
     // edited in the history tab has to re-trigger the session reload below.
     @Query private var recentMeals: [MealEvent]
-    @Query private var allPhotos: [PhotoMemory]
     @Query private var allNotes: [DayNote]
     @Environment(\.modelContext) private var context
     @Environment(\.scenePhase) private var scenePhase
@@ -364,9 +363,11 @@ struct HomeView: View {
             // Keep the session in sync with edits made outside it (history tab,
             // widget quick-add) so home BAC never shows stale data.
             session.loadTodaysDrinks()
-            // Achievements need the whole history (lifetime counts, streaks);
-            // fetch it on demand here instead of holding it in view state.
+            // Achievements need the whole history (lifetime counts, streaks) and
+            // every photo; fetch both on demand here instead of holding them in
+            // view state, where any change re-rendered Home.
             let allDrinks = (try? context.fetch(FetchDescriptor<Drink>())) ?? []
+            let allPhotos = (try? context.fetch(FetchDescriptor<PhotoMemory>())) ?? []
             await achievements.evaluate(
                 drinks: allDrinks, templates: allTemplates,
                 crew: crewMembers, photos: allPhotos,

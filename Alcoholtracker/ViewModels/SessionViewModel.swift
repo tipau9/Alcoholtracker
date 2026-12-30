@@ -777,9 +777,27 @@ final class SessionViewModel {
 
     // MARK: Projections
 
+    // Home cards call this from body: each raw call integrates 72 h at a 2-min
+    // grid (2161 samples per drink). Memoized like the curves below; the cached
+    // value is the crossing time, so the hours returned stay exact within the
+    // minute bucket.
     func hoursUntil(_ target: Double) -> Double? {
-        bacProjectionInput?.hoursUntil(target)
+        guard let input = bacProjectionInput else { return nil }
+        _ = (drinks.count, stomachStatus, conservative)
+        let now = Date()
+        let key = "\(target)|\(Int(now.timeIntervalSinceReferenceDate / 60))|\(input.stableKey)"
+        let crossing: Date?
+        if let hit = crossingCache[key], hit.generation == curveGeneration {
+            crossing = hit.at
+        } else {
+            crossing = input.hoursUntil(target, from: now).map { now.addingTimeInterval($0 * 3600) }
+            if crossingCache.count > 32 { crossingCache.removeAll() }
+            crossingCache[key] = (curveGeneration, crossing)
+        }
+        return crossing.map { max(0, $0.timeIntervalSince(now) / 3600) }
     }
+
+    @ObservationIgnored private var crossingCache: [String: (generation: Int, at: Date?)] = [:]
 
     var hangoverForecast: HangoverLevel {
         guard let input = bacProjectionInput else { return .none }
@@ -847,6 +865,9 @@ final class SessionViewModel {
             return hit.points
         }
         let points = input.curve(hours: hours, intervalMinutes: intervalMinutes)
+        // Keys carry the minute bucket, so old entries never hit again; without
+        // this the cache grew by two curves per minute for as long as the app ran.
+        if curveCache.count > 32 { curveCache.removeAll() }
         curveCache[key] = (curveGeneration, points)
         return points
     }
