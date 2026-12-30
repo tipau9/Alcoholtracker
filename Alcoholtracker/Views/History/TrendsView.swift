@@ -5,13 +5,17 @@ import Charts
 // MARK: - TrendsView
 
 struct TrendsView: View {
-    // All charts here look at most 30 days / 4 weeks back, so we only page in
-    // the last 60 days instead of the entire drinking history. The bound is
-    // computed once at view creation; reopening the sheet rebuilds it.
-    @Query(sort: \Drink.timestamp) private var drinks: [Drink]
+    // Drinks are fetched for the chosen period (at least the 8 weeks the weekly
+    // chart shows) instead of a @Query, which held the whole history in memory
+    // and was re-diffed on every render. Only "Gesamt" loads everything.
+    // ponytail: refetched on period change and on open only; a sync landing
+    // while the sheet is open shows on the next open.
+    @State private var drinks: [Drink] = []
+    @State private var hasAnyDrink = true
     @Query private var notes: [DayNote]
     @Query(sort: \BreathalyzerReading.timestamp) private var breathalyzerReadings: [BreathalyzerReading]
     @Query private var profiles: [UserProfile]
+    @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
     @Environment(SupabaseService.self) private var supabase
     @Environment(LocationService.self) private var locationService
@@ -23,6 +27,10 @@ struct TrendsView: View {
     @State private var loadingTrends = false
     @State private var period: InsightsPeriod = .days30
     @State private var personalInsights: PersonalInsights = .empty
+    // Peak BAC per rated night: computed with the insights, not in body, where
+    // it ran twice per render over every night of the period.
+    @State private var moodCorrelations: [HistoryViewModel.MoodCorrelation] = []
+    @State private var moodSummary: HistoryViewModel.MoodInsight?
 
     private var profile: UserProfile? { profiles.first }
 
@@ -35,22 +43,27 @@ struct TrendsView: View {
         return drinks.filter { $0.timestamp >= cutoff }
     }
 
+    // Cheap: no longer a string over every drink, rebuilt on each render.
     private var personalAnalysisKey: String {
-        let drinkKey = drinks.map {
-            "\($0.id.uuidString)|\($0.timestamp.timeIntervalSinceReferenceDate)|\($0.volume)|\($0.abv)|\($0.drinkDurationMinutes)"
-        }.joined(separator: "#")
-        let readingKey = breathalyzerReadings.map {
-            "\($0.id.uuidString)|\($0.timestamp.timeIntervalSinceReferenceDate)|\($0.measuredBAC)|\($0.estimatedBAC)"
-        }.joined(separator: "#")
-        let noteKey = notes.map { "\($0.dayStart.timeIntervalSinceReferenceDate)|\($0.moodRaw)" }.joined(separator: "#")
-        return "\(period.rawValue)|\(profile?.bacProjectionKey ?? "")|\(drinkKey)|\(readingKey)|\(noteKey)"
+        "\(period.rawValue)|\(profile?.bacProjectionKey ?? "")|\(notes.count)|\(breathalyzerReadings.count)"
     }
-    
+
+    private func loadDrinks() {
+        var descriptor = FetchDescriptor<Drink>(sortBy: [SortDescriptor(\.timestamp)])
+        if let cutoff = periodCutoff,
+           let weeklyStart = Calendar.current.date(byAdding: .day, value: -63, to: Date()) {
+            let start = min(cutoff, weeklyStart)
+            descriptor.predicate = #Predicate { $0.timestamp >= start }
+        }
+        drinks = (try? context.fetch(descriptor)) ?? []
+        hasAnyDrink = !drinks.isEmpty || ((try? context.fetchCount(FetchDescriptor<Drink>())) ?? 0) > 0
+    }
+
     var body: some View {
         NavigationStack {
             ScrollView(showsIndicators: false) {
                 VStack(spacing: 24) {
-                    if drinks.isEmpty {
+                    if !hasAnyDrink {
                         Text("Noch keine Daten für Trends vorhanden.")
                             .font(.appBody)
                             .foregroundStyle(Color.appTextDim)
@@ -65,8 +78,8 @@ struct TrendsView: View {
                         weekdayCard
                         weeklyChart
                         categoryChart
-                        if let p = profile {
-                            moodChart(profile: p)
+                        if profile != nil {
+                            moodChart
                         }
                     }
                     localTrendsCard
@@ -115,6 +128,7 @@ struct TrendsView: View {
             loadingTrends = false
         }
         .task(id: personalAnalysisKey) {
+            loadDrinks()
             personalInsights = PersonalInsights.build(
                 drinks: drinks,
                 profile: profile,
@@ -122,6 +136,10 @@ struct TrendsView: View {
                 notes: notes,
                 breathalyzerReadings: breathalyzerReadings
             )
+            if let p = profile {
+                moodCorrelations = viewModel.getMoodCorrelations(drinks: periodDrinks, notes: notes, profile: p)
+                moodSummary = viewModel.moodInsight(drinks: periodDrinks, notes: notes, profile: p)
+            }
         }
     }
 
@@ -445,13 +463,13 @@ struct TrendsView: View {
 
     // MARK: - Stimmungs-Korrelation
     
-    private func moodChart(profile: UserProfile) -> some View {
+    private var moodChart: some View {
         VStack(alignment: .leading, spacing: 16) {
             Text("Morgen danach")
                 .font(.appHeadline)
                 .foregroundStyle(Color.appText)
 
-            let correlations = viewModel.getMoodCorrelations(drinks: periodDrinks, notes: notes, profile: profile)
+            let correlations = moodCorrelations
 
             if correlations.isEmpty {
                 Text("Bewerte morgens deine Nacht, um hier zu sehen, wie sich dein Promillewert auf den nächsten Tag auswirkt.")
@@ -470,7 +488,7 @@ struct TrendsView: View {
                     }
                 }
 
-                if let insight = viewModel.moodInsight(drinks: periodDrinks, notes: notes, profile: profile) {
+                if let insight = moodSummary {
                     Text("Deine positiv bewerteten Morgen folgten auf Abende mit im Schnitt \(insight.goodAvg.permilleString), die negativ bewerteten auf \(insight.badAvg.permilleString).")
                         .font(.appCaption)
                         .foregroundStyle(Color.appTextDim)
