@@ -337,15 +337,3 @@ struct SOSBar: View {
         }
     }
 }
-
-// MARK: - Preview
-
-#Preview {
-    let controller = PersistenceController.preview
-    let supabase = SupabaseService()
-    return CrewView()
-        .modelContainer(controller.container)
-        .environment(supabase)
-        .environment(JamService(supabase: supabase))
-        .preferredColorScheme(.dark)
-}

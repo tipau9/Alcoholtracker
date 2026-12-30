@@ -295,7 +295,7 @@ final class SessionViewModel {
 
     // Drinks/water added via the Lock Screen Widget, Live Activity or Watch are
     // written to UserDefaults. Pick them up and persist the next time the app is active.
-    private func consumePendingWidgetDrinks() {
+    func consumePendingWidgetDrinks() {
         guard let context = modelContext else { return }
         let pending = SharedStateStore.readPendingDrinks()
         if !pending.isEmpty {
@@ -486,8 +486,10 @@ final class SessionViewModel {
             timestamp: Date(),
             templateID: template.id
         )
+        // Only a saved drink moves the bottle level, so a lost one is offered again.
+        guard addDrink(drink) else { return false }
         lastBottleLevels[template.id] = currentLevel
-        return addDrink(drink)
+        return true
     }
 
     // MARK: Sip counter

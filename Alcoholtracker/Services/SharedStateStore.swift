@@ -153,6 +153,8 @@ nonisolated enum SharedStateStore {
     /// widget, Lock Screen and Siri show nothing of the previous account.
     static func clearAll() {
         for key in [sessionKey, pendingKey, curveKey, statusConfigKey, pendingWaterKey,
+                    // Same names as UserDefaults.key* in PersistenceController.swift
+                    // (not in the widget target): a key added there goes here too.
                     "currentBAC", "bacStatus", "bacLastUpdated", "eliminationRate",
                     "warningThreshold", "perDrinkBAC", "drivingLimit"] {
             defaults.removeObject(forKey: key)

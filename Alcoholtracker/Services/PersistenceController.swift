@@ -157,6 +157,7 @@ nonisolated extension UserDefaults {
         return ud
     }()
 
+    // SharedStateStore.clearAll() lists these names too: add a new key there.
     static let keyCurrentBAC        = "currentBAC"
     static let keyBACStatus         = "bacStatus"
     static let keyLastUpdated       = "bacLastUpdated"

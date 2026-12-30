@@ -273,28 +273,6 @@ struct QACommunityMixRow: View {
     }
 }
 
-// MARK: - Preview
-
-#Preview("QuickAdd") {
-    let controller = PersistenceController.preview
-    let profile = try? controller.container.mainContext.fetch(
-        FetchDescriptor<UserProfile>()
-    ).first
-    return QuickAddSheet(profile: profile) { _ in }
-        .modelContainer(controller.container)
-        .preferredColorScheme(.dark)
-}
-
-#Preview("Eigene Marke") {
-    let controller = PersistenceController.preview
-    let profile = try? controller.container.mainContext.fetch(
-        FetchDescriptor<UserProfile>()
-    ).first
-    return CustomBrandSheet(profile: profile) { _, _, _ in }
-        .modelContainer(controller.container)
-        .preferredColorScheme(.dark)
-}
-
 // MARK: - Scroll Offset Preference Key
 struct QAScrollOffsetPreferenceKey: PreferenceKey {
     static var defaultValue: CGFloat = 0

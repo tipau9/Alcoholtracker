@@ -377,11 +377,3 @@ struct SafetyActionsCard: View {
         Task { try? await supabase.setSOS(newState) }
     }
 }
-
-// MARK: - Preview
-
-#Preview("Detailliert") {
-    HomeView()
-        .modelContainer(PersistenceController.preview.container)
-        .preferredColorScheme(.dark)
-}

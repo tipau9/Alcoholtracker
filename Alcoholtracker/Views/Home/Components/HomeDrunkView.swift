@@ -20,6 +20,7 @@ struct DrunkHomeView: View {
     // Live water count so the big "+Wasser" button gives immediate feedback.
     @State private var waterGlasses: Int = WaterLog.glassesToday()
     @State private var activePanel: DrunkHomePanel?
+    @State private var heldSaveFailure = false
 
     private var skin: StatusSkin { profile?.statusSkin ?? .standard }
 
@@ -160,13 +161,14 @@ struct DrunkHomeView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .onAppear { waterGlasses = WaterLog.glassesToday() }
-        .sheet(item: $activePanel) { panel in
+        .sheet(item: $activePanel, onDismiss: releaseSaveFailure) { panel in
             switch panel {
             case .drinks:
                 DrunkDrinksPanel(
                     session: session,
                     profile: profile,
-                    onAdd: { openAddDrinkAfterClosingPanel() }
+                    onAdd: { openAddDrinkAfterClosingPanel() },
+                    onSaveAttempt: holdSaveFailure
                 )
             case .vomit:
                 DrunkVomitPanel(session: session)
@@ -174,6 +176,20 @@ struct DrunkHomeView: View {
                 DrunkMorePanel(session: session, profile: profile, onNormalView: onExit)
             }
         }
+    }
+
+    // "Doppeln" runs inside the panel sheet, where Home's alert would be
+    // dropped: park the failure and raise it again once the panel is closed.
+    private func holdSaveFailure() {
+        guard session.saveFailed else { return }
+        session.saveFailed = false
+        heldSaveFailure = true
+    }
+
+    private func releaseSaveFailure() {
+        guard heldSaveFailure else { return }
+        heldSaveFailure = false
+        session.saveFailed = true
     }
 
     private func openAddDrinkAfterClosingPanel() {
@@ -270,6 +286,7 @@ struct DrunkDrinksPanel: View {
     let session: SessionViewModel
     let profile: UserProfile?
     let onAdd: () -> Void
+    let onSaveAttempt: () -> Void
 
     @State private var editingDrink: Drink?
 
@@ -297,7 +314,10 @@ struct DrunkDrinksPanel: View {
                             DrunkDrinkManageCard(
                                 drink: drink,
                                 onEdit: { editingDrink = drink },
-                                onDuplicate: { session.duplicateDrink(drink) },
+                                onDuplicate: {
+                                    session.duplicateDrink(drink)
+                                    onSaveAttempt()
+                                },
                                 onFinish: { session.finishDrinkNow(drink) }
                             )
                         }

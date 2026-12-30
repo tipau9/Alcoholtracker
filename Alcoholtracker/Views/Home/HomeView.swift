@@ -89,6 +89,7 @@ struct HomeView: View {
     @State private var showAddDrink = false
     @State private var showResetAlert = false
     @State private var showSaveFailed = false
+    @State private var heldSaveFailure = false
     @State private var showEditSheet = false
     @State private var amountTemplate: DrinkTemplate? = nil
     @State private var editingDrink: Drink? = nil
@@ -291,9 +292,14 @@ struct HomeView: View {
                 configureSession(profile: p, debounce: true)
             }
         }
-        // addDrink usually runs while an add sheet is still up, where SwiftUI
-        // drops an alert; surface it once no add sheet is presented.
-        .onChange(of: session.saveFailed) { _, _ in surfaceSaveFailure() }
+        // Adds outside a sheet (favourites, duplicate, sip counter) alert here.
+        // Sheet adds park the failure first (holdSaveFailure), so this does not
+        // fire under a sheet, where SwiftUI would drop the alert.
+        .onChange(of: session.saveFailed) { _, failed in
+            guard failed else { return }
+            session.saveFailed = false
+            showSaveFailed = true
+        }
         .alert("Drink nicht gespeichert", isPresented: $showSaveFailed) {
             Button("OK", role: .cancel) {}
         } message: {
@@ -305,12 +311,13 @@ struct HomeView: View {
         } message: {
             Text("Alle heutigen Drinks werden gelöscht.")
         }
-        .sheet(isPresented: $showAddDrink, onDismiss: surfaceSaveFailure) {
+        .sheet(isPresented: $showAddDrink, onDismiss: releaseSaveFailure) {
             QuickAddSheet(
                 profile: profile,
                 lastBottleLevels: session.lastBottleLevels,
                 onAdd: { drink in
                     if session.addDrink(drink) { pingCity(drink) }
+                    holdSaveFailure()
                 },
                 onBottleDrink: { template, size, start, current in
                     if session.addBottleDrink(template: template, bottleSize: size,
@@ -318,6 +325,7 @@ struct HomeView: View {
                        let latest = session.drinks.max(by: { $0.timestamp < $1.timestamp }) {
                         pingCity(latest)
                     }
+                    holdSaveFailure()
                 },
                 onStartSipCounter: { template in
                     session.startSipCounter(for: template)
@@ -329,9 +337,10 @@ struct HomeView: View {
                 HomeEditSheet(profile: p)
             }
         }
-        .sheet(item: $amountTemplate, onDismiss: surfaceSaveFailure) { template in
+        .sheet(item: $amountTemplate, onDismiss: releaseSaveFailure) { template in
             AmountInputSheet(template: template, profile: profile) { drink in
                 if session.addDrink(drink) { pingCity(drink) }
+                holdSaveFailure()
             }
         }
         .sheet(item: $editingDrink) { drink in
@@ -348,7 +357,13 @@ struct HomeView: View {
             // A .task(id:) only refires when recentDrinks changes; an app left
             // open overnight never crosses that trigger, so the 06:00 logical-
             // day cut never re-runs on its own. Force it on foreground return.
-            if newPhase == .active { session.loadTodaysDrinks(force: true) }
+            // Lock Screen / Live Activity drinks logged while away are imported
+            // here too (not only on launch), so the background refresh, which
+            // waits for them, does not stay frozen until the next cold start.
+            if newPhase == .active {
+                session.consumePendingWidgetDrinks()
+                session.loadTodaysDrinks(force: true)
+            }
         }
         .onChange(of: session.currentBAC) { _, bac in
             jamService.myCurrentBAC = bac
@@ -417,13 +432,29 @@ struct HomeView: View {
         }
     }
 
-    private func surfaceSaveFailure() {
-        guard session.saveFailed, !showAddDrink, amountTemplate == nil else { return }
+    // A failed add inside a sheet: clear the flag in the same update (so the
+    // onChange above never sees it) and alert once the sheet is gone.
+    private func holdSaveFailure() {
+        guard session.saveFailed else { return }
         session.saveFailed = false
+        heldSaveFailure = true
+    }
+
+    private func releaseSaveFailure() {
+        guard heldSaveFailure else { return }
+        heldSaveFailure = false
         showSaveFailed = true
     }
 
     private func pingCity(_ drink: Drink) {
         pingCityTrend(drink: drink, session: session, supabase: supabase, location: locationService)
     }
+}
+
+// MARK: - Preview
+
+#Preview("Detailliert") {
+    HomeView()
+        .modelContainer(PersistenceController.preview.container)
+        .preferredColorScheme(.dark)
 }
