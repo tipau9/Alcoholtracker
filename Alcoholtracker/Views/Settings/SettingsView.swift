@@ -493,9 +493,11 @@ struct SettingsView: View {
             return
         }
         // Nobody can open this account's photos again: remove them, and the key
-        // so any file left behind stays unreadable.
-        let theirs = ((try? context.fetch(FetchDescriptor<PhotoMemory>())) ?? [])
-            .filter { $0.ownerID == userId }
+        // so any file left behind stays unreadable. Same rule as "delete all
+        // photos", evaluated before accountDeleted below, so the unowned photos
+        // of this device's data go too instead of passing to the next account.
+        let theirs = PhotoMemory.visible(
+            (try? context.fetch(FetchDescriptor<PhotoMemory>())) ?? [], userId: userId)
         theirs.forEach { context.delete($0) }
         if context.saveLogged() {
             theirs.forEach { PhotoMemoryService.delete($0.filename) }
