@@ -10,11 +10,7 @@ final class LiveActivityService {
         guard ActivityAuthorizationInfo().areActivitiesEnabled else { return }
 
         if bac <= soberThreshold {
-            Task {
-                for activity in Activity<PromilleActivityAttributes>.activities {
-                    await activity.end(nil, dismissalPolicy: .immediate)
-                }
-            }
+            endAll()
             return
         }
 
@@ -60,10 +56,22 @@ final class LiveActivityService {
         }
     }
 
+    func endAll() {
+        Task {
+            for activity in Activity<PromilleActivityAttributes>.activities {
+                await activity.end(nil, dismissalPolicy: .immediate)
+            }
+        }
+    }
+
     /// Background refresh: moves the number on along the curve the app last
     /// wrote, so a locked phone doesn't keep showing the BAC from when the app
     /// was closed. Ends the activity once the user is below the sober threshold.
     func refreshFromSharedCurve() async {
+        // Drinks added from the Lock Screen or the Live Activity are not in the
+        // curve until the app imports them: keep the last app value until then
+        // rather than showing too low a BAC or ending the activity.
+        guard SharedStateStore.readPendingDrinks().isEmpty else { return }
         guard let activity = Activity<PromilleActivityAttributes>.activities
             .first(where: { $0.activityState == .active }) else { return }
         var state = activity.content.state

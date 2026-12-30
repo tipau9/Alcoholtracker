@@ -338,8 +338,7 @@ struct DetailedHomeView: View {
                     let drink = Drink.from(
                         template: template,
                         volume: ServingSizeMemory.volume(for: template.id))
-                    session.addDrink(drink)
-                    pingCity(drink)
+                    if session.addDrink(drink) { pingCity(drink) }
                 },
                 onLongPress: onLongPressFavourite
             )

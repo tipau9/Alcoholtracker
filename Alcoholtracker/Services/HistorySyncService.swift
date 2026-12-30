@@ -86,9 +86,11 @@ final class HistorySyncService {
         let useMerge = merge || firstSync
 
         do {
+            // Settings first: after an account switch the profile restore ends
+            // the onboarding screen the purge put up, before the slower drink sync.
+            try await syncSettings(forceProfileRestore: forceProfileRestore)
             try await syncDrinks(merge: useMerge)
             try await syncNotes(merge: useMerge)
-            try await syncSettings(forceProfileRestore: forceProfileRestore)
             UserDefaults.standard.removeObject(forKey: Self.pendingProfileRestoreKey)
             UserDefaults.standard.set(true, forKey: Self.didInitialSyncKey)
             UserDefaults.standard.set(userId, forKey: Self.lastUserKey)
@@ -107,9 +109,15 @@ final class HistorySyncService {
     // Returns false when a fetch or the save failed; nothing is deleted then.
     private func purgeLocalUserData() -> Bool {
         do {
-            let defaults = ProfileBackup(UserProfile())
+            let fresh = UserProfile()
+            let defaults = ProfileBackup(fresh)
             for p in try modelContext.fetch(FetchDescriptor<UserProfile>()) {
                 applyProfile(defaults, into: p)
+                // Not in the backup, so applyProfile leaves them; still the old
+                // account's choices ("Konservativ rechnen" is a safety setting).
+                p.conservativeSafety = fresh.conservativeSafety
+                p.conservativeEverywhere = fresh.conservativeEverywhere
+                p.homeSectionOrderRaw = fresh.homeSectionOrderRaw
             }
             for d in try modelContext.fetch(FetchDescriptor<Drink>()) { modelContext.delete(d) }
             for n in try modelContext.fetch(FetchDescriptor<DayNote>()) { modelContext.delete(n) }
@@ -126,6 +134,13 @@ final class HistorySyncService {
             return false
         }
         WaterLog.clear()
+        // The old account's Lock Screen / Live Activity entries and its curve
+        // live in the App Group, not SwiftData: drop them so they are neither
+        // imported into the new account nor shown on the Lock Screen.
+        SharedStateStore.clearPendingDrinks()
+        _ = SharedStateStore.consumePendingWaterGlasses()
+        SharedStateStore.writeBACCurve([])
+        LiveActivityService.shared.endAll()
         UserDefaults.standard.removeObject(forKey: Self.drinksFingerprintKey)
         UserDefaults.standard.removeObject(forKey: Self.notesFingerprintKey)
         return true

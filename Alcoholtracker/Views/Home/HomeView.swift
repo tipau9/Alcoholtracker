@@ -88,6 +88,7 @@ struct HomeView: View {
     @State private var lastPublishAt: Date = .distantPast
     @State private var showAddDrink = false
     @State private var showResetAlert = false
+    @State private var showSaveFailed = false
     @State private var showEditSheet = false
     @State private var amountTemplate: DrinkTemplate? = nil
     @State private var editingDrink: Drink? = nil
@@ -290,7 +291,10 @@ struct HomeView: View {
                 configureSession(profile: p, debounce: true)
             }
         }
-        .alert("Drink nicht gespeichert", isPresented: $session.saveFailed) {
+        // addDrink usually runs while an add sheet is still up, where SwiftUI
+        // drops an alert; surface it once no add sheet is presented.
+        .onChange(of: session.saveFailed) { _, _ in surfaceSaveFailure() }
+        .alert("Drink nicht gespeichert", isPresented: $showSaveFailed) {
             Button("OK", role: .cancel) {}
         } message: {
             Text("Der Drink konnte nicht gespeichert werden. Bitte versuch es nochmal.")
@@ -301,18 +305,17 @@ struct HomeView: View {
         } message: {
             Text("Alle heutigen Drinks werden gelöscht.")
         }
-        .sheet(isPresented: $showAddDrink) {
+        .sheet(isPresented: $showAddDrink, onDismiss: surfaceSaveFailure) {
             QuickAddSheet(
                 profile: profile,
                 lastBottleLevels: session.lastBottleLevels,
                 onAdd: { drink in
-                    session.addDrink(drink)
-                    pingCity(drink)
+                    if session.addDrink(drink) { pingCity(drink) }
                 },
                 onBottleDrink: { template, size, start, current in
-                    session.addBottleDrink(template: template, bottleSize: size,
-                                           startLevel: start, currentLevel: current)
-                    if let latest = session.drinks.max(by: { $0.timestamp < $1.timestamp }) {
+                    if session.addBottleDrink(template: template, bottleSize: size,
+                                              startLevel: start, currentLevel: current),
+                       let latest = session.drinks.max(by: { $0.timestamp < $1.timestamp }) {
                         pingCity(latest)
                     }
                 },
@@ -326,10 +329,9 @@ struct HomeView: View {
                 HomeEditSheet(profile: p)
             }
         }
-        .sheet(item: $amountTemplate) { template in
+        .sheet(item: $amountTemplate, onDismiss: surfaceSaveFailure) { template in
             AmountInputSheet(template: template, profile: profile) { drink in
-                session.addDrink(drink)
-                pingCity(drink)
+                if session.addDrink(drink) { pingCity(drink) }
             }
         }
         .sheet(item: $editingDrink) { drink in
@@ -413,6 +415,12 @@ struct HomeView: View {
                 offlineSync.enqueueBACPublish(bac: bac, eliminationRate: rate)
             }
         }
+    }
+
+    private func surfaceSaveFailure() {
+        guard session.saveFailed, !showAddDrink, amountTemplate == nil else { return }
+        session.saveFailed = false
+        showSaveFailed = true
     }
 
     private func pingCity(_ drink: Drink) {

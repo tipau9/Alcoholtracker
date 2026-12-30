@@ -311,10 +311,9 @@ final class SessionViewModel {
                 )
                 context.insert(drink)
             }
-            do {
-                try context.save()
+            if context.saveLogged() {
                 SharedStateStore.clearPendingDrinks()
-            } catch {
+            } else {
                 context.rollback()
             }
         }
@@ -327,13 +326,15 @@ final class SessionViewModel {
 
     // MARK: Drink management
 
-    func addDrink(_ drink: Drink) {
-        guard let context = modelContext else { return }
+    /// false when the drink could not be saved (it is rolled back, Home alerts).
+    @discardableResult
+    func addDrink(_ drink: Drink) -> Bool {
+        guard let context = modelContext else { return false }
         context.insert(drink)
         guard context.saveLogged() else {
             context.rollback()
             saveFailed = true
-            return
+            return false
         }
         // Increment template usage count after the drink is committed to disk.
         if let tid = drink.templateID {
@@ -354,6 +355,7 @@ final class SessionViewModel {
         if profile?.healthKitEnabled == true {
             Task { await healthKit?.logDrink(drink) }
         }
+        return true
     }
 
     // Logs another drink identical to an existing one, stamped at the current
@@ -467,9 +469,10 @@ final class SessionViewModel {
 
     // MARK: Bottle mode
 
-    func addBottleDrink(template: DrinkTemplate, bottleSize: Double, startLevel: Double, currentLevel: Double) {
+    @discardableResult
+    func addBottleDrink(template: DrinkTemplate, bottleSize: Double, startLevel: Double, currentLevel: Double) -> Bool {
         let consumedML = (startLevel - currentLevel) * bottleSize
-        guard consumedML > 0 else { return }
+        guard consumedML > 0 else { return false }
         let scaledCalories = template.volume > 0
             ? Int(Double(template.calories) / template.volume * consumedML)
             : 0
@@ -484,7 +487,7 @@ final class SessionViewModel {
             templateID: template.id
         )
         lastBottleLevels[template.id] = currentLevel
-        addDrink(drink)
+        return addDrink(drink)
     }
 
     // MARK: Sip counter
