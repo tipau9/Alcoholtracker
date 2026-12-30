@@ -90,12 +90,18 @@ final class HistorySyncService {
     }
 
     // Deletes the signed-out user's on-device data before another account's
-    // sync runs. The UserProfile is intentionally left in place (it is restored
-    // from the new account's backup in syncSettings, or kept if that account has
-    // none) to avoid wiping settings out from under the live UI.
+    // sync runs. The UserProfile is reset to defaults in place, not deleted
+    // (views still hold it): body data, emergency contact and medications of
+    // the previous account must never be uploaded as the new account's backup.
+    // hasCompletedOnboarding goes false, so the new account restores its own
+    // profile in syncSettings or runs onboarding.
     // Returns false when a fetch or the save failed; nothing is deleted then.
     private func purgeLocalUserData() -> Bool {
         do {
+            let defaults = ProfileBackup(UserProfile())
+            for p in try modelContext.fetch(FetchDescriptor<UserProfile>()) {
+                applyProfile(defaults, into: p)
+            }
             for d in try modelContext.fetch(FetchDescriptor<Drink>()) { modelContext.delete(d) }
             for n in try modelContext.fetch(FetchDescriptor<DayNote>()) { modelContext.delete(n) }
             for m in try modelContext.fetch(FetchDescriptor<CustomMix>()) { modelContext.delete(m) }

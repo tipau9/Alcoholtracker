@@ -12,6 +12,9 @@ struct OnboardingView: View {
 
     @Environment(\.modelContext) private var context
     @Query(sort: [SortDescriptor(\DrinkTemplate.name)]) private var templates: [DrinkTemplate]
+    // After an account switch the reset profile still exists; reuse it so the
+    // app never ends up with two profiles (it reads profiles.first).
+    @Query private var profiles: [UserProfile]
 
     @State private var page = 0
     @State private var forward = true
@@ -149,18 +152,30 @@ struct OnboardingView: View {
         let w = Double(weightKg)
         let h = Double(heightCm)
         let a = BodyDataValidation.age(from: birthDate)
-        let profile = UserProfile(
-            weight: w,
-            height: h,
-            age: a,
-            gender: gender ?? .male,
-            emergencyContactName: nil,
-            emergencyContactPhone: nil,
-            hasCompletedOnboarding: true
-        )
+        let profile: UserProfile
+        if let existing = profiles.first {
+            profile = existing
+            profile.weight = w
+            profile.height = h
+            profile.age = a
+            profile.gender = gender ?? .male
+            profile.emergencyContactName = nil
+            profile.emergencyContactPhone = nil
+            profile.hasCompletedOnboarding = true
+        } else {
+            profile = UserProfile(
+                weight: w,
+                height: h,
+                age: a,
+                gender: gender ?? .male,
+                emergencyContactName: nil,
+                emergencyContactPhone: nil,
+                hasCompletedOnboarding: true
+            )
+            context.insert(profile)
+        }
         profile.birthDate = birthDate
         profile.onboardingStepsCompleted = ["welcome", "weight", "gender", "body", "favorites"]
-        context.insert(profile)
 
         // Seed the quick-add ranking: Home shows the templates with the highest
         // usageCount, so the four picks get descending starter counts.
