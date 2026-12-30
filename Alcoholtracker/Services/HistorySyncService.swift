@@ -68,8 +68,16 @@ final class HistorySyncService {
             // nothing (it would upload into the new account) and retry next time,
             // since lastUserKey still names the old account.
             guard purgeLocalUserData() else { return }
+            // The device's data belongs to the new account from here on, even if
+            // the sync below fails: a retry must not purge again (that would wipe
+            // what the new user logged meanwhile), and switching back to the old
+            // account must purge (or the new user's data would upload into it).
+            UserDefaults.standard.set(userId, forKey: Self.lastUserKey)
             UserDefaults.standard.removeObject(forKey: Self.didInitialSyncKey)
+            UserDefaults.standard.set(true, forKey: Self.pendingProfileRestoreKey)
         }
+        // Survives a failed sync, so the retry still restores the account's profile.
+        let forceProfileRestore = UserDefaults.standard.bool(forKey: Self.pendingProfileRestoreKey)
 
         // The very first successful sync on this install is always a union, so
         // upgrading an already-signed-in device never clobbers a backup another
@@ -80,7 +88,8 @@ final class HistorySyncService {
         do {
             try await syncDrinks(merge: useMerge)
             try await syncNotes(merge: useMerge)
-            try await syncSettings(forceProfileRestore: accountSwitched)
+            try await syncSettings(forceProfileRestore: forceProfileRestore)
+            UserDefaults.standard.removeObject(forKey: Self.pendingProfileRestoreKey)
             UserDefaults.standard.set(true, forKey: Self.didInitialSyncKey)
             UserDefaults.standard.set(userId, forKey: Self.lastUserKey)
             lastSyncDate = Date()
@@ -124,6 +133,7 @@ final class HistorySyncService {
 
     private static let didInitialSyncKey = "history.didInitialSync"
     private static let lastUserKey = "history.lastSyncedUserId"
+    private static let pendingProfileRestoreKey = "history.pendingProfileRestore"
 
     // MARK: Drinks
 
