@@ -104,6 +104,10 @@ final class OfflineSyncService {
 
     func syncAll() async {
         guard !isSyncing, supabase.isSignedIn else { return }
+        // After an account switch the queue holds the previous account's writes
+        // until the history purge deletes them: never replay them as this account.
+        guard let userId = supabase.session?.userId,
+              HistorySyncService.ownsLocalData(userId) else { return }
         isSyncing = true
         defer { isSyncing = false }
 

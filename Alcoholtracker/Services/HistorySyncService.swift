@@ -62,8 +62,7 @@ final class HistorySyncService {
         // A different account on this device must never inherit or upload the
         // previous user's local data. Purge it so the new account starts from
         // its own backup (or fresh), and restore the new account's settings.
-        let lastUser = UserDefaults.standard.string(forKey: Self.lastUserKey)
-        let accountSwitched = lastUser != nil && lastUser != userId
+        let accountSwitched = !Self.ownsLocalData(userId)
         if accountSwitched {
             // Fail closed: if the old account's data could not be removed, sync
             // nothing (it would upload into the new account) and retry next time,
@@ -126,6 +125,15 @@ final class HistorySyncService {
             for t in try modelContext.fetch(FetchDescriptor<DrinkTemplate>()) where t.isCustom {
                 modelContext.delete(t)
             }
+            // Local-only, never backed up, so not restorable: still the old
+            // account's health log (meals also change the BAC curve), friends
+            // (their codes would keep fetching their live BAC) and queued server
+            // writes (publishBAC / updateSharing would run as the new account).
+            for e in try modelContext.fetch(FetchDescriptor<VomitEvent>()) { modelContext.delete(e) }
+            for e in try modelContext.fetch(FetchDescriptor<MealEvent>()) { modelContext.delete(e) }
+            for e in try modelContext.fetch(FetchDescriptor<BreathalyzerReading>()) { modelContext.delete(e) }
+            for c in try modelContext.fetch(FetchDescriptor<CrewMember>()) { modelContext.delete(c) }
+            for o in try modelContext.fetch(FetchDescriptor<PendingSyncOperation>()) { modelContext.delete(o) }
         } catch {
             modelContext.rollback()
             return false
@@ -148,6 +156,13 @@ final class HistorySyncService {
 
     private static let didInitialSyncKey = "history.didInitialSync"
     private static let lastUserKey = "history.lastSyncedUserId"
+
+    /// false while this device's local data still belongs to another account,
+    /// i.e. the account-switch purge has not succeeded yet.
+    static func ownsLocalData(_ userId: String) -> Bool {
+        let last = UserDefaults.standard.string(forKey: lastUserKey)
+        return last == nil || last == userId
+    }
     private static let pendingProfileRestoreKey = "history.pendingProfileRestore"
 
     // MARK: Drinks
