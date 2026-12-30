@@ -78,4 +78,4 @@ struct MinimalHomeView: View {
         profile?.homeStyle = .detailed
         context.saveLogged()
     }
-}
+}

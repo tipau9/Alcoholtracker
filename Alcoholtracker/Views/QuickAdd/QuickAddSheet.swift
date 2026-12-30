@@ -415,4 +415,4 @@ struct QuickAddSheet: View {
     private func localBarcodeTemplate(_ barcode: String) -> DrinkTemplate? {
         allTemplates.first { $0.barcode == barcode }
     }
-}
+}

@@ -560,4 +560,4 @@ struct DrunkStatTile: View {
         .clipShape(RoundedRectangle(cornerRadius: 20))
         .overlay(RoundedRectangle(cornerRadius: 20).strokeBorder(color.opacity(0.25), lineWidth: 0.7))
     }
-}
+}

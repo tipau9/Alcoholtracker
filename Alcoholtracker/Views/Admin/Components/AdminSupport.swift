@@ -1,4 +1,4 @@
-import SwiftUI
+import SwiftUI
 
 // Split out of AdminView.swift unchanged; only `private` on the
 // top-level declarations other files need was dropped.
@@ -64,4 +64,4 @@ func isPlausible(category: String, abv: Double) -> Bool {
     case "other": return (0...80).contains(abv)
     default: return true
     }
-}
+}

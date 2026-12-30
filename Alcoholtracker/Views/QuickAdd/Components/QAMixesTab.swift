@@ -1,5 +1,5 @@
-import SwiftUI
-import SwiftData
+import SwiftUI
+import SwiftData
 
 // Split out of QuickAddSheet.swift unchanged; only `private` on the
 // top-level declarations other files need was dropped.
@@ -301,4 +301,4 @@ struct QAScrollOffsetPreferenceKey: PreferenceKey {
     static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
         value = nextValue()
     }
-}
+}

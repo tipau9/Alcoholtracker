@@ -384,4 +384,4 @@ struct SafetyActionsCard: View {
     HomeView()
         .modelContainer(PersistenceController.preview.container)
         .preferredColorScheme(.dark)
-}
+}

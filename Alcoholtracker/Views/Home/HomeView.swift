@@ -426,4 +426,4 @@ struct HomeView: View {
     private func pingCity(_ drink: Drink) {
         pingCityTrend(drink: drink, session: session, supabase: supabase, location: locationService)
     }
-}
+}

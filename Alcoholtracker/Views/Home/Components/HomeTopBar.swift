@@ -73,4 +73,4 @@ struct CrewAlertBanner: View {
                 .strokeBorder(Color.statusOrange.opacity(0.3), lineWidth: 0.5)
         )
     }
-}
+}

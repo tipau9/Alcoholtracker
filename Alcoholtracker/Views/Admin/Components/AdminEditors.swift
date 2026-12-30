@@ -1,4 +1,4 @@
-import SwiftUI
+import SwiftUI
 
 // Split out of AdminView.swift unchanged; only `private` on the
 // top-level declarations other files need was dropped.
@@ -501,4 +501,4 @@ struct AdminBlockEditor: View {
             errorText = error.localizedDescription
         }
     }
-}
+}

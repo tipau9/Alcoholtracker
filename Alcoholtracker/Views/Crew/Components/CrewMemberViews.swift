@@ -1,6 +1,6 @@
-import SwiftUI
-import SwiftData
-import UIKit
+import SwiftUI
+import SwiftData
+import UIKit
 
 // Split out of CrewView.swift unchanged; only `private` on the
 // top-level declarations other files need was dropped.
@@ -348,4 +348,4 @@ struct SOSBar: View {
         .environment(supabase)
         .environment(JamService(supabase: supabase))
         .preferredColorScheme(.dark)
-}
+}

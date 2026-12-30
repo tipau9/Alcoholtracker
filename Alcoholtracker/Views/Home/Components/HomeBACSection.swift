@@ -291,4 +291,4 @@ struct ChartTimeButton: View {
         .buttonStyle(.pressable)
         .animation(.appSnappy, value: isSelected)
     }
-}
+}

@@ -1,6 +1,6 @@
-import SwiftUI
-import SwiftData
-import UIKit
+import SwiftUI
+import SwiftData
+import UIKit
 
 // Split out of CrewView.swift unchanged; only `private` on the
 // top-level declarations other files need was dropped.
@@ -300,4 +300,4 @@ struct FriendJamBanner: View {
         .buttonStyle(.plain)
         .disabled(isJoining)
     }
-}
+}

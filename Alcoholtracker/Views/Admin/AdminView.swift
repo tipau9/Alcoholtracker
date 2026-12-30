@@ -606,4 +606,4 @@ struct AdminView: View {
         default:                return metric.replacingOccurrences(of: "_", with: " ")
         }
     }
-}
+}

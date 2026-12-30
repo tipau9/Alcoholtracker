@@ -239,4 +239,4 @@ struct EmptyDrinkHint: View {
         .buttonStyle(.pressable)
         .contentShape(RoundedRectangle(cornerRadius: 16))
     }
-}
+}

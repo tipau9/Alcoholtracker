@@ -1,5 +1,5 @@
-import SwiftUI
-import SwiftData
+import SwiftUI
+import SwiftData
 
 // Split out of QuickAddSheet.swift unchanged; only `private` on the
 // top-level declarations other files need was dropped.
@@ -93,4 +93,4 @@ struct BarcodeCandidateSheet: View {
         .presentationDetents([.large])
         .presentationDragIndicator(.hidden)
     }
-}
+}

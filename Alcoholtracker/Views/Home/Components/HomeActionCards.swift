@@ -331,4 +331,4 @@ struct VomitActionCard: View {
             Text("Nur noch nicht ins Blut aufgenommener Alkohol wird entfernt. Der aktuelle Promillewert ändert sich dadurch nicht sprunghaft.")
         }
     }
-}
+}

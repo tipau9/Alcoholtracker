@@ -446,4 +446,4 @@ struct CrewView: View {
             joiningJamID = nil   // success swaps the banner for ActiveJamBanner
         }
     }
-}
+}
