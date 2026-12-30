@@ -226,7 +226,7 @@ private struct HVWeekdayHeader: View {
         HStack(spacing: 5) {
             ForEach(labels, id: \.self) { label in
                 Text(label)
-                    .font(.system(size: 11, weight: .medium))
+                    .scaledFont(size: 11, weight: .medium)
                     .foregroundStyle(Color.appTextDim)
                     .frame(maxWidth: .infinity)
             }
@@ -287,7 +287,7 @@ private struct HVDayCell: View {
                     // signals alcohol, so the emoji adds information instead of hiding it.
                     if let note = moodNote, !isFuture {
                         Text(note.mood.emoji)
-                            .font(.system(size: 8))
+                            .scaledFont(size: 8)
                     } else if stats.hadAlcohol && !isFuture {
                         Circle()
                             .fill(Color.appText.opacity(0.4))
@@ -381,7 +381,7 @@ private struct HVMonthSummary: View {
                     .foregroundStyle(Color.appTextDim)
                 if let days = trend.limitedToDays {
                     Text("Vergleich: jeweils die ersten \(days) Tage")
-                        .font(.system(size: 9))
+                        .scaledFont(size: 9)
                         .foregroundStyle(Color.appTextMuted)
                 }
             }

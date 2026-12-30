@@ -177,7 +177,7 @@ struct WaterContestSheet: View {
                 .foregroundStyle(Color.appText)
             Spacer()
             Text(String(format: "%.2f s", locale: germanLocale, Double(score.ms) / 1000))
-                .font(.system(size: 17, weight: .semibold, design: .serif))
+                .scaledFont(size: 17, weight: .semibold, design: .serif)
                 .monospacedDigit()
                 .foregroundStyle(rank == 1 ? Color.statusYellow : Color.appText)
         }

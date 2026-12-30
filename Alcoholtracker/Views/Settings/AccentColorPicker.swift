@@ -55,7 +55,7 @@ struct AccentColorPicker: View {
                                 }
                             }
                             Text(option.name)
-                                .font(.system(size: 10, weight: .medium))
+                                .scaledFont(size: 10, weight: .medium)
                                 .foregroundStyle(
                                     selectedHex == option.hex
                                     ? Color(hex: option.hex)

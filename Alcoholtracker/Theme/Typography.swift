@@ -62,8 +62,10 @@ extension Font {
 
 // MARK: - Large-text modifier
 //
-// Apply at root (ContentView/MainTabView) to push the Dynamic Type size into
-// the accessibility range when the user's largeText flag is on.
+// Apply at root (ContentView/MainTabView). Off, the app follows the iOS text
+// size (Settings > Display), capped at xxxLarge where fixed-size cards still
+// fit; it used to pin .large and ignore the system setting. On, it forces the
+// accessibility range.
 
 struct LargeTextEnvironment: ViewModifier {
     let enabled: Bool
@@ -72,8 +74,36 @@ struct LargeTextEnvironment: ViewModifier {
         if enabled {
             content.dynamicTypeSize(.accessibility2)
         } else {
-            content.dynamicTypeSize(.large)
+            content.dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         }
+    }
+}
+
+// MARK: - Scaled fixed-size text
+//
+// Small text that used .font(.system(size:)) kept its size at every text
+// setting. This keeps the design size at the default setting and scales it
+// like body text. BAC display numbers stay on fixed fonts on purpose.
+
+private struct ScaledSystemFont: ViewModifier {
+    @ScaledMetric private var size: CGFloat
+    private let weight: Font.Weight
+    private let design: Font.Design
+
+    init(size: CGFloat, weight: Font.Weight, design: Font.Design) {
+        _size = ScaledMetric(wrappedValue: size, relativeTo: .body)
+        self.weight = weight
+        self.design = design
+    }
+
+    func body(content: Content) -> some View {
+        content.font(.system(size: size, weight: weight, design: design))
+    }
+}
+
+extension View {
+    func scaledFont(size: CGFloat, weight: Font.Weight = .regular, design: Font.Design = .default) -> some View {
+        modifier(ScaledSystemFont(size: size, weight: weight, design: design))
     }
 }
 

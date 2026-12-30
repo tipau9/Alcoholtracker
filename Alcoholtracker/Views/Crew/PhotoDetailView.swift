@@ -65,7 +65,7 @@ struct PhotoDetailView: View {
                             .font(.system(size: 11, weight: .medium))
                             .foregroundStyle(BACStatus(bac: bac).color)
                         Text("\(bac.permilleString) beim Teilen")
-                            .font(.system(size: 13, weight: .semibold, design: .serif))
+                            .scaledFont(size: 13, weight: .semibold, design: .serif)
                             .monospacedDigit()
                             .foregroundStyle(BACStatus(bac: bac).color)
                     }

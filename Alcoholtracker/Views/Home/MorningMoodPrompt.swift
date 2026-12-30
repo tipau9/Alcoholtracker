@@ -40,9 +40,9 @@ struct MorningMoodPrompt: View {
                     } label: {
                         VStack(spacing: 3) {
                             Text(mood.emoji)
-                                .font(.system(size: 24))
+                                .scaledFont(size: 24)
                             Text(mood.label)
-                                .font(.system(size: 9, weight: .medium))
+                                .scaledFont(size: 9, weight: .medium)
                                 .foregroundStyle(Color.appTextDim)
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.7)

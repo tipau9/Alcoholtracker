@@ -67,7 +67,7 @@ struct SipCounterView: View {
             let ml  = Int(session.sipTotalML)
             let ppm = session.sipPromille
             Text("\(ml) ml    +\(ppm.deFormatted(2)) Promille")
-                .font(.system(size: 12, design: .serif))
+                .scaledFont(size: 12, design: .serif)
                 .foregroundStyle(Color.appAccent)
                 .monospacedDigit()
         }
@@ -113,11 +113,11 @@ struct SipCounterView: View {
         let ml = Int(session.currentSipVolume)
         return VStack(spacing: 2) {
             Text("\(ml)")
-                .font(.system(size: 16, weight: .semibold, design: .serif))
+                .scaledFont(size: 16, weight: .semibold, design: .serif)
                 .foregroundStyle(adjustingSipVolume ? Color.appAccent : Color.appTextDim)
                 .monospacedDigit()
             Text("ml")
-                .font(.system(size: 10))
+                .scaledFont(size: 10)
                 .foregroundStyle(Color.appTextMuted)
         }
         .frame(width: 56, height: 56)
@@ -172,7 +172,7 @@ struct SipCounterView: View {
                     .font(.system(size: 11, weight: .semibold))
                     .foregroundStyle(Color.appTextMuted)
                 Text("\(ml) ml")
-                    .font(.system(size: 20, weight: .semibold, design: .serif))
+                    .scaledFont(size: 20, weight: .semibold, design: .serif)
                     .foregroundStyle(Color.appText)
                     .monospacedDigit()
                 Image(systemName: "chevron.right")

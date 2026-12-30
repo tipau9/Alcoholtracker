@@ -941,7 +941,7 @@ private struct CrewMemberRow: View {
 
                     if !member.isMutual {
                         Text("Ausstehend")
-                            .font(.system(size: 10, weight: .semibold))
+                            .scaledFont(size: 10, weight: .semibold)
                             .foregroundStyle(Color.statusOrange)
                             .padding(.horizontal, 6)
                             .padding(.vertical, 2)

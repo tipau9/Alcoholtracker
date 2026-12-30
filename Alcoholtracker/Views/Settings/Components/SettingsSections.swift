@@ -292,7 +292,7 @@ struct SettingsMeasurementsSection: View {
                             .foregroundStyle(Color.appText)
                         Spacer()
                         Text("\(Int(p.sipVolumeML)) ml")
-                            .font(.system(size: 14, weight: .semibold, design: .serif))
+                            .scaledFont(size: 14, weight: .semibold, design: .serif)
                             .foregroundStyle(Color.appAccent)
                             .monospacedDigit()
                     }

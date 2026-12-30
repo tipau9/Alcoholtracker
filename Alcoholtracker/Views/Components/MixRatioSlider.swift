@@ -117,7 +117,7 @@ private struct RatioPresetButton: View {
             withAnimation(.spring(response: 0.3)) { current = ratio }
         } label: {
             Text(label)
-                .font(.system(size: 11, weight: .medium))
+                .scaledFont(size: 11, weight: .medium)
                 .padding(.horizontal, 12)
                 .padding(.vertical, 6)
                 .background(isActive ? Color.appAccent.opacity(0.15) : Color.appCard)

@@ -389,7 +389,7 @@ struct DayDetailSheet: View {
                                 Text(mood.emoji)
                                     .font(.system(size: 26))
                                 Text(mood.label)
-                                    .font(.system(size: 9, weight: .medium))
+                                    .scaledFont(size: 9, weight: .medium)
                                     .foregroundStyle(selectedMood == mood ? Color.appAccent : Color.appTextMuted)
                                     .multilineTextAlignment(.center)
                                     .lineLimit(2)
@@ -628,7 +628,7 @@ private struct DDSDrinkRow: View {
                     .monospacedDigit()
                 if isNextCalendarDay {
                     Text("+1")
-                        .font(.system(size: 8, weight: .semibold))
+                        .scaledFont(size: 8, weight: .semibold)
                         .foregroundStyle(Color.appAccent)
                         .baselineOffset(4)
                 }

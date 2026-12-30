@@ -25,7 +25,7 @@ struct InfoWidget: View {
 
             VStack(alignment: .leading, spacing: 3) {
                 Text(value)
-                    .font(.system(size: 20, weight: .light, design: .serif))
+                    .scaledFont(size: 20, weight: .light, design: .serif)
                     .foregroundStyle(Color.appText)
                     .lineLimit(1)
                     .minimumScaleFactor(0.55)

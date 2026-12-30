@@ -74,11 +74,11 @@ struct FullScreenBACChart: View {
                 .foregroundStyle(Color.appAccent)
                 .monospacedDigit()
             Text("‰")
-                .font(.system(size: 18, weight: .medium))
+                .scaledFont(size: 18, weight: .medium)
                 .foregroundStyle(Color.appAccent.opacity(0.7))
             Spacer()
             Text(pt.date.formatted(.dateTime.hour(.twoDigits(amPM: .omitted)).minute()))
-                .font(.system(size: 15, weight: .semibold, design: .monospaced))
+                .scaledFont(size: 15, weight: .semibold, design: .monospaced)
                 .foregroundStyle(Color.appTextDim)
         }
     }
@@ -129,7 +129,7 @@ struct FullScreenBACChart: View {
                     .lineStyle(StrokeStyle(lineWidth: 1, dash: [5, 4]))
                     .annotation(position: .topLeading) {
                         Text("\(String(format: "%.1f", locale: germanLocale, drivingLimit)) Promille")
-                            .font(.system(size: 9, weight: .medium))
+                            .scaledFont(size: 9, weight: .medium)
                             .foregroundStyle(Color.statusRed.opacity(0.8))
                     }
             }
@@ -153,7 +153,7 @@ struct FullScreenBACChart: View {
                 AxisValueLabel {
                     if let d = value.as(Date.self) {
                         Text(d.formatted(.dateTime.hour(.twoDigits(amPM: .omitted))))
-                            .font(.system(size: 10))
+                            .scaledFont(size: 10)
                             .foregroundStyle(Color.appTextDim)
                     }
                 }
@@ -165,7 +165,7 @@ struct FullScreenBACChart: View {
                 AxisValueLabel {
                     if let v = value.as(Double.self) {
                         Text(String(format: "%.1f", locale: germanLocale, v))
-                            .font(.system(size: 10))
+                            .scaledFont(size: 10)
                             .foregroundStyle(Color.appTextDim)
                     }
                 }
@@ -200,7 +200,7 @@ struct FullScreenBACChart: View {
                 HStack(spacing: 5) {
                     Circle().fill(Color.statusRed).frame(width: 7, height: 7)
                     Text("\(String(format: "%.1f", locale: germanLocale, drivingLimit)) Promille")
-                        .font(.system(size: 11)).foregroundStyle(Color.appTextDim)
+                        .scaledFont(size: 11).foregroundStyle(Color.appTextDim)
                 }
             }
             HStack(spacing: 5) {

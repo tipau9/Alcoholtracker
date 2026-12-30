@@ -101,7 +101,7 @@ private struct SSPSkinCard: View {
                     HStack(spacing: 6) {
                         ForEach(allStatuses, id: \.self) { status in
                             Text(skin.label(for: status))
-                                .font(.system(size: 10, weight: .medium))
+                                .scaledFont(size: 10, weight: .medium)
                                 .foregroundStyle(status.color)
                                 .padding(.horizontal, 8)
                                 .padding(.vertical, 3)

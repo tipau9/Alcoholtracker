@@ -126,7 +126,7 @@ struct ActiveJamView: View {
                     VStack {
                         Spacer()
                         Text(bac.permilleString)
-                            .font(.system(size: 20, weight: .bold, design: .serif))
+                            .scaledFont(size: 20, weight: .bold, design: .serif)
                             .monospacedDigit()
                             .foregroundStyle(.white)
                             .padding(.horizontal, 16)
@@ -491,7 +491,7 @@ private struct JamPhotoThumb: View {
                 .overlay(alignment: .bottomLeading) {
                     if let bac = photo.senderBAC, bac > 0 {
                         Text(bac.permilleString)
-                            .font(.system(size: 9, weight: .bold))
+                            .scaledFont(size: 9, weight: .bold)
                             .monospacedDigit()
                             .foregroundStyle(.white)
                             .padding(.horizontal, 5)
@@ -503,7 +503,7 @@ private struct JamPhotoThumb: View {
                 }
 
                 Text(photo.senderName)
-                    .font(.system(size: 9, weight: .medium))
+                    .scaledFont(size: 9, weight: .medium)
                     .foregroundStyle(Color.appTextDim)
                     .lineLimit(1)
             }
@@ -576,7 +576,7 @@ private struct ActiveParticipantRow: View {
         HStack(spacing: 14) {
             ZStack {
                 Text(participant.avatar)
-                    .font(.system(size: 15, weight: .semibold))
+                    .scaledFont(size: 15, weight: .semibold)
                     .foregroundStyle(Color.appText)
                     .frame(width: 40, height: 40)
                     .background(Color.appBorder)
@@ -616,7 +616,7 @@ private struct ActiveParticipantRow: View {
             Spacer()
 
             Text(bacText)
-                .font(.system(size: 17, weight: .light, design: .serif))
+                .scaledFont(size: 17, weight: .light, design: .serif)
                 .foregroundStyle(bacColor)
                 .monospacedDigit()
         }
@@ -829,7 +829,7 @@ private struct FriendInviteChip: View {
             VStack(spacing: 5) {
                 ZStack(alignment: .topTrailing) {
                     Text(friend.avatarInitial)
-                        .font(.system(size: 14, weight: .semibold))
+                        .scaledFont(size: 14, weight: .semibold)
                         .foregroundStyle(invited ? Color.appTextMuted : Color.statusOrange)
                         .frame(width: 40, height: 40)
                         .background(invited ? Color.appCard : Color.statusOrange.opacity(0.14))
@@ -845,7 +845,7 @@ private struct FriendInviteChip: View {
                         .offset(x: 5, y: -5)
                 }
                 Text(friend.name)
-                    .font(.system(size: 10, weight: .medium))
+                    .scaledFont(size: 10, weight: .medium)
                     .foregroundStyle(invited ? Color.appTextMuted : Color.appText)
                     .lineLimit(1)
                     .frame(width: 58)

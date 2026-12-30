@@ -98,7 +98,7 @@ struct ParticipantPrivacySheet: View {
 
                 HStack(spacing: 14) {
                     Text(participant.avatar)
-                        .font(.system(size: 18, weight: .semibold))
+                        .scaledFont(size: 18, weight: .semibold)
                         .foregroundStyle(Color.appText)
                         .frame(width: 44, height: 44)
                         .background(Color.appBorder)

@@ -453,7 +453,6 @@ enum BACVectorEmitter {
     // MARK: - Achievements Vectors (All 49 IDs)
 
     private static func encodeAchievements() -> [[String: Any]] {
-        let cal = Calendar.current
         let today = origin
         let p = UserProfile(weight: 75, height: 180, age: 25, gender: .male)
         p.birthDate = Date()
@@ -622,7 +621,7 @@ enum BACVectorEmitter {
             let dt = Calendar.current.date(from: comps) ?? baseDate
             drinks = [d(.beer, date: dt)]
         case "silvester":
-            var comps = DateComponents(year: 2025, month: isEarned ? 12 : 11, day: 31, hour: 22)
+            let comps = DateComponents(year: 2025, month: isEarned ? 12 : 11, day: 31, hour: 22)
             let dt = Calendar.current.date(from: comps) ?? baseDate
             drinks = [d(.sparkling, date: dt)]
         case "monday_drink":

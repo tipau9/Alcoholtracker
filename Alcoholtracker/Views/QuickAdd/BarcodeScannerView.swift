@@ -47,7 +47,7 @@ struct BarcodeScannerView: View {
                 Spacer()
 
                 Text("Barcode zentrieren")
-                    .font(.system(size: 14, weight: .medium))
+                    .scaledFont(size: 14, weight: .medium)
                     .foregroundStyle(.white)
                     .padding(.bottom, 60)
             }
@@ -69,17 +69,17 @@ struct BarcodeScannerView: View {
                     .font(.system(size: 44, weight: .light))
                     .foregroundStyle(.white.opacity(0.8))
                 Text("Kein Kamerazugriff")
-                    .font(.system(size: 18, weight: .semibold))
+                    .scaledFont(size: 18, weight: .semibold)
                     .foregroundStyle(.white)
                 Text("Erlaube den Kamerazugriff in den Einstellungen, um Barcodes zu scannen.")
-                    .font(.system(size: 14))
+                    .scaledFont(size: 14)
                     .foregroundStyle(.white.opacity(0.75))
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 40)
                 if let url = URL(string: UIApplication.openSettingsURLString) {
                     Link(destination: url) {
                         Text("Einstellungen öffnen")
-                            .font(.system(size: 15, weight: .semibold))
+                            .scaledFont(size: 15, weight: .semibold)
                             .foregroundStyle(.black)
                             .padding(.horizontal, 22)
                             .padding(.vertical, 12)

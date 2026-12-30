@@ -313,7 +313,7 @@ private struct BottleLevelView: View {
                         // Bottle size selector
                         VStack(alignment: .leading, spacing: 8) {
                             Text("FLASCHENGRÖSSE")
-                                .font(.system(size: 10, weight: .medium))
+                                .scaledFont(size: 10, weight: .medium)
                                 .tracking(2)
                                 .foregroundStyle(Color.appTextMuted)
                             ScrollView(.horizontal, showsIndicators: false) {
@@ -325,7 +325,7 @@ private struct BottleLevelView: View {
                                             currentLevel = 1.0
                                         } label: {
                                             Text(size.label)
-                                                .font(.system(size: 12, weight: .medium))
+                                                .scaledFont(size: 12, weight: .medium)
                                                 .padding(.horizontal, 14)
                                                 .padding(.vertical, 8)
                                                 .background(bottleSize == size.volumeML ? Color.appAccent.opacity(0.18) : Color.appCard)
@@ -353,7 +353,7 @@ private struct BottleLevelView: View {
                                             .foregroundStyle(Color.appText)
                                         Spacer()
                                         Text("\(Int((startLevel * 100).rounded()))%")
-                                            .font(.system(size: 13, weight: .semibold, design: .serif))
+                                            .scaledFont(size: 13, weight: .semibold, design: .serif)
                                             .foregroundStyle(Color.appTextDim)
                                             .monospacedDigit()
                                     }
@@ -386,7 +386,7 @@ private struct BottleLevelView: View {
                                             .foregroundStyle(Color.appText)
                                         Spacer()
                                         Text("\(Int((currentLevel * 100).rounded()))%")
-                                            .font(.system(size: 13, weight: .semibold, design: .serif))
+                                            .scaledFont(size: 13, weight: .semibold, design: .serif)
                                             .foregroundStyle(Color.appAccent)
                                             .monospacedDigit()
                                     }
@@ -430,7 +430,7 @@ private struct BottleLevelView: View {
                 .foregroundStyle(Color.appTextMuted)
             Spacer()
             Text(value)
-                .font(.system(size: 12, weight: .medium, design: .serif))
+                .scaledFont(size: 12, weight: .medium, design: .serif)
                 .foregroundStyle(Color.appTextDim)
                 .monospacedDigit()
         }
@@ -461,7 +461,7 @@ private struct LevelButtons: View {
                 let active = abs(selected - v) < 0.03
                 Button { onSelect(v) } label: {
                     Text(label(v))
-                        .font(.system(size: 11, weight: .medium))
+                        .scaledFont(size: 11, weight: .medium)
                         .padding(.horizontal, 10)
                         .padding(.vertical, 6)
                         .background(active ? Color.appAccent.opacity(0.18) : Color.appCard)

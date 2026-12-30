@@ -575,7 +575,7 @@ private struct InsightsMetricTile: View {
         VStack(alignment: .leading, spacing: 7) {
             Image(systemName: icon).font(.system(size: 14, weight: .semibold)).foregroundStyle(color)
             Text(value)
-                .font(.system(size: 21, weight: .bold, design: .rounded))
+                .scaledFont(size: 21, weight: .bold, design: .rounded)
                 .foregroundStyle(Color.appText)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
@@ -616,7 +616,7 @@ private struct InsightsRankingRow: View {
     var body: some View {
         HStack(spacing: 10) {
             Text("\(index + 1)")
-                .font(.system(size: 12, weight: .black, design: .rounded))
+                .scaledFont(size: 12, weight: .black, design: .rounded)
                 .foregroundStyle(index == 0 ? Color.appBackground : Color.appTextDim)
                 .frame(width: 26, height: 26)
                 .background(index == 0 ? Color.appAccent : Color.appBorder.opacity(0.45))

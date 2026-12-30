@@ -117,7 +117,7 @@ struct FriendProfileSheet: View {
     private var header: some View {
         HStack(spacing: 14) {
             Text(member.avatarInitial)
-                .font(.system(size: 22, weight: .semibold))
+                .scaledFont(size: 22, weight: .semibold)
                 .foregroundStyle(member.bacStatus == .sober ? Color.appText : member.bacStatus.color)
                 .frame(width: 56, height: 56)
                 .background(member.bacStatus.backgroundColor)
@@ -324,7 +324,7 @@ struct FriendProfileSheet: View {
                 ForEach(mutualFriends) { friend in
                     HStack(spacing: 8) {
                         Text(String(friend.displayName.prefix(1)).uppercased())
-                            .font(.system(size: 11, weight: .semibold))
+                            .scaledFont(size: 11, weight: .semibold)
                             .foregroundStyle(Color.appText)
                             .frame(width: 24, height: 24)
                             .background(Color.appBorder)

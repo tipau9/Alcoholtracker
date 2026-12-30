@@ -85,7 +85,7 @@ struct JamArcadeSheet: View {
                     }
                     if let ownResultText {
                         Text(ownResultText)
-                            .font(.system(size: 22, weight: .black, design: .rounded))
+                            .scaledFont(size: 22, weight: .black, design: .rounded)
                             .foregroundStyle(Color.appAccent)
                             .accessibilityLabel("Dein Ergebnis: \(ownResultText)")
                     }
@@ -162,7 +162,7 @@ struct JamArcadeSheet: View {
     private var perfectSecondArea: some View {
         VStack(spacing: 22) {
             Text(phase == .submitted ? "ZEIT GESTOPPT" : "5,000 SEKUNDEN")
-                .font(.system(size: 18, weight: .black, design: .rounded))
+                .scaledFont(size: 18, weight: .black, design: .rounded)
                 .foregroundStyle(.white)
             Text(phase == .submitted ? "Ergebnis unten" : "Gedrückt halten und bei genau fünf Sekunden loslassen. Die Uhr bleibt unsichtbar.")
                 .font(.appBody).foregroundStyle(.white.opacity(0.66)).multilineTextAlignment(.center)
@@ -187,7 +187,7 @@ struct JamArcadeSheet: View {
     private var balanceArea: some View {
         VStack(spacing: 18) {
             Text(phase == .submitted ? "GESCHAFFT" : "HANDY RUHIG HALTEN")
-                .font(.system(size: 18, weight: .black, design: .rounded)).foregroundStyle(.white)
+                .scaledFont(size: 18, weight: .black, design: .rounded).foregroundStyle(.white)
             ZStack {
                 RoundedRectangle(cornerRadius: 38)
                     .fill(Color.white.opacity(0.08))

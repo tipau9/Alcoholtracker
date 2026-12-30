@@ -74,7 +74,7 @@ private struct PMThumbnail: View {
         .overlay(alignment: .bottomLeading) {
             if let bac = memory.bacAtTime, bac > 0 {
                 Text(bac.permilleString)
-                    .font(.system(size: 9, weight: .bold))
+                    .scaledFont(size: 9, weight: .bold)
                     .monospacedDigit()
                     .foregroundStyle(.white)
                     .padding(.horizontal, 5)

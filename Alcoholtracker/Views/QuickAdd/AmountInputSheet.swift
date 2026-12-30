@@ -186,13 +186,13 @@ struct AmountInputSheet: View {
                                         selectedPresetID = presets.first { abs($0.volumeML - typed) < 0.5 }?.id
                                     }
                                 Text("ml")
-                                    .font(.system(size: 16, weight: .regular))
+                                    .scaledFont(size: 16, weight: .regular)
                                     .foregroundStyle(Color.appTextDim)
                                     .padding(.bottom, 4)
                                 Spacer()
                                 if selectedPresetID == nil {
                                     Text("Eigene Menge")
-                                        .font(.system(size: 10, weight: .medium))
+                                        .scaledFont(size: 10, weight: .medium)
                                         .tracking(1)
                                         .foregroundStyle(Color.appAccent)
                                         .padding(.horizontal, 8)
@@ -321,20 +321,20 @@ private struct AISServingSizeCell: View {
                     .foregroundStyle(isSelected ? Color.appAccent : Color.appTextDim)
 
                 Text(preset.name)
-                    .font(.system(size: 11, weight: .semibold))
+                    .scaledFont(size: 11, weight: .semibold)
                     .foregroundStyle(isSelected ? Color.appAccent : Color.appText)
                     .multilineTextAlignment(.center)
                     .lineLimit(2)
                     .fixedSize(horizontal: false, vertical: true)
 
                 Text("\(Int(preset.volumeML)) ml")
-                    .font(.system(size: 10))
+                    .scaledFont(size: 10)
                     .foregroundStyle(Color.appTextDim)
                     .monospacedDigit()
 
                 if let desc = preset.description {
                     Text(desc)
-                        .font(.system(size: 9))
+                        .scaledFont(size: 9)
                         .foregroundStyle(Color.appTextDim.opacity(0.8))
                         .lineLimit(1)
                 }

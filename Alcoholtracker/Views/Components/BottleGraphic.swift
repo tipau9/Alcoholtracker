@@ -60,7 +60,7 @@ struct BottleGraphic: View {
                 // "Start" label
                 if startLevel < 0.95 {
                     Text("Start")
-                        .font(.system(size: 8, weight: .medium))
+                        .scaledFont(size: 8, weight: .medium)
                         .foregroundStyle(Color.appAccent)
                         .position(x: w * 0.75, y: markerY - 8)
                 }

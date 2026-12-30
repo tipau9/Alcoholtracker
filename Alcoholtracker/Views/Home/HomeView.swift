@@ -1263,7 +1263,7 @@ private struct DrunkQuickButton: View {
                         .frame(width: 30, height: 26)
                     if let badge {
                         Text(badge)
-                            .font(.system(size: 9, weight: .black, design: .rounded))
+                            .scaledFont(size: 9, weight: .black, design: .rounded)
                             .foregroundStyle(Color.appBackground)
                             .padding(.horizontal, 5)
                             .frame(minWidth: 17, minHeight: 17)
@@ -1273,7 +1273,7 @@ private struct DrunkQuickButton: View {
                     }
                 }
                 Text(title)
-                    .font(.system(size: 10, weight: .bold))
+                    .scaledFont(size: 10, weight: .bold)
                     .lineLimit(1)
             }
             .foregroundStyle(color)
@@ -1303,7 +1303,7 @@ private struct DrunkPanelHeader: View {
                 .clipShape(RoundedRectangle(cornerRadius: 15))
             VStack(alignment: .leading, spacing: 3) {
                 Text(title)
-                    .font(.system(size: 24, weight: .bold))
+                    .scaledFont(size: 24, weight: .bold)
                     .foregroundStyle(Color.appText)
                 Text(subtitle)
                     .font(.appCaption)
@@ -1438,7 +1438,7 @@ private struct DrunkDrinkAction: View {
                 Image(systemName: icon)
                     .font(.system(size: 17, weight: .semibold))
                 Text(title)
-                    .font(.system(size: 10, weight: .bold))
+                    .scaledFont(size: 10, weight: .bold)
             }
             .foregroundStyle(color)
             .frame(maxWidth: .infinity)
@@ -1603,7 +1603,7 @@ private struct DrunkStatTile: View {
                 .font(.system(size: 22, weight: .semibold))
                 .foregroundStyle(color)
             Text(value)
-                .font(.system(size: 22, weight: .bold, design: .rounded))
+                .scaledFont(size: 22, weight: .bold, design: .rounded)
                 .foregroundStyle(Color.appText)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
