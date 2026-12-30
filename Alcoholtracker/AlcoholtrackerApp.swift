@@ -37,10 +37,13 @@ struct PromilleApp: App {
             supabase: sb
         )
         _offlineSync = State(initialValue: sync)
-        _historySync = State(initialValue: HistorySyncService(
+        let history = HistorySyncService(
             modelContext: persistence.container.mainContext,
             supabase: sb
-        ))
+        )
+        let unlocks = achievements
+        history.onAccountSwitch = { unlocks.reset() }
+        _historySync = State(initialValue: history)
         achievements.supabase = sb
 
         // Let the background-processing task flush the offline queue using the

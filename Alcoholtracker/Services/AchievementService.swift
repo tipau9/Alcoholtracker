@@ -66,7 +66,8 @@ final class AchievementService {
     // Mirrors the unlocked set to the Supabase profile: on every new unlock,
     // plus once per session so a sign-in after launch still syncs.
     private func publishIfNeeded(didUnlock: Bool) {
-        guard let supabase, supabase.isSignedIn else { return }
+        guard let supabase, let uid = supabase.session?.userId,
+              HistorySyncService.ownsLocalData(uid) else { return }
         guard didUnlock || !hasPublishedThisSession else { return }
         hasPublishedThisSession = true
         let ids = Array(unlockedIDs)
@@ -95,9 +96,12 @@ final class AchievementService {
         publishIfNeeded(didUnlock: true)
     }
 
-    func debugReset() {
+    /// Account switch (and the debug menu): forget every unlock; the next
+    /// evaluate() rebuilds them from the new account's data and publishes once.
+    func reset() {
         unlockedIDs = []
         newlyUnlocked = []
+        hasPublishedThisSession = false
         UserDefaults.standard.set([String](), forKey: defaultsKey)
     }
 }

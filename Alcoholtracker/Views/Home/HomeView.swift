@@ -416,6 +416,9 @@ struct HomeView: View {
     // tick. If the network call fails (offline) the value is queued through the
     // offline sync service instead of being silently dropped.
     private func publishBACThrottled(_ bac: Double) {
+        // Until sync() has claimed (or, after an account switch, purged) the
+        // local data, this BAC may be the previous account's.
+        guard let uid = supabase.session?.userId, HistorySyncService.ownsLocalData(uid) else { return }
         let crossedSober = (bac <= 0.001) != (lastPublishedBAC <= 0.001)
         let movedEnough  = abs(bac - lastPublishedBAC) >= 0.05
         let intervalDue  = Date().timeIntervalSince(lastPublishAt) >= 120

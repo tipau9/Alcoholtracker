@@ -118,6 +118,8 @@ final class OfflineSyncService {
         let pending = (try? modelContext.fetch(descriptor)) ?? []
 
         for op in pending {
+            // The account can change while an earlier op awaited the network.
+            guard supabase.session?.userId == userId else { break }
             do {
                 try await execute(op)
                 modelContext.delete(op)

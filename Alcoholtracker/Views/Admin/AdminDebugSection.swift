@@ -128,7 +128,7 @@ struct AdminDebugSection: View {
                     show("Alle Achievements freigeschaltet (\(achievements.unlockedCount))")
                 }
                 actionButton("Achievements zurücksetzen", "arrow.uturn.backward.circle", tint: .statusRed) {
-                    achievements.debugReset()
+                    achievements.reset()
                     show("Achievements zurückgesetzt")
                 }
             }

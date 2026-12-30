@@ -45,6 +45,10 @@ final class HistorySyncService {
         return f
     }()
 
+    /// Runs after an account-switch purge succeeded (resets in-memory state
+    /// that lives outside SwiftData, such as unlocked achievements).
+    var onAccountSwitch: (() -> Void)?
+
     init(modelContext: ModelContext, supabase: SupabaseService) {
         self.modelContext = modelContext
         self.supabase = supabase
@@ -59,6 +63,13 @@ final class HistorySyncService {
         isSyncing = true
         defer { isSyncing = false }
 
+        // The first account on this install adopts the local data right away
+        // (not only after a successful sync), so ownership is never unset while
+        // someone is signed in and a sign-out cannot hand it to the next account.
+        if UserDefaults.standard.string(forKey: Self.lastUserKey) == nil {
+            UserDefaults.standard.set(userId, forKey: Self.lastUserKey)
+        }
+
         // A different account on this device must never inherit or upload the
         // previous user's local data. Purge it so the new account starts from
         // its own backup (or fresh), and restore the new account's settings.
@@ -68,6 +79,7 @@ final class HistorySyncService {
             // nothing (it would upload into the new account) and retry next time,
             // since lastUserKey still names the old account.
             guard purgeLocalUserData() else { return }
+            onAccountSwitch?()
             // The device's data belongs to the new account from here on, even if
             // the sync below fails: a retry must not purge again (that would wipe
             // what the new user logged meanwhile), and switching back to the old
@@ -157,11 +169,12 @@ final class HistorySyncService {
     private static let didInitialSyncKey = "history.didInitialSync"
     private static let lastUserKey = "history.lastSyncedUserId"
 
-    /// false while this device's local data still belongs to another account,
-    /// i.e. the account-switch purge has not succeeded yet.
+    /// true only once sync() has claimed the local data for this account; false
+    /// before the first sync and while an account-switch purge is pending.
+    /// Writes derived from local data (BAC publish, offline queue, achievements)
+    /// must check it so the previous account's data never reaches this one.
     static func ownsLocalData(_ userId: String) -> Bool {
-        let last = UserDefaults.standard.string(forKey: lastUserKey)
-        return last == nil || last == userId
+        UserDefaults.standard.string(forKey: lastUserKey) == userId
     }
     private static let pendingProfileRestoreKey = "history.pendingProfileRestore"
 
