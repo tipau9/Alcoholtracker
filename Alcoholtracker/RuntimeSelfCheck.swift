@@ -475,6 +475,18 @@ enum RuntimeSelfCheck {
             }
             PhotoKeychain.deleteKey(for: a)
             PhotoKeychain.deleteKey(for: b)
+
+            // The account boundary itself: signed out sees only unowned photos,
+            // an account sees its own and never another's.
+            let pa = PhotoMemory(filename: "a.enc", ownerID: a)
+            let pb = PhotoMemory(filename: "b.enc", ownerID: b)
+            let pn = PhotoMemory(filename: "n.jpg")
+            let signedOut = PhotoMemory.visible([pa, pb, pn], userId: nil)
+            checkInt("photoSignedOutSeesOnlyUnowned",
+                     (signedOut.count == 1 && signedOut[0] === pn) ? 1 : 0, 1)
+            let asA = PhotoMemory.visible([pa, pb, pn], userId: a)
+            checkInt("photoAccountSeesOwnNotOthers",
+                     (asA.contains { $0 === pa } && !asA.contains { $0 === pb }) ? 1 : 0, 1)
         }
 
         print("SELFCHECK SUMMARY pass=\(pass) fail=\(fail)")

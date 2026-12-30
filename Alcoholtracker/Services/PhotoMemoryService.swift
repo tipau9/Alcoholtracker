@@ -105,11 +105,15 @@ nonisolated enum PhotoMemoryService {
         try? FileManager.default.removeItem(at: url)
     }
 
-    /// Self-check hook: is the stored file free of any readable JPEG?
+    static func fileExists(_ filename: String) -> Bool {
+        FileManager.default.fileExists(atPath: photosDirectory.appendingPathComponent(filename).path)
+    }
+
+    /// Self-check hook: is the stored file free of any readable image?
     static func isEncryptedOnDisk(_ filename: String) -> Bool {
         guard let data = try? Data(contentsOf: photosDirectory.appendingPathComponent(filename))
         else { return false }
-        return filename.hasSuffix(".enc") && !data.starts(with: [0xFF, 0xD8])
+        return filename.hasSuffix(".enc") && UIImage(data: data) == nil
     }
 
     private static func resizedToFit(_ image: UIImage, maxDimension: CGFloat) -> UIImage {
@@ -163,8 +167,8 @@ nonisolated enum PhotoKeychain {
         }
     }
 
-    /// Self-check cleanup only; a real account's key is never deleted, or its
-    /// photos could not be opened again.
+    /// Self-check cleanup and account deletion only: without the key the
+    /// account's photos can never be opened again.
     static func deleteKey(for owner: String) {
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,

@@ -24,6 +24,7 @@ import WidgetKit
 final class HistorySyncService {
 
     private(set) var isSyncing = false
+    private var syncingUserId: String?
     private(set) var lastSyncDate: Date?
 
     private let modelContext: ModelContext
@@ -61,7 +62,8 @@ final class HistorySyncService {
     func sync(merge: Bool = false) async {
         guard !isSyncing, let userId = supabase.session?.userId, supabase.isConfigured else { return }
         isSyncing = true
-        defer { isSyncing = false }
+        syncingUserId = userId
+        defer { isSyncing = false; syncingUserId = nil }
 
         // The first account on this install adopts the local data right away
         // (not only after a successful sync), so ownership is never unset while
@@ -72,8 +74,12 @@ final class HistorySyncService {
 
         // Unowned photos belong to whoever owns the device data (the previous
         // account if a switch is pending): encrypt them for it before the purge.
-        if let owner = UserDefaults.standard.string(forKey: Self.lastUserKey) {
-            encryptUnownedPhotos(for: owner)
+        // A deleted account owns nothing new: its unowned photos stay unowned
+        // and go to the next account.
+        var photosSealed = true
+        if let owner = UserDefaults.standard.string(forKey: Self.lastUserKey),
+           owner != Self.deletedOwner {
+            photosSealed = encryptUnownedPhotos(for: owner)
         }
 
         // A different account on this device must never inherit or upload the
@@ -84,7 +90,9 @@ final class HistorySyncService {
             // Fail closed: if the old account's data could not be removed, sync
             // nothing (it would upload into the new account) and retry next time,
             // since lastUserKey still names the old account.
-            guard purgeLocalUserData() else { return }
+            // Also fail closed on photos: one left unowned would become visible
+            // to the new account (and be sealed for it).
+            guard photosSealed, purgeLocalUserData() else { return }
             onAccountSwitch?()
             // The device's data belongs to the new account from here on, even if
             // the sync below fails: a retry must not purge again (that would wipe
@@ -121,23 +129,34 @@ final class HistorySyncService {
     // Photos taken signed out, or before photos were encrypted, are plain
     // JPEGs without an owner. Encrypt each into a new file, save the rows,
     // then drop the plain files (or, if the save fails, the new ones).
-    private func encryptUnownedPhotos(for owner: String) {
-        let unowned = (try? modelContext.fetch(FetchDescriptor<PhotoMemory>(
-            predicate: #Predicate { $0.ownerID == nil }))) ?? []
+    // Returns false if any photo is still unowned afterwards.
+    private func encryptUnownedPhotos(for owner: String) -> Bool {
+        guard let unowned = try? modelContext.fetch(FetchDescriptor<PhotoMemory>(
+            predicate: #Predicate { $0.ownerID == nil })) else { return false }
+        guard !unowned.isEmpty else { return true }
         var moved: [(plain: String, sealed: String)] = []
+        var allSealed = true
         for photo in unowned {
-            guard let sealed = PhotoMemoryService.encryptCopy(photo.filename, owner: owner) else { continue }
+            guard PhotoMemoryService.fileExists(photo.filename) else {
+                // No file left to encrypt; the caption and BAC still go to the owner.
+                photo.ownerID = owner
+                continue
+            }
+            guard let sealed = PhotoMemoryService.encryptCopy(photo.filename, owner: owner) else {
+                allSealed = false
+                continue
+            }
             moved.append((photo.filename, sealed))
             photo.filename = sealed
             photo.ownerID = owner
         }
-        guard !moved.isEmpty else { return }
-        if modelContext.saveLogged() {
-            moved.forEach { PhotoMemoryService.delete($0.plain) }
-        } else {
+        guard modelContext.saveLogged() else {
             modelContext.rollback()
             moved.forEach { PhotoMemoryService.delete($0.sealed) }
+            return false
         }
+        moved.forEach { PhotoMemoryService.delete($0.plain) }
+        return allSealed
     }
 
     // Deletes the signed-out user's on-device data before another account's
@@ -201,6 +220,21 @@ final class HistorySyncService {
 
     private static let didInitialSyncKey = "history.didInitialSync"
     private static let lastUserKey = "history.lastSyncedUserId"
+    private static let deletedOwner = "deleted-account"
+
+    /// The signed-in account was deleted. Its remaining local data stays
+    /// owned by nobody who can sign in, so the next account purges it instead
+    /// of adopting it, and photos taken meanwhile are not sealed for it.
+    static func accountDeleted(_ userId: String) {
+        guard UserDefaults.standard.string(forKey: lastUserKey) == userId else { return }
+        UserDefaults.standard.set(deletedOwner, forKey: lastUserKey)
+    }
+
+    // Network calls use the current session: if the user signed out and into
+    // another account meanwhile, stop before this sync writes either way.
+    private func ensureSameAccount() throws {
+        guard supabase.session?.userId == syncingUserId else { throw CancellationError() }
+    }
 
     /// true only once sync() has claimed the local data for this account; false
     /// before the first sync and while an account-switch purge is pending.
@@ -226,10 +260,12 @@ final class HistorySyncService {
         }
 
         let remote = try await supabase.fetchDrinkHistory()
+        try ensureSameAccount()
         let localIDs = Set(local.map(\.id))
 
         if !local.isEmpty {
             try await supabase.uploadDrinkHistory(local.map(drinkRow))
+            try ensureSameAccount()
         }
 
         // Import server rows we don't have locally when merging or restoring.
@@ -247,6 +283,7 @@ final class HistorySyncService {
         if !merge, !local.isEmpty {
             let stale = remote.compactMap { UUID(uuidString: $0.id) }.filter { !localIDs.contains($0) }
             try await supabase.deleteDrinkHistory(ids: stale)
+            try ensureSameAccount()
         }
 
         // Record the fingerprint of the final local state (it may have grown via
@@ -314,10 +351,12 @@ final class HistorySyncService {
         }
 
         let remote = try await supabase.fetchDayNotes()
+        try ensureSameAccount()
         let localDays = Set(local.map { Self.dayFormatter.string(from: $0.dayStart) })
 
         if !local.isEmpty {
             try await supabase.uploadDayNotes(local.map(noteRow))
+            try ensureSameAccount()
         }
 
         if merge || local.isEmpty {
@@ -334,6 +373,7 @@ final class HistorySyncService {
         if !merge, !local.isEmpty {
             let stale = remote.map(\.dayStart).filter { !localDays.contains($0) }
             try await supabase.deleteDayNotes(days: stale)
+            try ensureSameAccount()
         }
 
         let finalNotes = (try? modelContext.fetch(FetchDescriptor<DayNote>())) ?? local
@@ -371,6 +411,7 @@ final class HistorySyncService {
     private func syncSettings(forceProfileRestore: Bool = false) async throws {
         let profile = (try? modelContext.fetch(FetchDescriptor<UserProfile>()))?.first
         let serverData = try await supabase.fetchUserBackup()
+        try ensureSameAccount()
         let server = serverData.flatMap { try? Self.blobDecoder.decode(AccountBackup.self, from: $0) }
 
         var changed = false
@@ -400,6 +441,7 @@ final class HistorySyncService {
         let backup = buildBackup(profile: (try? modelContext.fetch(FetchDescriptor<UserProfile>()))?.first)
         let object = try JSONSerialization.jsonObject(with: Self.blobEncoder.encode(backup))
         try await supabase.uploadUserBackup(object)
+        try ensureSameAccount()
     }
 
     private func buildBackup(profile: UserProfile?) -> AccountBackup {

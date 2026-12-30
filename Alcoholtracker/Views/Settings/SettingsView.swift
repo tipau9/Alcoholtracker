@@ -27,6 +27,7 @@ struct SettingsView: View {
     @State private var showNotifyDeniedAlert = false
     @State private var exportFile: ExportFile? = nil
     @State private var showDeleteAccountConfirm = false
+    @State private var showDeleteAccountFailed = false
     @State private var saveDebouncer = SaveDebouncer()
     @AppStorage("shareAnonymousCityInsights") private var shareAnonymousCityInsights = false
 
@@ -421,13 +422,16 @@ struct SettingsView: View {
         }
     .alert("Konto wirklich löschen?", isPresented: $showDeleteAccountConfirm) {
         Button("Löschen", role: .destructive) {
-            Task {
-                try? await supabase.deleteAccount()
-            }
+            Task { await deleteAccount() }
         }
         Button("Abbrechen", role: .cancel) {}
     } message: {
-        Text("Diese Aktion kann nicht rückgängig gemacht werden. Alle deine Online-Daten werden unwiderruflich gelöscht.")
+        Text("Diese Aktion kann nicht rückgängig gemacht werden. Alle deine Online-Daten und deine Fotos auf diesem Gerät werden unwiderruflich gelöscht.")
+    }
+    .alert("Konto nicht gelöscht", isPresented: $showDeleteAccountFailed) {
+        Button("OK", role: .cancel) {}
+    } message: {
+        Text("Das Konto konnte nicht gelöscht werden. Prüfe deine Verbindung und versuch es nochmal.")
     }
         .sheet(isPresented: $showAuth) { AuthGate() }
     }
@@ -478,6 +482,28 @@ struct SettingsView: View {
                 .foregroundStyle(Color.appTextMuted)
                 .multilineTextAlignment(.leading)
         }
+    }
+
+    private func deleteAccount() async {
+        guard let userId = supabase.session?.userId else { return }
+        do {
+            try await supabase.deleteAccount()
+        } catch {
+            showDeleteAccountFailed = true
+            return
+        }
+        // Nobody can open this account's photos again: remove them, and the key
+        // so any file left behind stays unreadable.
+        let theirs = ((try? context.fetch(FetchDescriptor<PhotoMemory>())) ?? [])
+            .filter { $0.ownerID == userId }
+        theirs.forEach { context.delete($0) }
+        if context.saveLogged() {
+            theirs.forEach { PhotoMemoryService.delete($0.filename) }
+        } else {
+            context.rollback()
+        }
+        PhotoKeychain.deleteKey(for: userId)
+        HistorySyncService.accountDeleted(userId)
     }
 
     // Deletes the photos this user can see; another account's encrypted photos
