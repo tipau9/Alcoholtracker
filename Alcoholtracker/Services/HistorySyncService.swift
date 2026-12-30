@@ -64,7 +64,10 @@ final class HistorySyncService {
         let lastUser = UserDefaults.standard.string(forKey: Self.lastUserKey)
         let accountSwitched = lastUser != nil && lastUser != userId
         if accountSwitched {
-            purgeLocalUserData()
+            // Fail closed: if the old account's data could not be removed, sync
+            // nothing (it would upload into the new account) and retry next time,
+            // since lastUserKey still names the old account.
+            guard purgeLocalUserData() else { return }
             UserDefaults.standard.removeObject(forKey: Self.didInitialSyncKey)
         }
 
@@ -90,17 +93,27 @@ final class HistorySyncService {
     // sync runs. The UserProfile is intentionally left in place (it is restored
     // from the new account's backup in syncSettings, or kept if that account has
     // none) to avoid wiping settings out from under the live UI.
-    private func purgeLocalUserData() {
-        for d in (try? modelContext.fetch(FetchDescriptor<Drink>())) ?? [] { modelContext.delete(d) }
-        for n in (try? modelContext.fetch(FetchDescriptor<DayNote>())) ?? [] { modelContext.delete(n) }
-        for m in (try? modelContext.fetch(FetchDescriptor<CustomMix>())) ?? [] { modelContext.delete(m) }
-        for t in ((try? modelContext.fetch(FetchDescriptor<DrinkTemplate>())) ?? []).filter(\.isCustom) {
-            modelContext.delete(t)
+    // Returns false when a fetch or the save failed; nothing is deleted then.
+    private func purgeLocalUserData() -> Bool {
+        do {
+            for d in try modelContext.fetch(FetchDescriptor<Drink>()) { modelContext.delete(d) }
+            for n in try modelContext.fetch(FetchDescriptor<DayNote>()) { modelContext.delete(n) }
+            for m in try modelContext.fetch(FetchDescriptor<CustomMix>()) { modelContext.delete(m) }
+            for t in try modelContext.fetch(FetchDescriptor<DrinkTemplate>()) where t.isCustom {
+                modelContext.delete(t)
+            }
+        } catch {
+            modelContext.rollback()
+            return false
         }
-        modelContext.saveLogged()
+        guard modelContext.saveLogged() else {
+            modelContext.rollback()
+            return false
+        }
         WaterLog.clear()
         UserDefaults.standard.removeObject(forKey: Self.drinksFingerprintKey)
         UserDefaults.standard.removeObject(forKey: Self.notesFingerprintKey)
+        return true
     }
 
     private static let didInitialSyncKey = "history.didInitialSync"
