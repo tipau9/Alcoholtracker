@@ -150,7 +150,7 @@ struct ActiveJamView: View {
                         if let filename = PhotoMemoryService.save(image) {
                             let bac = jamService.myCurrentBAC > 0 ? jamService.myCurrentBAC : nil
                             context.insert(PhotoMemory(filename: filename, bacAtTime: bac))
-                            try? context.save()
+                            context.saveLogged()
                         }
                     } catch {
                         photoShareError = error.localizedDescription

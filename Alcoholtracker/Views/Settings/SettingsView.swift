@@ -490,7 +490,7 @@ struct SettingsView: View {
         let descriptor = FetchDescriptor<PhotoMemory>()
         let all = (try? context.fetch(descriptor)) ?? []
         all.forEach { context.delete($0) }
-        try? context.save()
+        context.saveLogged()
     }
 }
 

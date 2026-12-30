@@ -46,6 +46,6 @@ enum CompatibilityCheckService {
             }
         }
 
-        if changed { try? context.save() }
+        if changed { context.saveLogged() }
     }
 }

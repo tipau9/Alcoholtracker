@@ -169,7 +169,7 @@ struct OnboardingView: View {
                 t.usageCount = max(t.usageCount, favoriteIDs.count - i)
             }
         }
-        try? context.save()
+        context.saveLogged()
     }
 }
 

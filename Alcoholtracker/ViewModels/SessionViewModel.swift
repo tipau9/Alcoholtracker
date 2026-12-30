@@ -35,7 +35,7 @@ final class SessionViewModel {
         didSet {
             guard !isConfiguring, stomachStatus != oldValue else { return }
             profile?.defaultStomachStatus = stomachStatus
-            try? modelContext?.save()
+            modelContext?.saveLogged()
             recalculate()
         }
     }
@@ -106,6 +106,9 @@ final class SessionViewModel {
     }
 
     private(set) var undoAction: UndoAction? = nil
+    /// addDrink could not write to disk: Home shows an alert instead of the
+    /// drink silently vanishing.
+    var saveFailed = false
     // Bumped on every new undoable action so the view can restart its hide timer.
     private(set) var undoVersion: Int = 0
 
@@ -132,7 +135,7 @@ final class SessionViewModel {
                 context.insert(drink)
                 restored.append(drink)
             }
-            try? context.save()
+            context.saveLogged()
             // Re-log into HealthKit since the delete/reset removed the samples.
             if profile?.healthKitEnabled == true, let hk = healthKit {
                 Task {
@@ -327,10 +330,9 @@ final class SessionViewModel {
     func addDrink(_ drink: Drink) {
         guard let context = modelContext else { return }
         context.insert(drink)
-        do {
-            try context.save()
-        } catch {
+        guard context.saveLogged() else {
             context.rollback()
+            saveFailed = true
             return
         }
         // Increment template usage count after the drink is committed to disk.
@@ -338,7 +340,7 @@ final class SessionViewModel {
             let pred = #Predicate<DrinkTemplate> { $0.id == tid }
             if let t = try? context.fetch(FetchDescriptor<DrinkTemplate>(predicate: pred)).first {
                 t.usageCount += 1
-                try? context.save()
+                context.saveLogged()
             }
         }
         drinks.append(drink)
@@ -385,7 +387,7 @@ final class SessionViewModel {
             Task { await healthKit?.removeDrink(drink) }
         }
         modelContext?.delete(drink)
-        try? modelContext?.save()
+        modelContext?.saveLogged()
         recalculate()
         pushBACToWidget()
         rescheduleNotifications()
@@ -405,7 +407,7 @@ final class SessionViewModel {
         drink.volume = volume
         drink.timestamp = timestamp
         drink.drinkDurationMinutes = durationMinutes
-        try? modelContext?.save()
+        modelContext?.saveLogged()
         // force: true -- the drink ID is unchanged after a volume/timestamp edit, so
         // the normal idempotency guard would skip recalculate(). Force bypasses it.
         loadTodaysDrinks(force: true)
@@ -426,7 +428,7 @@ final class SessionViewModel {
             )
         }
         drink.finish()
-        try? modelContext?.save()
+        modelContext?.saveLogged()
         loadTodaysDrinks(force: true)
         pushBACToWidget()
         rescheduleNotifications()
@@ -452,7 +454,7 @@ final class SessionViewModel {
         mealEvents = []
         breathalyzerReadings.forEach { modelContext?.delete($0) }
         breathalyzerReadings = []
-        try? modelContext?.save()
+        modelContext?.saveLogged()
         if !snapshots.isEmpty {
             undoAction = .reset(snapshots)
             undoVersion += 1
@@ -699,7 +701,7 @@ final class SessionViewModel {
         guard let context = modelContext else { return }
         let event = VomitEvent(timestamp: Date())
         context.insert(event)
-        try? context.save()
+        context.saveLogged()
         vomitEvents.append(event)
         recalculate()
         pushBACToWidget()
@@ -712,7 +714,7 @@ final class SessionViewModel {
         guard let event = vomitEvents.last else { return }
         vomitEvents.removeLast()
         modelContext?.delete(event)
-        try? modelContext?.save()
+        modelContext?.saveLogged()
         recalculate()
         pushBACToWidget()
         rescheduleNotifications()
@@ -725,7 +727,7 @@ final class SessionViewModel {
         guard let context = modelContext else { return }
         let event = MealEvent(timestamp: timestamp, impact: impact, name: name)
         context.insert(event)
-        try? context.save()
+        context.saveLogged()
         mealEvents.append(event)
         mealEvents.sort { $0.timestamp < $1.timestamp }
         recalculate()
@@ -738,7 +740,7 @@ final class SessionViewModel {
         guard let event = mealEvents.last else { return }
         mealEvents.removeLast()
         modelContext?.delete(event)
-        try? modelContext?.save()
+        modelContext?.saveLogged()
         recalculate()
         pushBACToWidget()
         rescheduleNotifications()
@@ -761,7 +763,7 @@ final class SessionViewModel {
             note: note
         )
         context.insert(reading)
-        try? context.save()
+        context.saveLogged()
         breathalyzerReadings.append(reading)
         breathalyzerReadings.sort { $0.timestamp < $1.timestamp }
         UINotificationFeedbackGenerator().notificationOccurred(.success)
@@ -770,7 +772,7 @@ final class SessionViewModel {
     func removeBreathalyzerReading(_ reading: BreathalyzerReading) {
         breathalyzerReadings.removeAll { $0.id == reading.id }
         modelContext?.delete(reading)
-        try? modelContext?.save()
+        modelContext?.saveLogged()
     }
 
     // MARK: Projections

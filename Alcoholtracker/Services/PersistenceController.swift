@@ -1,4 +1,5 @@
 import Foundation
+import OSLog
 import SwiftData
 
 // MARK: - PersistenceController
@@ -127,7 +128,7 @@ final class PersistenceController {
         ]
         drinks.forEach { ctx.insert($0) }
 
-        try? ctx.save()
+        ctx.saveLogged()
         return controller
     }()
 
@@ -165,4 +166,24 @@ nonisolated extension UserDefaults {
     // Legal "fit to drive" limit in ‰ (0,0 during Probezeit, else 0,5). Shared so
     // the Siri forecast respects the novice-driver limit, not just the warning.
     static let keyDrivingLimit      = "drivingLimit"
+}
+
+// MARK: - Logged save
+
+// Replaces the app-wide `try? context.save()`, which dropped a failed save
+// without a trace. A failure now lands in the system log (Console, sysdiagnose)
+// with the call site; callers that must react read the result.
+nonisolated private let persistenceLog = Logger(subsystem: "de.tipau.Promille", category: "persistence")
+
+extension ModelContext {
+    @discardableResult
+    nonisolated func saveLogged(file: String = #fileID, line: Int = #line) -> Bool {
+        do {
+            try save()
+            return true
+        } catch {
+            persistenceLog.error("save failed at \(file, privacy: .public):\(line): \(error.localizedDescription, privacy: .public)")
+            return false
+        }
+    }
 }

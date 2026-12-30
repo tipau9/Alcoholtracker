@@ -29,7 +29,7 @@ struct HomeEditSheet: View {
         profile.homeStyle        = homeStyle
         profile.warningThreshold = warningThreshold
         profile.activeWidgets    = activeWidgets
-        try? context.save()
+        context.saveLogged()
         dismiss()
     }
 

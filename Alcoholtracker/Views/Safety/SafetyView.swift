@@ -184,7 +184,7 @@ struct SafetyView: View {
 
     private func setProbation(_ on: Bool) {
         profile?.isProbationaryDriver = on
-        try? context.save()
+        context.saveLogged()
         // Publish so friends who marked you as driver use YOUR limit.
         if supabase.isSignedIn {
             Task { try? await supabase.updateProbation(on) }

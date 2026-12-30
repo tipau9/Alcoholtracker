@@ -185,7 +185,7 @@ struct AdminDebugSection: View {
             get: { profile?[keyPath: keyPath] ?? false },
             set: { newValue in
                 profile?[keyPath: keyPath] = newValue
-                try? context.save()
+                context.saveLogged()
             }
         )
     }
@@ -208,12 +208,12 @@ enum DebugTools {
         for i in 0..<count {
             context.insert(makeBeer(at: now.addingTimeInterval(-Double(i) * spacingMinutes * 60)))
         }
-        try? context.save()
+        context.saveLogged()
     }
 
     static func addShot(into context: ModelContext) {
         context.insert(makeShot(at: Date()))
-        try? context.save()
+        context.saveLogged()
     }
 
     static func seedHistory(into context: ModelContext) {
@@ -228,7 +228,7 @@ enum DebugTools {
                 start = start.addingTimeInterval(Double(Int.random(in: 20...45)) * 60)
             }
         }
-        try? context.save()
+        context.saveLogged()
     }
 
     @discardableResult
@@ -237,7 +237,7 @@ enum DebugTools {
         let descriptor = FetchDescriptor<Drink>(predicate: #Predicate { $0.templateID == marker })
         guard let drinks = try? context.fetch(descriptor) else { return 0 }
         drinks.forEach { context.delete($0) }
-        try? context.save()
+        context.saveLogged()
         return drinks.count
     }
 

@@ -162,7 +162,7 @@ struct PhotoDetailView: View {
             Button("Löschen", role: .destructive) {
                 PhotoMemoryService.delete(memory.filename)
                 context.delete(memory)
-                try? context.save()
+                context.saveLogged()
                 onDelete()
                 dismiss()
             }

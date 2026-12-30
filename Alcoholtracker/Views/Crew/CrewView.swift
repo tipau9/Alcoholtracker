@@ -272,7 +272,7 @@ struct CrewView: View {
                     VStack(spacing: 0) {
                         CrewMemberRow(member: member, mayDrive: mayDrive(member)) {
                             member.isHome.toggle()
-                            try? context.save()
+                            context.saveLogged()
                         }
                         .contentShape(Rectangle())
                         .onTapGesture { profileMember = member }
@@ -284,7 +284,7 @@ struct CrewView: View {
                             }
                             Button {
                                 member.isSoberBuddy.toggle()
-                                try? context.save()
+                                context.saveLogged()
                             } label: {
                                 Label(
                                     member.isSoberBuddy ? "Nicht mehr Fahrer" : "Als Fahrer markieren",
@@ -327,7 +327,7 @@ struct CrewView: View {
             }
         }
         context.delete(member)
-        try? context.save()
+        context.saveLogged()
     }
 
     // MARK: Friend code
@@ -404,7 +404,7 @@ struct CrewView: View {
                 }
             }
         }
-        try? context.save()
+        context.saveLogged()
     }
 
     // MARK: SOS

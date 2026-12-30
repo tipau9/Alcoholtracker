@@ -134,7 +134,7 @@ struct PromilleApp: App {
             ctx.insert(t)
             added = true
         }
-        if added { try? ctx.save() }
+        if added { ctx.saveLogged() }
         UserDefaults.standard.set(Date().timeIntervalSince1970, forKey: "community.lastSync")
     }
 }

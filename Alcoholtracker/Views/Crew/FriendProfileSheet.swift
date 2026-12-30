@@ -373,7 +373,7 @@ struct FriendProfileSheet: View {
                 get: { member.isSoberBuddy },
                 set: { newValue in
                     member.isSoberBuddy = newValue
-                    try? context.save()
+                    context.saveLogged()
                 }
             )) {
                 HStack(spacing: 10) {
@@ -398,7 +398,7 @@ struct FriendProfileSheet: View {
                 get: { member.isHome },
                 set: { newValue in
                     member.isHome = newValue
-                    try? context.save()
+                    context.saveLogged()
                 }
             )) {
                 HStack(spacing: 10) {
@@ -424,7 +424,7 @@ struct FriendProfileSheet: View {
                 set: { newValue in
                     member.alertWhenHigh = newValue
                     if !newValue { member.highAlertFired = false }
-                    try? context.save()
+                    context.saveLogged()
                     // Permission is needed for the alert to actually deliver.
                     if newValue {
                         Task { _ = await NotificationService.requestAuthorization() }

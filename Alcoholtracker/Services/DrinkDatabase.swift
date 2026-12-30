@@ -807,7 +807,7 @@ enum DrinkDatabase {
                 entry.iconName = newIcon
             }
         }
-        try? context.save()
+        context.saveLogged()
         UserDefaults.standard.set(catalogVersion, forKey: versionKey)
     }
 

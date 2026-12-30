@@ -97,7 +97,7 @@ final class HistorySyncService {
         for t in ((try? modelContext.fetch(FetchDescriptor<DrinkTemplate>())) ?? []).filter(\.isCustom) {
             modelContext.delete(t)
         }
-        try? modelContext.save()
+        modelContext.saveLogged()
         WaterLog.clear()
         UserDefaults.standard.removeObject(forKey: Self.drinksFingerprintKey)
         UserDefaults.standard.removeObject(forKey: Self.notesFingerprintKey)
@@ -135,7 +135,7 @@ final class HistorySyncService {
                 insertDrink(from: r, id: id)
                 imported = true
             }
-            if imported { try? modelContext.save() }
+            if imported { modelContext.saveLogged() }
         }
 
         // Ongoing authoritative mode: propagate local deletions to the server.
@@ -223,7 +223,7 @@ final class HistorySyncService {
                 modelContext.insert(note)
                 imported = true
             }
-            if imported { try? modelContext.save() }
+            if imported { modelContext.saveLogged() }
         }
 
         if !merge, !local.isEmpty {
@@ -289,7 +289,7 @@ final class HistorySyncService {
         // 3. Water log: merge (higher count per day wins).
         if let water = server?.waterLog { WaterLog.merge(water) }
 
-        if changed { try? modelContext.save() }
+        if changed { modelContext.saveLogged() }
 
         // 4. Push the (possibly augmented) local state back as the backup.
         let backup = buildBackup(profile: (try? modelContext.fetch(FetchDescriptor<UserProfile>()))?.first)

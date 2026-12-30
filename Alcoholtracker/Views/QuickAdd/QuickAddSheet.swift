@@ -293,7 +293,7 @@ struct QuickAddSheet: View {
                     isCustom: true
                 )
                 context.insert(template)
-                try? context.save()
+                context.saveLogged()
                 pick(template)
             }
         }
@@ -375,7 +375,7 @@ struct QuickAddSheet: View {
                     )
                     template.barcode = candidate.barcode
                     context.insert(template)
-                    try? context.save()
+                    context.saveLogged()
                     onAdd(Drink.from(template: template))
                     // Upload to community DB so other users benefit from this
                     // scan (also for products entered fully by hand).
@@ -1290,7 +1290,7 @@ private struct QAMixesTab: View {
                                     onAdd(mix.asDrink())
                                 } onDelete: {
                                     context.delete(mix)
-                                    try? context.save()
+                                    context.saveLogged()
                                     UIImpactFeedbackGenerator(style: .medium).impactOccurred()
                                 }
                                 if i < savedMixes.count - 1 {
@@ -1362,7 +1362,7 @@ private struct QAMixesTab: View {
         let mix = CustomMix(name: row.name, ingredients: row.ingredients)
         context.insert(mix)
         context.insert(mix.asTemplate())
-        try? context.save()
+        context.saveLogged()
         adoptedIDs.insert(row.id)
         UINotificationFeedbackGenerator().notificationOccurred(.success)
     }

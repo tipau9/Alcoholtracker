@@ -82,21 +82,21 @@ final class OfflineSyncService {
             stale.forEach { modelContext.delete($0) }
         }
         modelContext.insert(PendingSyncOperation(type: "publishBAC", payload: data))
-        try? modelContext.save()
+        modelContext.saveLogged()
         updatePendingCount()
     }
 
     func enqueueLeaveJam(jamID: UUID) {
         guard let data = try? JSONEncoder().encode(LeaveJamPayload(jamID: jamID)) else { return }
         modelContext.insert(PendingSyncOperation(type: "leaveJam", payload: data))
-        try? modelContext.save()
+        modelContext.saveLogged()
         updatePendingCount()
     }
 
     func enqueueUpdateSharing(enabled: Bool) {
         guard let data = try? JSONEncoder().encode(UpdateSharingPayload(sharing: enabled)) else { return }
         modelContext.insert(PendingSyncOperation(type: "updateSharing", payload: data))
-        try? modelContext.save()
+        modelContext.saveLogged()
         updatePendingCount()
     }
 
@@ -117,17 +117,17 @@ final class OfflineSyncService {
             do {
                 try await execute(op)
                 modelContext.delete(op)
-                try? modelContext.save()
+                modelContext.saveLogged()
             } catch is DecodingError {
                 // Corrupt payload can never succeed; drop it immediately.
                 modelContext.delete(op)
-                try? modelContext.save()
+                modelContext.saveLogged()
             } catch {
                 op.retryCount += 1
                 if op.retryCount > 5 {
                     modelContext.delete(op)
                 }
-                try? modelContext.save()
+                modelContext.saveLogged()
                 // Transient failure (network, server): the remaining ops would
                 // fail too. Stop here so one outage does not burn a retry on
                 // the whole queue; the network monitor re-triggers syncAll.

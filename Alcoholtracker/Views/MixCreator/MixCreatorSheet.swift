@@ -102,7 +102,7 @@ struct MixCreatorSheet: View {
                                     let mix = buildMix()
                                     context.insert(mix)
                                     context.insert(mix.asTemplate())
-                                    try? context.save()
+                                    context.saveLogged()
                                     onAdd(mix.asDrink())
                                     dismiss()
                                 },
@@ -123,7 +123,7 @@ struct MixCreatorSheet: View {
                 let mix = CustomMix(name: row.name, ingredients: row.ingredients)
                 context.insert(mix)
                 context.insert(mix.asTemplate())
-                try? context.save()
+                context.saveLogged()
             }
         }
         .alert("Mix geteilt", isPresented: $shareConfirm) {
@@ -138,7 +138,7 @@ struct MixCreatorSheet: View {
         // Save locally too so the user keeps their own copy.
         context.insert(mix)
         context.insert(mix.asTemplate())
-        try? context.save()
+        context.saveLogged()
         let ings = mix.ingredients
         let vol = mix.totalVolume
         let abv = mix.totalAbv

@@ -158,7 +158,7 @@ struct HomeView: View {
         } else {
             context.insert(DayNote(dayStart: day, text: "", mood: mood))
         }
-        try? context.save()
+        context.saveLogged()
         UserDefaults.standard.set(true, forKey: moodPromptDismissKey)
         UIImpactFeedbackGenerator(style: .light).impactOccurred()
         withAnimation(.appSpring) { showMoodPrompt = false }
@@ -188,7 +188,7 @@ struct HomeView: View {
                         if profile?.largeText == true {
                             profile?.largeText = false
                             AppTheme.shared.sync(from: profile)
-                            try? context.save()
+                            context.saveLogged()
                         }
                         withAnimation(.appSpring) { drunkModeDismissed = true }
                     }
@@ -290,6 +290,11 @@ struct HomeView: View {
                 session.healthKit = health
                 configureSession(profile: p, debounce: true)
             }
+        }
+        .alert("Drink nicht gespeichert", isPresented: $session.saveFailed) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text("Der Drink konnte nicht gespeichert werden. Bitte versuch es nochmal.")
         }
         .alert("Sitzung zurücksetzen?", isPresented: $showResetAlert) {
             Button("Zurücksetzen", role: .destructive) { session.resetSession() }
@@ -900,7 +905,7 @@ private struct DetailedHomeView: View {
             }
         }
         profile.activeWidgets = list
-        try? modelContext.save()
+        modelContext.saveLogged()
     }
 
     private func reorderIfNeeded(_ id: String) {
@@ -976,7 +981,7 @@ private struct DetailedHomeView: View {
     private func persistWidgetOrder() {
         guard profile?.homeSectionOrder != sectionOrder else { return }
         profile?.homeSectionOrder = sectionOrder
-        try? modelContext.save()
+        modelContext.saveLogged()
     }
 
     private func pingCity(_ drink: Drink) {
@@ -1054,7 +1059,7 @@ private struct MinimalHomeView: View {
 
     private func switchToDetailed() {
         profile?.homeStyle = .detailed
-        try? context.save()
+        context.saveLogged()
     }
 }
 

@@ -195,7 +195,7 @@ struct PhotoCaptureView: View {
         let trimmed = caption.trimmingCharacters(in: .whitespaces)
         let memory = PhotoMemory(filename: filename, caption: trimmed.isEmpty ? nil : trimmed)
         context.insert(memory)
-        try? context.save()
+        context.saveLogged()
         isSaving = false
         dismiss()
     }

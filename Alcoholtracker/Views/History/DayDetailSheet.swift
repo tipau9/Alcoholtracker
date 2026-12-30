@@ -327,7 +327,7 @@ struct DayDetailSheet: View {
                     .contextMenu {
                         Button("Eintrag löschen", role: .destructive) {
                             event.delete(from: context)
-                            try? context.save()
+                            context.saveLogged()
                         }
                     }
                     Divider().background(Color.appBorder)
@@ -436,7 +436,7 @@ struct DayDetailSheet: View {
         drink.volume = volume
         drink.timestamp = timestamp
         drink.drinkDurationMinutes = durationMinutes
-        try? context.save()
+        context.saveLogged()
     }
 
     private func deleteDrink(_ drink: Drink) {
@@ -445,7 +445,7 @@ struct DayDetailSheet: View {
         let timestamp = drink.timestamp
         let mirrorsHealth = profile?.healthKitEnabled == true
         context.delete(drink)
-        try? context.save()
+        context.saveLogged()
         if mirrorsHealth {
             Task { await health.removeDrink(id: id, timestamp: timestamp) }
         }
@@ -466,7 +466,7 @@ struct DayDetailSheet: View {
         )
         copy.drinkDurationMinutes = drink.drinkDurationMinutes
         context.insert(copy)
-        try? context.save()
+        context.saveLogged()
         if profile?.healthKitEnabled == true {
             Task { await health.logDrink(copy) }
         }
@@ -474,7 +474,7 @@ struct DayDetailSheet: View {
 
     private func finishDrink(_ drink: Drink) {
         drink.finish()
-        try? context.save()
+        context.saveLogged()
     }
 
     // MARK: Save
@@ -497,7 +497,7 @@ struct DayDetailSheet: View {
             guard !isBlank else { return }
             context.insert(DayNote(dayStart: date, text: trimmed, mood: selectedMood))
         }
-        try? context.save()
+        context.saveLogged()
     }
 }
 

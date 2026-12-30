@@ -15,7 +15,7 @@ final class SaveDebouncer {
         task = Task { @MainActor in
             try? await Task.sleep(for: delay)
             guard !Task.isCancelled else { return }
-            try? context.save()
+            context.saveLogged()
             afterSave()
         }
     }
@@ -24,7 +24,7 @@ final class SaveDebouncer {
     func flush(context: ModelContext, afterSave: @escaping @MainActor () -> Void = {}) {
         task?.cancel()
         task = nil
-        try? context.save()
+        context.saveLogged()
         afterSave()
     }
 }

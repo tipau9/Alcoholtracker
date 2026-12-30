@@ -245,7 +245,7 @@ struct AddFriendSheet: View {
             friendCode: code.isEmpty ? nil : code
         )
         context.insert(member)
-        try? context.save()
+        context.saveLogged()
 
         // Register the follow edge server-side so the friend's profile can
         // show "hat dich auch hinzugefügt" and mutual friends work.
