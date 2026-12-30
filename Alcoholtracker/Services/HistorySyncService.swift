@@ -1,5 +1,6 @@
 import Foundation
 import SwiftData
+import WidgetKit
 
 // MARK: - HistorySyncService
 //
@@ -134,12 +135,11 @@ final class HistorySyncService {
             return false
         }
         WaterLog.clear()
-        // The old account's Lock Screen / Live Activity entries and its curve
-        // live in the App Group, not SwiftData: drop them so they are neither
-        // imported into the new account nor shown on the Lock Screen.
-        SharedStateStore.clearPendingDrinks()
-        _ = SharedStateStore.consumePendingWaterGlasses()
-        SharedStateStore.writeBACCurve([])
+        // The old account's widget snapshot, curve and Lock Screen / Live
+        // Activity entries live in the App Group, not SwiftData: drop them all so
+        // they are neither imported into the new account nor shown anywhere.
+        SharedStateStore.clearAll()
+        WidgetCenter.shared.reloadAllTimelines()
         LiveActivityService.shared.endAll()
         UserDefaults.standard.removeObject(forKey: Self.drinksFingerprintKey)
         UserDefaults.standard.removeObject(forKey: Self.notesFingerprintKey)

@@ -148,6 +148,17 @@ nonisolated enum SharedStateStore {
         defaults.set(data, forKey: sessionKey)
     }
 
+    /// Account switch: drops every per-user value in the App Group (session
+    /// snapshot, curve, pending entries, thresholds, legacy scalar keys), so the
+    /// widget, Lock Screen and Siri show nothing of the previous account.
+    static func clearAll() {
+        for key in [sessionKey, pendingKey, curveKey, statusConfigKey, pendingWaterKey,
+                    "currentBAC", "bacStatus", "bacLastUpdated", "eliminationRate",
+                    "warningThreshold", "perDrinkBAC", "drivingLimit"] {
+            defaults.removeObject(forKey: key)
+        }
+    }
+
     // MARK: BAC curve (written by app, read by widget timeline)
 
     static func writeBACCurve(_ points: [SharedBACPoint]) {
