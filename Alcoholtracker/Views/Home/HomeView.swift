@@ -95,6 +95,7 @@ struct HomeView: View {
     @State private var editingDrink: Drink? = nil
     @State private var showUnlockToast = false
     @State private var showMoodPrompt = false
+    @State private var moodPromptAsksFeeling = false
     @State private var undoDismissTask: Task<Void, Never>? = nil
     @State private var configureTask: Task<Void, Never>? = nil
     // Lets the user drop back to the normal home for this session even while the
@@ -136,18 +137,45 @@ struct HomeView: View {
         "moodPromptDismissed_\(Int(yesterdayLogical.timeIntervalSinceReferenceDate))"
     }
 
+    // Also hides the card again: the morning check may have been answered from
+    // the notification while the app was in the background.
     private func evaluateMoodPrompt() {
         let cal = Calendar.current
         let day = yesterdayLogical
-        guard !UserDefaults.standard.bool(forKey: moodPromptDismissKey) else { return }
         let hadAlcohol = recentDrinks.contains {
             $0.abv > 0.01 && cal.logicalDay(for: $0.timestamp) == day
         }
-        guard hadAlcohol else { return }
-        let existingMood = allNotes.first { cal.isDate($0.dayStart, inSameDayAs: day) }?.mood ?? .neutral
-        guard existingMood == .neutral else { return }
-        withAnimation(.appSpring) {
-            showMoodPrompt = true
+        let needsFeeling = HangoverLog.entry(forDay: day) == nil
+        let needsMood = yesterdayMood == .neutral
+        let show = hadAlcohol && (needsFeeling || needsMood)
+            && !UserDefaults.standard.bool(forKey: moodPromptDismissKey)
+        moodPromptAsksFeeling = needsFeeling
+        guard show != showMoodPrompt else { return }
+        withAnimation(.appSpring) { showMoodPrompt = show }
+    }
+
+    private var yesterdayMood: DayMood {
+        let day = yesterdayLogical
+        return allNotes.first { Calendar.current.isDate($0.dayStart, inSameDayAs: day) }?.mood ?? .neutral
+    }
+
+    private func saveFeelingForYesterday(_ feeling: MorningFeeling) {
+        let cal = Calendar.current
+        let day = yesterdayLogical
+        // The night remembered while drinking; computed from the drinks if it
+        // was logged elsewhere (another device, before this version).
+        let night = HangoverLog.night(forKey: HangoverLog.key(forDay: day)) ?? profile.flatMap { p in
+            HangoverPredictor.night(
+                drinks: recentDrinks.filter { cal.logicalDay(for: $0.timestamp) == day },
+                profile: p
+            )
+        }
+        HangoverLog.record(feeling, forDay: day, night: night)
+        if yesterdayMood == .neutral {
+            withAnimation(.appSpring) { moodPromptAsksFeeling = false }
+        } else {
+            UserDefaults.standard.set(true, forKey: moodPromptDismissKey)
+            withAnimation(.appSpring) { showMoodPrompt = false }
         }
     }
 
@@ -213,6 +241,8 @@ struct HomeView: View {
             if showMoodPrompt {
                 VStack {
                     MorningMoodPrompt(
+                        askFeeling: moodPromptAsksFeeling,
+                        onFeeling: { saveFeelingForYesterday($0) },
                         onSelect: { saveMoodForYesterday($0) },
                         onDismiss: {
                             UserDefaults.standard.set(true, forKey: moodPromptDismissKey)
@@ -363,6 +393,7 @@ struct HomeView: View {
             if newPhase == .active {
                 session.consumePendingWidgetDrinks()
                 session.loadTodaysDrinks(force: true)
+                evaluateMoodPrompt()
             }
         }
         .onChange(of: session.currentBAC) { _, bac in

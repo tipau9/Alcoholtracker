@@ -88,7 +88,7 @@ struct HomeWidgetGrid: View {
                 let level = session.hangoverForecast
                 InfoWidget(
                     icon: level.symbolName,
-                    label: "Kater-Prognose",
+                    label: HangoverLog.isAdapted(HangoverLog.correction()) ? "Kater-Prognose, angepasst" : "Kater-Prognose",
                     value: level.label,
                     iconColor: level.color
                 )

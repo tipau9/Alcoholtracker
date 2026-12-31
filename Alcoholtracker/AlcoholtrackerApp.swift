@@ -26,6 +26,8 @@ struct PromilleApp: App {
 
         // Must be registered before any scene becomes active (BGTaskScheduler requirement).
         BackgroundRefreshService.registerTasks()
+        // Before a background launch for a morning-check answer is handled.
+        MorningCheckResponder.install()
 
         persistence = PersistenceController.shared
 

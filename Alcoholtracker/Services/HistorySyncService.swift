@@ -229,6 +229,7 @@ final class HistorySyncService {
             return false
         }
         WaterLog.clear()
+        HangoverLog.clear()
         AchievementCatalog.totalJamsCreated = 0
         // The old account's widget snapshot, curve and Lock Screen / Live
         // Activity entries live in the App Group, not SwiftData: drop them all so
@@ -458,6 +459,7 @@ final class HistorySyncService {
 
         // 3. Water log: merge (higher count per day wins).
         if let water = server?.waterLog { WaterLog.merge(water) }
+        if let mornings = server?.hangoverLog { HangoverLog.merge(mornings) }
 
         if changed { modelContext.saveLogged() }
 
@@ -475,6 +477,7 @@ final class HistorySyncService {
         return AccountBackup(
             profile: profile.map { ProfileBackup($0) },
             waterLog: WaterLog.allEntries,
+            hangoverLog: HangoverLog.allEntries,
             customMixes: mixes.map {
                 MixBackup(id: $0.id, name: $0.name, ingredients: $0.ingredients, createdAt: $0.createdAt)
             },
@@ -566,6 +569,8 @@ final class HistorySyncService {
 struct AccountBackup: Codable {
     var profile: ProfileBackup?
     var waterLog: [String: Int]?
+    // Morning-check answers (HangoverLog); optional, older backups lack it.
+    var hangoverLog: [String: HangoverLog.Entry]?
     var customMixes: [MixBackup]?
     var customDrinks: [TemplateBackup]?
 }

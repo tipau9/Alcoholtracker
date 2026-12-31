@@ -820,6 +820,20 @@ final class SessionViewModel {
             stomachStatus: input.stomachStatus,
             conservative: input.conservative,
             vomitTimes: input.vomitTimes,
+            mealEvents: input.mealEvents,
+            personalOffset: HangoverLog.correction().offset
+        )
+    }
+
+    /// This session's hangover forecast inputs (same settings as hangoverForecast).
+    private var hangoverNight: HangoverNight? {
+        guard let input = bacProjectionInput else { return nil }
+        return HangoverPredictor.night(
+            drinks: drinks,
+            profile: input.profile,
+            stomachStatus: input.stomachStatus,
+            conservative: input.conservative,
+            vomitTimes: input.vomitTimes,
             mealEvents: input.mealEvents
         )
     }
@@ -1104,6 +1118,12 @@ final class SessionViewModel {
         let drinksSnapshot = drinks
         let vomitSnapshot = vomitTimes
         let mealSnapshot = mealEventValues
+        // Morning check: remember tonight's forecast inputs (an answer from the
+        // notification is learned from them) and plan the question.
+        let day = Calendar.current.logicalDay(for: Date())
+        let night = hangoverNight
+        if let night { HangoverLog.rememberNight(night, forDay: day) }
+        let soberIn = hoursUntil(profile.tipsyThreshold)
         Task {
             await NotificationService.reschedule(
                 drinks: drinksSnapshot,
@@ -1112,6 +1132,7 @@ final class SessionViewModel {
                 vomitTimes: vomitSnapshot,
                 mealEvents: mealSnapshot
             )
+            await NotificationService.rescheduleMorningCheck(day: day, night: night, soberInHours: soberIn)
         }
     }
 }

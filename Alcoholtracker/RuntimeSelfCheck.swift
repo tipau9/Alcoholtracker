@@ -150,6 +150,20 @@ enum RuntimeSelfCheck {
         checkInt("hangover_4_1_lethal",
                  medicalAlarm == .lethal ? 1 : 0, 1)
 
+        // 7b) Learned hangover correction: one answer is shrunk (1.5 / (2 + 1)),
+        //     many are capped at one tier, and it never undercuts the peak floor
+        //     or the medical alarm.
+        check("hangoverCorrection_oneAnswerShrunk",
+              HangoverLog.correction([(residual: 1.5, ageDays: 0)]), 0.49, 0.51)
+        check("hangoverCorrection_capped",
+              HangoverLog.correction(Array(repeating: (residual: 4.0, ageDays: 0.0), count: 50)), 1.49, 1.51)
+        let flooredHigh = HangoverPredictor.predict(
+            peakBAC: 2.1, durationHours: 1, waterGlasses: 10, drinksCount: 3, personalOffset: -1.5)
+        checkInt("hangoverCorrection_keepsFloor", flooredHigh >= .moderate ? 1 : 0, 1)
+        let alarmStays = HangoverPredictor.predict(
+            peakBAC: 3.2, durationHours: 1, waterGlasses: 10, drinksCount: 3, personalOffset: -1.5)
+        checkInt("hangoverCorrection_alarmStays", alarmStays == .lethal ? 1 : 0, 1)
+
         // 8) Sobriety projection. Query from just after the absorption window, when
         //    BAC is near its peak: at the drink timestamp itself BAC is still ~0
         //    (nothing absorbed yet), so a from-timestamp query correctly returns 0.

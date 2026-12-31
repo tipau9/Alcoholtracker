@@ -20,6 +20,9 @@ struct DayDetailSheet: View {
     // Live query instead of a snapshot array, so deleting/editing a drink in
     // this sheet updates the list right away instead of only after reopening.
     @Query private var dayDrinks: [Drink]
+    // HangoverLog lives in UserDefaults (not observed): mirrored here so the
+    // card updates when the answer changes.
+    @State private var morningAnswer: MorningFeeling?
 
     init(date: Date, allNotes: [DayNote], profile: UserProfile?) {
         self.date = date
@@ -256,20 +259,31 @@ struct DayDetailSheet: View {
     // MARK: Hangover card
 
     private var hangoverCard: some View {
-        let level: HangoverLevel = {
-            guard let p = profile else { return .none }
-            let water = WaterLog.loggedGlasses(forDay: date).map(Double.init)
-            return HangoverPredictor.predict(
+        let night: HangoverNight? = profile.flatMap { p in
+            HangoverPredictor.night(
                 drinks: dayDrinks,
                 profile: p,
-                waterGlasses: water,
                 conservative: p.conservativeForApp,
                 vomitTimes: dayVomitTimes,
                 mealEvents: dayMeals.map(\.value)
             )
-        }()
+        }
+        let correction = HangoverLog.correction()
+        let level: HangoverLevel = night.map { n in
+            let water = WaterLog.loggedGlasses(forDay: date).map(Double.init) ?? Double(n.drinksCount) / 2.0
+            return HangoverPredictor.predict(
+                peakBAC: n.peakBAC,
+                durationHours: n.durationHours,
+                waterGlasses: water,
+                drinksCount: n.drinksCount,
+                personalOffset: correction.offset
+            )
+        } ?? .none
+        // Answerable once that morning has come (not for tonight).
+        let canAnswer = night != nil && date < Calendar.current.logicalDay(for: Date())
 
-        return HStack(spacing: 14) {
+        return VStack(alignment: .leading, spacing: 12) {
+        HStack(spacing: 14) {
             Image(systemName: level.symbolName)
                 .font(.system(size: 18, weight: .medium))
                 .foregroundStyle(level.color)
@@ -290,9 +304,27 @@ struct DayDetailSheet: View {
                         .foregroundStyle(Color.appTextDim)
                         .fixedSize(horizontal: false, vertical: true)
                 }
+                if HangoverLog.isAdapted(correction) {
+                    Text("An dich angepasst (\(correction.answers) Morgen)")
+                        .font(.appMicro)
+                        .foregroundStyle(Color.appTextDim)
+                }
             }
             Spacer()
         }
+
+            if canAnswer {
+                Divider().background(Color.appBorder)
+                Text(morningAnswer.map { "Dein Morgen: \($0.label)" } ?? "Wie ging's dir am Morgen danach?")
+                    .font(.appMicro)
+                    .foregroundStyle(Color.appTextDim)
+                MorningFeelingRow(selected: morningAnswer) { feeling in
+                    HangoverLog.record(feeling, forDay: date, night: night)
+                    morningAnswer = feeling
+                }
+            }
+        }
+        .onAppear { morningAnswer = HangoverLog.entry(forDay: date)?.morningFeeling }
         .padding(14)
         .background(level.isLethal ? level.color.opacity(0.10) : Color.appCard)
         .clipShape(RoundedRectangle(cornerRadius: 14))

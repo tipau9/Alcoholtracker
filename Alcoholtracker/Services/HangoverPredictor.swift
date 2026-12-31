@@ -65,18 +65,55 @@ enum HangoverPredictor {
     // durationHours: hours from first to last drink
     // waterGlasses: number of water glasses drunk (estimated from drinks count heuristic if unknown)
     // drinksCount: total drinks consumed
+    // personalOffset: the user's learned correction (HangoverLog.correction), in score points
     static func predict(
         peakBAC: Double,
         durationHours: Double,
         waterGlasses: Double,
-        drinksCount: Int
+        drinksCount: Int,
+        personalOffset: Double = 0
     ) -> HangoverLevel {
         // A peak this high is a medical emergency, not a hangover. Respiratory
         // depression and aspiration become a realistic acute risk from ~3‰ upward
         // (earlier in less tolerant drinkers), so the explicit "Lebensgefahr" alarm
         // starts there rather than only at 4‰, which understated the 3-4‰ range.
+        // Never subject to the personal correction.
         if peakBAC >= 3.0 { return .lethal }
 
+        let total = Self.score(
+            peakBAC: peakBAC,
+            durationHours: durationHours,
+            waterGlasses: waterGlasses,
+            drinksCount: drinksCount
+        ) + personalOffset
+
+        // Calibrated so that 1.5-2.0‰ is usually a hard/severe hangover signal,
+        // not a medical death warning, and water can move it down by a tier.
+        let scored: HangoverLevel
+        switch total {
+        case ..<1.2:       scored = .none
+        case 1.2..<2.0:    scored = .mild
+        case 2.0..<3.0:    scored = .moderate
+        case 3.0..<4.4:    scored = .strong
+        default:           scored = .severe
+        }
+
+        // Floor by the raw peak: a genuinely high blood-alcohol peak is toxic and
+        // dehydrating on its own, so neither water, a short session nor a learned
+        // correction may downgrade it below a matching minimum tier.
+        if peakBAC >= 2.0 { return max(scored, .moderate) }
+        if peakBAC >= 1.2 { return max(scored, .mild) }
+        return scored
+    }
+
+    /// The uncorrected forecast score (tiers: <1.2 none ... >=4.4 severe).
+    /// nonisolated: HangoverLog scores a notification answer off the main actor.
+    nonisolated static func score(
+        peakBAC: Double,
+        durationHours: Double,
+        waterGlasses: Double,
+        drinksCount: Int
+    ) -> Double {
         var score: Double = 0
         score += peakBAC * 2.0
         score += durationHours * 0.10
@@ -88,24 +125,7 @@ enum HangoverPredictor {
         // without ever making a heavy night read as harmless.
         let usefulWater = min(waterGlasses, max(2.0, Double(drinksCount) * 1.5))
         score -= min(usefulWater * 0.35, 1.5)
-
-        // Calibrated so that 1.5-2.0‰ is usually a hard/severe hangover signal,
-        // not a medical death warning, and water can move it down by a tier.
-        let scored: HangoverLevel
-        switch score {
-        case ..<1.2:       scored = .none
-        case 1.2..<2.0:    scored = .mild
-        case 2.0..<3.0:    scored = .moderate
-        case 3.0..<4.4:    scored = .strong
-        default:           scored = .severe
-        }
-
-        // Floor by the raw peak: a genuinely high blood-alcohol peak is toxic and
-        // dehydrating on its own, so neither water nor a short session may downgrade
-        // it below a matching minimum tier.
-        if peakBAC >= 2.0 { return max(scored, .moderate) }
-        if peakBAC >= 1.2 { return max(scored, .mild) }
-        return scored
+        return score
     }
 
     // Convenience variant. waterGlasses: real logged glasses from WaterLog;
@@ -117,15 +137,48 @@ enum HangoverPredictor {
         stomachStatus: StomachStatus? = nil,
         conservative: Bool? = nil,
         vomitTimes: [Date] = [],
-        mealEvents: [MealEventValue] = []
+        mealEvents: [MealEventValue] = [],
+        personalOffset: Double = 0
     ) -> HangoverLevel {
+        guard let n = night(
+            drinks: drinks,
+            profile: profile,
+            stomachStatus: stomachStatus,
+            conservative: conservative,
+            vomitTimes: vomitTimes,
+            mealEvents: mealEvents
+        ) else { return .none }
+
+        // Real logged water when available; otherwise rough heuristic
+        // (one glass of water per two alcoholic drinks).
+        let water = waterGlasses ?? Double(n.drinksCount) / 2.0
+
+        return predict(
+            peakBAC: n.peakBAC,
+            durationHours: n.durationHours,
+            waterGlasses: water,
+            drinksCount: n.drinksCount,
+            personalOffset: personalOffset
+        )
+    }
+
+    /// The forecast inputs of a session (peak sampled from the curve), nil
+    /// without alcoholic drinks.
+    static func night(
+        drinks: [Drink],
+        profile: UserProfile,
+        stomachStatus: StomachStatus? = nil,
+        conservative: Bool? = nil,
+        vomitTimes: [Date] = [],
+        mealEvents: [MealEventValue] = []
+    ) -> HangoverNight? {
         // Only alcoholic drinks drive a hangover: a Cola or water logged late
         // must not stretch the session duration or inflate the drink count (and
         // thus the severity). Without this, a fixed drinking day could read
         // worse than its actual alcohol warrants.
         let alcoholic = drinks.filter { $0.abv > 0 }.sorted { $0.timestamp < $1.timestamp }
         guard let firstDrink = alcoholic.first?.timestamp,
-              let lastDrink = alcoholic.last?.timestamp else { return .none }
+              let lastDrink = alcoholic.last?.timestamp else { return nil }
 
         let duration = lastDrink.timeIntervalSince(firstDrink) / 3600
 
@@ -143,15 +196,11 @@ enum HangoverPredictor {
         ).curve(from: firstDrink, hours: duration + 6.0, intervalMinutes: 15)
         let peakBAC = curve.map { $0.bac }.max() ?? 0.0
 
-        // Real logged water when available; otherwise rough heuristic
-        // (one glass of water per two alcoholic drinks).
-        let water = waterGlasses ?? Double(alcoholic.count) / 2.0
-
-        return predict(
+        return HangoverNight(
             peakBAC: peakBAC,
             durationHours: duration,
-            waterGlasses: water,
-            drinksCount: alcoholic.count
+            drinksCount: alcoholic.count,
+            lastDrink: lastDrink
         )
     }
 }

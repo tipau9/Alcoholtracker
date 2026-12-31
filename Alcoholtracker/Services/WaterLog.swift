@@ -11,15 +11,16 @@ enum WaterLog {
 
     static let glassML = 250.0
 
-    private static let storageKey = "waterLog_v1"
+    nonisolated private static let storageKey = "waterLog_v1"
 
-    private static var storage: [String: Int] {
+    // nonisolated: HangoverLog reads it from a notification action off the main actor.
+    nonisolated private static var storage: [String: Int] {
         get { UserDefaults.standard.dictionary(forKey: storageKey) as? [String: Int] ?? [:] }
         set { UserDefaults.standard.set(newValue, forKey: storageKey) }
     }
 
     // Key for a calendar day (any time-of-day component is stripped).
-    private static func key(forDay day: Date) -> String {
+    nonisolated static func key(forDay day: Date) -> String {
         let comps = Calendar.current.dateComponents([.year, .month, .day], from: day)
         return String(format: "%04d-%02d-%02d", comps.year ?? 0, comps.month ?? 0, comps.day ?? 0)
     }
@@ -33,6 +34,10 @@ enum WaterLog {
     /// Glasses logged for a specific calendar day; nil if nothing was ever logged.
     static func loggedGlasses(forDay day: Date) -> Int? {
         storage[key(forDay: Calendar.current.startOfDay(for: day))]
+    }
+
+    nonisolated static func loggedGlasses(forKey dayKey: String) -> Int? {
+        storage[dayKey]
     }
 
     static func glassesToday() -> Int {

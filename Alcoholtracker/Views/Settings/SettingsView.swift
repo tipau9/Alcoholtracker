@@ -161,8 +161,8 @@ struct SettingsView: View {
             VStack(spacing: 0) {
                 STToggleRow(
                     icon: "bell.badge.fill",
-                    label: "Nüchternheits-Erinnerung",
-                    subtitle: "Meldung wenn du rechnerisch nüchtern bzw. unter deiner Warnschwelle bist",
+                    label: "Erinnerungen",
+                    subtitle: "Meldung wenn du rechnerisch nüchtern bzw. unter deiner Warnschwelle bist, und am Morgen danach die Frage, wie es dir geht",
                     isOn: Binding(
                         get: { notifyEnabled },
                         set: { newValue in
