@@ -5209,7 +5209,13 @@
    "volumeML": 100.0,
    "abv": 12.5,
    "calories": 87,
-   "iconName": "wineglass.fill"
+   "iconName": "wineglass.fill",
+   "packages": [
+    {
+     "label": "Flasche",
+     "ml": 750
+    }
+   ]
   },
   {
    "name": "Krimskoye Krimsekt",
@@ -5807,7 +5813,13 @@
    "volumeML": 500.0,
    "abv": 5.5,
    "calories": 236,
-   "iconName": "mug.fill"
+   "iconName": "mug.fill",
+   "packages": [
+    {
+     "label": "Flasche",
+     "ml": 1000
+    }
+   ]
   },
   {
    "name": "Magners Original",
@@ -7454,20 +7466,6 @@
     {
      "label": "Flasche",
      "ml": 750
-    }
-   ]
-  },
-  {
-   "name": "Possmann Frankfurter Äpfelwein der Klassiker",
-   "category": "cider",
-   "volumeML": 250.0,
-   "abv": 5.5,
-   "calories": 124,
-   "iconName": "mug.fill",
-   "packages": [
-    {
-     "label": "Flasche",
-     "ml": 1000
     }
    ]
   },
@@ -9981,20 +9979,6 @@
   },
   {
    "name": "Fürst von Metternich Riesling Sekt Brut",
-   "category": "sparkling",
-   "volumeML": 100.0,
-   "abv": 12.5,
-   "calories": 87,
-   "iconName": "wineglass.fill",
-   "packages": [
-    {
-     "label": "Flasche",
-     "ml": 750
-    }
-   ]
-  },
-  {
-   "name": "Fürst von Metternich Riesling Sekt trocken",
    "category": "sparkling",
    "volumeML": 100.0,
    "abv": 12.5,
@@ -12883,8 +12867,8 @@
    "name": "1112 Weißwein Blanc de Noirs trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 12.5,
+   "calories": 166,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -12897,8 +12881,8 @@
    "name": "1112 Weißwein Grauburgunder trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 12.5,
+   "calories": 166,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -12925,8 +12909,8 @@
    "name": "14 Homes Rotwein Cabernet Sauvignon Merlot trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 14.0,
+   "calories": 183,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -12939,8 +12923,8 @@
    "name": "14 Quattordici Rotwein Primitivo di Marina IGT trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.5,
-   "calories": 178,
+   "abv": 14.0,
+   "calories": 183,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -13009,8 +12993,8 @@
    "name": "Affentaler Rotwein Cuvee QbA lieblich",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 11.5,
+   "calories": 155,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -13023,8 +13007,8 @@
    "name": "Affentaler Weißwein Blütenedition Riesling QbA fruchtig",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 11.0,
+   "calories": 150,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -13037,8 +13021,8 @@
    "name": "Alta Corte Weißwein Lugana DOC trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 12.5,
+   "calories": 166,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -13051,8 +13035,8 @@
    "name": "Alta Corte Weißwein Lugana trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 12.5,
+   "calories": 166,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -13065,8 +13049,8 @@
    "name": "Amarone Della Rotwein Valpolicella Classico trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 15.0,
-   "calories": 194,
+   "abv": 15.5,
+   "calories": 200,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -13077,6 +13061,20 @@
   },
   {
    "name": "Apothic Red Rotwein Winemaker's blend lieblich",
+   "category": "wine",
+   "volumeML": 200.0,
+   "abv": 13.5,
+   "calories": 178,
+   "iconName": "wineglass.fill",
+   "packages": [
+    {
+     "label": "Flasche",
+     "ml": 750
+    }
+   ]
+  },
+  {
+   "name": "Auggener Schäf Weißwein Chardonnay Kabinett trocken",
    "category": "wine",
    "volumeML": 200.0,
    "abv": 13.0,
@@ -13090,25 +13088,11 @@
    ]
   },
   {
-   "name": "Auggener Schäf Weißwein Chardonnay Kabinett trocken",
-   "category": "wine",
-   "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
-   "iconName": "wineglass.fill",
-   "packages": [
-    {
-     "label": "Flasche",
-     "ml": 750
-    }
-   ]
-  },
-  {
    "name": "Auggener Schäf Weißwein Gutedel QbA trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 11.5,
+   "calories": 155,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -13121,8 +13105,8 @@
    "name": "Auggener Schäf Weißwein Müller-Thurgau QbA halbtrocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 11.5,
+   "calories": 155,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -13149,8 +13133,8 @@
    "name": "Aus der Steillage Weißwein Riesling QbA feinherb",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 11.0,
+   "calories": 150,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -13163,8 +13147,8 @@
    "name": "Baden Weißwein Grauer Burgunder trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 12.5,
+   "calories": 166,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -13191,8 +13175,8 @@
    "name": "Badischer Winzerkeller Roséwein Cuvée lieblich",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 11.5,
-   "calories": 155,
+   "abv": 9.5,
+   "calories": 133,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -13205,8 +13189,8 @@
    "name": "Badischer Winzerkeller Weißwein Cuvée lieblich",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 9.5,
+   "calories": 133,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -13219,8 +13203,8 @@
    "name": "Barefoot Rosé White Zinfandel lieblich",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 11.5,
-   "calories": 155,
+   "abv": 8.0,
+   "calories": 116,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -13233,8 +13217,8 @@
    "name": "Barefoot Rotwein Cabernet Sauvignon halbtrocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 13.5,
+   "calories": 178,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -13247,8 +13231,8 @@
    "name": "Barefoot Rotwein Jammy Red süß",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 10.0,
+   "calories": 138,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -13261,8 +13245,8 @@
    "name": "Barefoot Rotwein Merlot trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 13.5,
+   "calories": 178,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -13275,8 +13259,8 @@
    "name": "Barefoot Weißwein Moscato süß",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 9.0,
+   "calories": 127,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -13289,8 +13273,8 @@
    "name": "Barefoot Weißwein Pink Moscato süß",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 9.0,
+   "calories": 127,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -13317,8 +13301,8 @@
    "name": "Baron De Ley Rotwein Reserva Rioja trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 14.5,
+   "calories": 189,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -13331,8 +13315,8 @@
    "name": "Baron Philippe de Rothschild Rotwein Bordeaux trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 13.5,
+   "calories": 178,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -13359,8 +13343,8 @@
    "name": "Barone Montalto Rosé Nero D'avola Rosato Bio trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 12.0,
+   "calories": 161,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -13373,8 +13357,8 @@
    "name": "Bertoldi Rotwein Barbecue halbtrocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 13.5,
+   "calories": 178,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -13401,8 +13385,8 @@
    "name": "Bertoldi Weißwein Bianco D.cust. I-Veneto DOC trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 12.5,
+   "calories": 166,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -13415,8 +13399,8 @@
    "name": "Biorebe Bio Rotwein Merlot trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 12.5,
+   "calories": 166,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -13429,8 +13413,8 @@
    "name": "Biorebe Bio Rotwein Tempranillo trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 12.0,
+   "calories": 161,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -13457,8 +13441,8 @@
    "name": "Biorebe Bio Weißwein Riesling halbtrocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 11.5,
+   "calories": 155,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -13471,16 +13455,16 @@
    "name": "Biorebe Weißwein Bio Pinot Grigio vegan",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 11.5,
+   "calories": 155,
    "iconName": "wineglass.fill"
   },
   {
    "name": "Black Tower Fresh Rosé Roséwein lieblich",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 11.5,
-   "calories": 155,
+   "abv": 9.0,
+   "calories": 127,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -13493,8 +13477,8 @@
    "name": "Black Tower Fruity White Rivaner Weißwein lieblich",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 9.5,
+   "calories": 133,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -13507,8 +13491,8 @@
    "name": "Blanchet Jolie Weißwein Blanc de Blancs lieblich",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 11.0,
+   "calories": 150,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -13535,8 +13519,8 @@
    "name": "Blanchet Rotwein Rouge de France trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 12.5,
+   "calories": 166,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -13549,8 +13533,8 @@
    "name": "Blanchet Weißwein Blanc de Blancs halbtrocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 11.0,
+   "calories": 150,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -13563,8 +13547,8 @@
    "name": "Blanchet Weißwein Blanc de Blancs trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 11.5,
+   "calories": 155,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -13577,8 +13561,8 @@
    "name": "Blanchet Weißwein Chardonnay trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 11.5,
+   "calories": 155,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -13591,8 +13575,8 @@
    "name": "Blauer Zweigelt Rotwein trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 12.5,
+   "calories": 166,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -13605,8 +13589,8 @@
    "name": "Bodegas Rasgón Macabeo Weißwein halbtrocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 11.0,
+   "calories": 150,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -13619,8 +13603,8 @@
    "name": "Bon Soir Rotwein trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 12.0,
+   "calories": 161,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -13633,8 +13617,8 @@
    "name": "Borgo Degli Aceri Weißwein Lugana trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 13.0,
+   "calories": 172,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -13647,8 +13631,8 @@
    "name": "Botter Doppio Passo Weißwein Bianco Bella Vita halbtrocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 6.0,
+   "calories": 94,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -13661,8 +13645,8 @@
    "name": "Bouchard Aîné & Fils Pinot Noir Rotwein",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 12.5,
+   "calories": 166,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -13675,8 +13659,8 @@
    "name": "Bouchard Aîné & Fils Weißwein Chardonnay",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 12.5,
+   "calories": 166,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -13689,8 +13673,8 @@
    "name": "Brancott Estate Weißwein Sauvignon Blanc Marlborough trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 12.5,
+   "calories": 166,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -13717,8 +13701,8 @@
    "name": "Bree Red Rotwein Merlot vin rouge trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 12.5,
+   "calories": 166,
    "iconName": "wineglass.fill"
   },
   {
@@ -13739,8 +13723,8 @@
    "name": "Bree Weißwein Riesling QbA feinherb",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 10.5,
+   "calories": 144,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -13753,16 +13737,16 @@
    "name": "Bree White Weißwein Riesling QbA trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 10.5,
+   "calories": 144,
    "iconName": "wineglass.fill"
   },
   {
    "name": "Ca Vive Chardonnay Puglia Weißwein",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 11.5,
+   "calories": 155,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -13789,8 +13773,8 @@
    "name": "Ca'Vive Rosé Bardolino Chiaretto Veneto DOC trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 11.5,
-   "calories": 155,
+   "abv": 12.0,
+   "calories": 161,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -13803,8 +13787,8 @@
    "name": "Ca'Vive Rotwein Bardolino trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 11.5,
+   "calories": 155,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -13817,8 +13801,8 @@
    "name": "Campo Viejo Rotwein Reserva trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 13.5,
+   "calories": 178,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -13831,8 +13815,8 @@
    "name": "Campo Viejo Tempranillo Rotwein trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 13.5,
+   "calories": 178,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -13845,8 +13829,8 @@
    "name": "Cantina di Negrar Rotwein Valpolicella Ripasso trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 14.0,
-   "calories": 183,
+   "abv": 13.5,
+   "calories": 178,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -13859,8 +13843,8 @@
    "name": "Carl Zuckmayer Rotwein Dornfelder halbtrocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 11.0,
+   "calories": 150,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -13873,8 +13857,8 @@
    "name": "Carnivor Rotwein Zinfandel trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 14.0,
-   "calories": 183,
+   "abv": 14.5,
+   "calories": 189,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -13887,8 +13871,8 @@
    "name": "Casa Agrícola Alexandre Relvas Monte da Pimenta Rotwein trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 13.5,
+   "calories": 178,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -13901,8 +13885,8 @@
    "name": "Casal Garcia Rosé halbtrocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 11.5,
-   "calories": 155,
+   "abv": 9.5,
+   "calories": 133,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -13915,8 +13899,8 @@
    "name": "Casal Garcia Rotwein trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 13.5,
+   "calories": 178,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -13929,8 +13913,8 @@
    "name": "Casal Garcia Weißwein Vinho Verde Branco DOC halbtrocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 9.5,
+   "calories": 133,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -13943,8 +13927,8 @@
    "name": "Casal Garcia Weißwein Vinho Verde süß",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 9.0,
+   "calories": 127,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -13957,8 +13941,8 @@
    "name": "Casillero del Diablo Rotwein Cabernet Sauvignon trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 13.5,
+   "calories": 178,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -13971,8 +13955,8 @@
    "name": "Casillero del Diablo Weißwein Sauvignon Blanc trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 12.5,
+   "calories": 166,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -13999,8 +13983,8 @@
    "name": "Cavit Trento Weißwein Pinot Grigio Trentino DOC trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 12.5,
+   "calories": 166,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -14013,8 +13997,8 @@
    "name": "Cecchi La Mora Weißwein Vermentino Maremma DOC trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 12.5,
+   "calories": 166,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -14027,6 +14011,20 @@
    "name": "Cecchi Rotwein Maremma Toscana DOC trocken",
    "category": "wine",
    "volumeML": 200.0,
+   "abv": 13.5,
+   "calories": 178,
+   "iconName": "wineglass.fill",
+   "packages": [
+    {
+     "label": "Flasche",
+     "ml": 750
+    }
+   ]
+  },
+  {
+   "name": "Chardonnay vom Kalkstein Weißwein trocken",
+   "category": "wine",
+   "volumeML": 200.0,
    "abv": 13.0,
    "calories": 172,
    "iconName": "wineglass.fill",
@@ -14038,7 +14036,35 @@
    ]
   },
   {
-   "name": "Chardonnay vom Kalkstein Weißwein trocken",
+   "name": "Chat Ricaudet Rotwein Médoc",
+   "category": "wine",
+   "volumeML": 200.0,
+   "abv": 14.0,
+   "calories": 183,
+   "iconName": "wineglass.fill",
+   "packages": [
+    {
+     "label": "Flasche",
+     "ml": 750
+    }
+   ]
+  },
+  {
+   "name": "Chateau la Boutignane Bio Rotwein trocken",
+   "category": "wine",
+   "volumeML": 200.0,
+   "abv": 14.0,
+   "calories": 183,
+   "iconName": "wineglass.fill",
+   "packages": [
+    {
+     "label": "Flasche",
+     "ml": 750
+    }
+   ]
+  },
+  {
+   "name": "Chianti Denominazione di Origine Controllata e Garantita Rotwein trocken",
    "category": "wine",
    "volumeML": 200.0,
    "abv": 12.0,
@@ -14052,53 +14078,11 @@
    ]
   },
   {
-   "name": "Chat Ricaudet Rotwein Médoc",
-   "category": "wine",
-   "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
-   "iconName": "wineglass.fill",
-   "packages": [
-    {
-     "label": "Flasche",
-     "ml": 750
-    }
-   ]
-  },
-  {
-   "name": "Chateau la Boutignane Bio Rotwein trocken",
-   "category": "wine",
-   "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
-   "iconName": "wineglass.fill",
-   "packages": [
-    {
-     "label": "Flasche",
-     "ml": 750
-    }
-   ]
-  },
-  {
-   "name": "Chianti Denominazione di Origine Controllata e Garantita Rotwein trocken",
-   "category": "wine",
-   "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
-   "iconName": "wineglass.fill",
-   "packages": [
-    {
-     "label": "Flasche",
-     "ml": 750
-    }
-   ]
-  },
-  {
    "name": "Château Sabran Rotwein Corbières trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 14.0,
+   "calories": 183,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -14111,8 +14095,8 @@
    "name": "Château Sainte-Hélène Rotwein Languedoc trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 14.5,
+   "calories": 189,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -14125,8 +14109,8 @@
    "name": "Château de Segure Rotwein Fitou trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 14.5,
+   "calories": 189,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -14139,8 +14123,8 @@
    "name": "Contessa Marina Malvasia Nera Salento IGP Rotwein trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 13.5,
+   "calories": 178,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -14181,8 +14165,8 @@
    "name": "Corsaire Rosé trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 11.5,
-   "calories": 155,
+   "abv": 12.0,
+   "calories": 161,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -14195,8 +14179,8 @@
    "name": "Corsaire Rotwein Réserve du Président trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 12.0,
+   "calories": 161,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -14237,8 +14221,8 @@
    "name": "Cramele Recas Rotwein Merlot trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 13.5,
+   "calories": 178,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -14251,8 +14235,8 @@
    "name": "Cune Rioja Gran Reserva Rotwein trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 14.0,
+   "calories": 183,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -14279,8 +14263,8 @@
    "name": "Cuvée de Diel Weißwein trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 12.5,
+   "calories": 166,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -14293,8 +14277,8 @@
    "name": "Côtes du Rhône Rotwein Les Hautes Roches trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 14.5,
+   "calories": 189,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -14321,8 +14305,8 @@
    "name": "Dagernova Primo Rotwein trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 12.5,
+   "calories": 166,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -14335,8 +14319,8 @@
    "name": "Dark Horse Rotwein Cabernet Sauvignon trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 13.5,
+   "calories": 178,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -14347,6 +14331,20 @@
   },
   {
    "name": "Dark Horse Rotwein Zinfandel trocken",
+   "category": "wine",
+   "volumeML": 200.0,
+   "abv": 14.5,
+   "calories": 189,
+   "iconName": "wineglass.fill",
+   "packages": [
+    {
+     "label": "Flasche",
+     "ml": 750
+    }
+   ]
+  },
+  {
+   "name": "Dark Horse Weißwein Chardonnay halbtrocken",
    "category": "wine",
    "volumeML": 200.0,
    "abv": 14.0,
@@ -14360,25 +14358,11 @@
    ]
   },
   {
-   "name": "Dark Horse Weißwein Chardonnay halbtrocken",
-   "category": "wine",
-   "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
-   "iconName": "wineglass.fill",
-   "packages": [
-    {
-     "label": "Flasche",
-     "ml": 750
-    }
-   ]
-  },
-  {
    "name": "Demeter Bio la mia natura Rotwein Primitivo",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.5,
-   "calories": 178,
+   "abv": 13.0,
+   "calories": 172,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -14433,8 +14417,8 @@
    "name": "Deutsches Weintor Rotwein Dornfelder QbA lieblich",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 10.5,
+   "calories": 144,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -14461,8 +14445,8 @@
    "name": "Deutsches Weintor Rotwein Mild Dornfelder QbA halbtrocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 12.5,
+   "calories": 166,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -14511,8 +14495,8 @@
    "name": "Deutsches Weintor Weißwein Riesling Pfalz QbA trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 11.5,
+   "calories": 155,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -14567,8 +14551,8 @@
    "name": "Domaine Moulin Saint-Jean Rotwein La Reserve trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 14.5,
+   "calories": 189,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -14581,8 +14565,8 @@
    "name": "Domaine Moulin St-Jean Rotwein La Reserve trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 14.5,
+   "calories": 189,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -14609,8 +14593,8 @@
    "name": "Doppio Passo Bella Vita Rosso Rotwein",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 6.0,
+   "calories": 94,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -14637,8 +14621,8 @@
    "name": "Doppio Passo Rosé Puglia Primitivo halbtrocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 12.0,
+   "calories": 161,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -14651,8 +14635,8 @@
    "name": "Doppio Passo Rotwein Bio Primitivo Halbtrocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.5,
-   "calories": 178,
+   "abv": 13.0,
+   "calories": 172,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -14665,16 +14649,16 @@
    "name": "Doppio Passo Rotwein Primitivo Puglia halbtrocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.5,
-   "calories": 178,
+   "abv": 13.0,
+   "calories": 172,
    "iconName": "wineglass.fill"
   },
   {
    "name": "Doppio Passo Rotwein Primitivo halbtrocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.5,
-   "calories": 178,
+   "abv": 13.0,
+   "calories": 172,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -14687,8 +14671,8 @@
    "name": "Dornfelder Rotwein QbA halbtrocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 11.0,
+   "calories": 150,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -14701,8 +14685,8 @@
    "name": "Dr. Faust Rotwein Nahe Dornfelder lieblich",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 10.5,
+   "calories": 144,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -14715,8 +14699,8 @@
    "name": "Dr. Faust Rotwein Nahe Dornfelder trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 12.0,
+   "calories": 161,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -14757,8 +14741,8 @@
    "name": "Dr. Faust Winzerglühwein rot",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 9.0,
-   "calories": 127,
+   "abv": 11.0,
+   "calories": 150,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -14785,8 +14769,8 @@
    "name": "Dr. R.H. Myburg Spätlese Weißwein",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 10.5,
+   "calories": 144,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -14799,8 +14783,8 @@
    "name": "Drama Rotwein trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 14.0,
+   "calories": 183,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -14813,8 +14797,8 @@
    "name": "El Cortez Rotwein Xo trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 14.0,
+   "calories": 183,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -14827,8 +14811,8 @@
    "name": "El Cortez Weißwein XO halbtrocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 14.0,
+   "calories": 183,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -14855,8 +14839,8 @@
    "name": "Entrecôte Rotwein Merlot Cabernet Syrah halbtrocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 14.0,
+   "calories": 183,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -14869,8 +14853,8 @@
    "name": "Erben Riesling Weißwein QbA halbtrocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 11.5,
+   "calories": 155,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -14883,8 +14867,8 @@
    "name": "Erben Rosé Portugieser Weißherbst lieblich",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 11.5,
-   "calories": 155,
+   "abv": 10.0,
+   "calories": 138,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -14897,8 +14881,8 @@
    "name": "Erben Weißwein Grauburgunder trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 12.5,
+   "calories": 166,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -14911,8 +14895,8 @@
    "name": "Fachwerk Bio Rotwein Pinot Noir trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 12.5,
+   "calories": 166,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -14925,8 +14909,8 @@
    "name": "Famiglia Rocca Rotwein Primitivo Susumaniello halbtrocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.5,
-   "calories": 178,
+   "abv": 14.5,
+   "calories": 189,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -14939,8 +14923,8 @@
    "name": "Famille Perrin Rotwein Côtes du Rhône trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 14.0,
+   "calories": 183,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -14953,8 +14937,8 @@
    "name": "Famille Perrin Rotwein Les Cardinaux trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 14.5,
+   "calories": 189,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -14967,8 +14951,8 @@
    "name": "Famille Perrin Weißwein Réserve trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 13.0,
+   "calories": 172,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -14981,8 +14965,8 @@
    "name": "Felix Solis Mucho Mas Rosé trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 11.5,
-   "calories": 155,
+   "abv": 12.5,
+   "calories": 166,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -14995,8 +14979,8 @@
    "name": "Felsengartenkellerei Besigheim Weißwein Trollinger mit Lemberger",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 11.5,
+   "calories": 155,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -15023,8 +15007,8 @@
    "name": "Folonari Rotwein Cabernet Sauvignon Corvina Veneto",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 12.5,
+   "calories": 166,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -15037,8 +15021,8 @@
    "name": "Folonari Rotwein Merlot Raboso Veneto trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 12.5,
+   "calories": 166,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -15065,8 +15049,8 @@
    "name": "François Dulac Rosé Méditerranée frisch & fruchtig trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 11.5,
-   "calories": 155,
+   "abv": 12.5,
+   "calories": 166,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -15079,8 +15063,8 @@
    "name": "François Dulac Rotwein Pays D'oc trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 13.5,
+   "calories": 178,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -15093,8 +15077,8 @@
    "name": "François Dulac Weißwein Blanc Midi trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 11.0,
+   "calories": 150,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -15135,8 +15119,8 @@
    "name": "Friedrich Becker Rotwein Pinot Noir La Ligne trocken VDP",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 13.5,
+   "calories": 178,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -15149,8 +15133,8 @@
    "name": "Friedrich Becker Weißwein La Ligne Auxerrois trocken VDP",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 12.5,
+   "calories": 166,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -15163,8 +15147,8 @@
    "name": "Fritz Walter Weißwein Grauer Burgunder trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 12.5,
+   "calories": 166,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -15177,8 +15161,8 @@
    "name": "Fürst Castell Weißwein Grauburgunder trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 11.5,
+   "calories": 155,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -15191,8 +15175,8 @@
    "name": "GWF die jungen Frank'n Weißwein",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 11.5,
+   "calories": 155,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -15205,8 +15189,8 @@
    "name": "Gallo Family Rosé Grenache lieblich",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 11.5,
-   "calories": 155,
+   "abv": 10.5,
+   "calories": 144,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -15219,8 +15203,8 @@
    "name": "Gallo Family Rosé White Zinfandel lieblich",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 11.5,
-   "calories": 155,
+   "abv": 8.5,
+   "calories": 122,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -15261,8 +15245,8 @@
    "name": "Gallo Rotwein Family Vineyards Zinfandel halbtrocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 14.0,
-   "calories": 183,
+   "abv": 13.5,
+   "calories": 178,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -15275,8 +15259,8 @@
    "name": "Gallo Weißwein Pinot Grigio halbtrocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 11.5,
+   "calories": 155,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -15289,8 +15273,8 @@
    "name": "Gerstacker Christkindles Bio Glühwein",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 9.0,
-   "calories": 127,
+   "abv": 11.0,
+   "calories": 150,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -15303,8 +15287,8 @@
    "name": "Gerstacker Christkindles Glühwein Rosé",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 9.0,
-   "calories": 127,
+   "abv": 10.0,
+   "calories": 138,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -15317,8 +15301,8 @@
    "name": "Gerstacker Glühwein Weiß",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 9.0,
-   "calories": 127,
+   "abv": 10.0,
+   "calories": 138,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -15345,8 +15329,8 @@
    "name": "Golden Kaan Rotwein Cabernet Sauvignon Western Cape trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 13.5,
+   "calories": 178,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -15359,8 +15343,8 @@
    "name": "Granbeau Chardonnay-Viognier Grande Réserve Weißwein",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 13.5,
+   "calories": 178,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -15373,8 +15357,8 @@
    "name": "Granbeau Rosé Préstige trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 11.5,
-   "calories": 155,
+   "abv": 12.5,
+   "calories": 166,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -15387,16 +15371,16 @@
    "name": "Granbeau Roséwein Prestige trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 11.5,
-   "calories": 155,
+   "abv": 12.5,
+   "calories": 166,
    "iconName": "wineglass.fill"
   },
   {
    "name": "Granbeau Weißwein Chardonnay-Viognier",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 13.0,
+   "calories": 172,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -15409,16 +15393,16 @@
    "name": "Grand Sud Merlot Rosewein",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 12.5,
+   "calories": 166,
    "iconName": "wineglass.fill"
   },
   {
    "name": "Grand Sud Rosé Merlot halbtrocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 12.5,
+   "calories": 166,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -15431,8 +15415,8 @@
    "name": "Grand Sud Rosé Merlot trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 12.5,
+   "calories": 166,
    "iconName": "wineglass.fill"
   },
   {
@@ -15453,8 +15437,8 @@
    "name": "Grand Sud Rotwein Merlot trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 13.5,
+   "calories": 178,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -15467,16 +15451,16 @@
    "name": "Grand Sud Weißwein Chardonnay Doc trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 12.5,
+   "calories": 166,
    "iconName": "wineglass.fill"
   },
   {
    "name": "Grand Sud Weißwein Chardonnay trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 12.5,
+   "calories": 166,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -15489,8 +15473,8 @@
    "name": "Grauburgunder Weißwein Kalkstein trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 12.5,
+   "calories": 166,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -15517,8 +15501,8 @@
    "name": "H.P. Schreiner Weißwein Riesling feinherb",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 11.5,
+   "calories": 155,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -15545,8 +15529,8 @@
    "name": "HD Weißwein Grauburgunder trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 12.5,
+   "calories": 166,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -15559,8 +15543,8 @@
    "name": "Heilbronner Weißwein Grauer Burgunder QbA trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 12.5,
+   "calories": 166,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -15573,8 +15557,8 @@
    "name": "Heinrich Vollmer Weißwein Chardonnay trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 13.0,
+   "calories": 172,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -15587,8 +15571,8 @@
    "name": "Heinrich Vollmer Weißwein Weißburgunder QbA trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 12.5,
+   "calories": 166,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -15601,8 +15585,8 @@
    "name": "Heinz Pfaffmann Bio Weißwein Chardonnay trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 13.0,
+   "calories": 172,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -15629,8 +15613,8 @@
    "name": "Hex vom Dasenstein Weißwein Rivaner QbA trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 11.5,
+   "calories": 155,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -15643,8 +15627,8 @@
    "name": "Hiss Düringer Weißwein Weissburgunder Trocken Baden",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 12.5,
+   "calories": 166,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -15657,8 +15641,8 @@
    "name": "III Freunde Weißwein Crisp Cuvée trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 11.5,
+   "calories": 155,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -15699,8 +15683,8 @@
    "name": "Imiglykos Rotwein Black la Rot lieblich",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 11.0,
+   "calories": 150,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -15713,8 +15697,8 @@
    "name": "Island Bay Weißwein Sauvignon Blanc trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 12.5,
+   "calories": 166,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -15727,8 +15711,8 @@
    "name": "J Hettinger Rosé Dornfelder Spätburgunder halbtrocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 12.0,
+   "calories": 161,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -15741,8 +15725,8 @@
    "name": "J Hettinger Weißwein Kerner trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 12.5,
+   "calories": 166,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -15811,8 +15795,8 @@
    "name": "Kabinett Weißwein Riesling feinherb",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 9.0,
+   "calories": 127,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -15825,8 +15809,8 @@
    "name": "Kaiserstuhl Rotwein Spätburgunder trocken QbA",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 12.0,
+   "calories": 161,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -15853,8 +15837,8 @@
    "name": "Kaiserstuhl Weißwein Rivaner trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 11.5,
+   "calories": 155,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -15867,8 +15851,8 @@
    "name": "Katlenburger Apfel-Zimt Fruchtglühwein",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 9.0,
-   "calories": 127,
+   "abv": 8.5,
+   "calories": 122,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -15881,8 +15865,8 @@
    "name": "Katlenburger Heißer Met Honig-Glühwein",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 9.0,
-   "calories": 127,
+   "abv": 10.0,
+   "calories": 138,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -15951,8 +15935,8 @@
    "name": "Kühling-Gillot Weißwein Grauburgunder trocken VDP",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 12.5,
+   "calories": 166,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -15965,8 +15949,8 @@
    "name": "La Baume Weißwein Chardonnay Reserve trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 13.5,
+   "calories": 178,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -15979,8 +15963,8 @@
    "name": "La Baume Weißwein Sauvignon Blanc trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 12.5,
+   "calories": 166,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -15993,8 +15977,8 @@
    "name": "La Gioiosa Prosecca Rosé",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 11.5,
-   "calories": 155,
+   "abv": 11.0,
+   "calories": 150,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -16007,8 +15991,8 @@
    "name": "La Mancha Los Cantaros Weißwein Bio Blanco trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 11.5,
+   "calories": 155,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -16049,8 +16033,8 @@
    "name": "La Vieille Ferme Weißwein Récolte trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 13.0,
+   "calories": 172,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -16063,8 +16047,8 @@
    "name": "La Vielle Ferme Rosé Rhone Valley Vineyards",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 11.5,
-   "calories": 155,
+   "abv": 12.5,
+   "calories": 166,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -16077,8 +16061,8 @@
    "name": "Lamberti Garda Rotwein Cabernet Sauvignon",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 12.5,
+   "calories": 166,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -16091,8 +16075,8 @@
    "name": "Lamberti Garda Rotwein Merlot trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 12.5,
+   "calories": 166,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -16133,8 +16117,8 @@
    "name": "Lambrusco Puglia Linea Vini Nero",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.5,
-   "calories": 166,
+   "abv": 8.0,
+   "calories": 116,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -16147,8 +16131,8 @@
    "name": "Landlust Bio Rotwein Dornfelder Spätburgunder QbA trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 11.5,
+   "calories": 155,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -16161,8 +16145,8 @@
    "name": "Landlust Bio Weißwein Rivaner & Weißer Burgunder QbA trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 11.5,
+   "calories": 155,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -16189,8 +16173,8 @@
    "name": "Latentia Rosé Primitivo Rosata halbtrocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 12.0,
+   "calories": 161,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -16217,8 +16201,8 @@
    "name": "Lauffener Katzenbeisser Rotwein Trollinger mit Lemberger QbA halbtrocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 12.5,
+   "calories": 166,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -16245,8 +16229,8 @@
    "name": "Lauffener Lesestoff Weißwein Cuvée halbtrocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 12.5,
+   "calories": 166,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -16259,8 +16243,8 @@
    "name": "Lauffener Rotwein Lesestoff Cuvée QbA trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 12.5,
+   "calories": 166,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -16273,8 +16257,8 @@
    "name": "Lauffener Rotwein Schwarzriesling QbA halbtrocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 12.0,
+   "calories": 161,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -16287,8 +16271,8 @@
    "name": "Lauffener Weingärtner Rotwein Katzenbeisser Samtrot QbA halbtrocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 12.5,
+   "calories": 166,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -16301,8 +16285,8 @@
    "name": "Lauffener Weingärtner Rotwein Schwarzriesling Schwarz Rot QbA lieblich",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 11.0,
+   "calories": 150,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -16315,8 +16299,8 @@
    "name": "Lauffener Weingärtner Weißwein Grauburgunder QbA trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 13.0,
+   "calories": 172,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -16343,8 +16327,8 @@
    "name": "Laurenza Primitivo Rosato Roséwein",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 12.0,
+   "calories": 161,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -16357,8 +16341,8 @@
    "name": "Laurenza Weißwein Chardonnay trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 11.5,
+   "calories": 155,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -16371,8 +16355,8 @@
    "name": "Laurenza Weißwein Pinot Grigio Delle Venezie trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 11.5,
+   "calories": 155,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -16385,8 +16369,8 @@
    "name": "Le Grand Filou Weißwein trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 11.5,
+   "calories": 155,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -16399,8 +16383,8 @@
    "name": "Le Pic Bio Rotwein Merlot",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 13.5,
+   "calories": 178,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -16427,8 +16411,8 @@
    "name": "Le Sweet Filou Rosé süß",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 11.5,
-   "calories": 155,
+   "abv": 11.0,
+   "calories": 150,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -16441,8 +16425,8 @@
    "name": "Le Sweet Filou Rotwein Rouge Süß",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 11.5,
+   "calories": 155,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -16455,8 +16439,8 @@
    "name": "Le Sweet Filou Weißwein blanc süß",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 11.0,
+   "calories": 150,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -16469,8 +16453,8 @@
    "name": "Lemberger Merlot Rotwein trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 12.5,
+   "calories": 166,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -16483,8 +16467,8 @@
    "name": "Lenz Moser Prestige Prädikatswein Trockenbeerenauslese süß",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.5,
-   "calories": 166,
+   "abv": 8.0,
+   "calories": 116,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -16511,8 +16495,8 @@
    "name": "Les Pins Rothschild Rotwein trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 14.0,
+   "calories": 183,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -16525,8 +16509,8 @@
    "name": "Les Vignerons Rosé Grenache Merlot trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 12.0,
+   "calories": 161,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -16581,8 +16565,8 @@
    "name": "Lorch Weißwein Riesling QbA trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 11.0,
+   "calories": 150,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -16595,8 +16579,8 @@
    "name": "Lorch Weißwein Weißburgunder QbA trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 12.5,
+   "calories": 166,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -16609,8 +16593,8 @@
    "name": "Los Cantaros Rosé Bio Rosado trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 11.5,
-   "calories": 155,
+   "abv": 12.0,
+   "calories": 161,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -16637,8 +16621,8 @@
    "name": "Luis Canas Rotwein Reserva Coleccion Privada trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 14.5,
+   "calories": 189,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -16665,8 +16649,8 @@
    "name": "Lunatico Rotwein Montepulciano d'Abruzzo DOC",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.5,
-   "calories": 178,
+   "abv": 13.0,
+   "calories": 172,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -16679,8 +16663,8 @@
    "name": "Lungarotti Brezza Rosa Roséwein trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 11.5,
-   "calories": 155,
+   "abv": 12.0,
+   "calories": 161,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -16707,8 +16691,8 @@
    "name": "MM Extra Rosé trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 11.5,
-   "calories": 155,
+   "abv": 11.0,
+   "calories": 150,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -16721,16 +16705,16 @@
    "name": "MMchen Extra Rosé Trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 11.5,
-   "calories": 155,
+   "abv": 11.0,
+   "calories": 150,
    "iconName": "wineglass.fill"
   },
   {
    "name": "Maria Schwan Bio Weißwein Cabernet Blanc trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 12.0,
+   "calories": 161,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -16743,8 +16727,8 @@
    "name": "Maria Schwan Bio Weißwein Grauburgunder trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 12.5,
+   "calories": 166,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -16757,8 +16741,8 @@
    "name": "Maria Schwan Bio Weißwein Riesling trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 11.5,
+   "calories": 155,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -16799,8 +16783,8 @@
    "name": "Marques de Caceres Rotwein Rioja tinto Crianza trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 14.0,
+   "calories": 183,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -16813,8 +16797,8 @@
    "name": "Marqués de Cáceres Weißwein Verdejo Rueda trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 13.5,
+   "calories": 178,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -16827,8 +16811,8 @@
    "name": "Martin Schongauer Glühwein Weißburgunderglut",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 9.0,
-   "calories": 127,
+   "abv": 12.5,
+   "calories": 166,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -16841,8 +16825,8 @@
    "name": "Martin Schongauer Spätburgunder Rosé Feinherb QBA",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 12.5,
+   "calories": 166,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -16869,8 +16853,8 @@
    "name": "Martin Schongauer Weißwein Weißer Burgunder QbA trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 12.5,
+   "calories": 166,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -16883,8 +16867,8 @@
    "name": "Maurice Tremblay Chablis Weißwein trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 12.5,
+   "calories": 166,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -16897,8 +16881,8 @@
    "name": "Maybach Portugieser Rosé QbA süß und fruchtig",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 11.5,
-   "calories": 155,
+   "abv": 9.0,
+   "calories": 127,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -16911,8 +16895,8 @@
    "name": "Maybach Roséwein Spätburgunder QbA trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 12.0,
+   "calories": 161,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -16925,8 +16909,8 @@
    "name": "Maybach Weißwein Burgunder QbA trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 12.5,
+   "calories": 166,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -16975,8 +16959,8 @@
    "name": "Maybach Weißwein Riesling QbA süss & fruchtig",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 8.0,
+   "calories": 116,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -17011,8 +16995,8 @@
    "name": "Maybach Weißwein Sauvignon Blanc QbA feinherb",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 11.0,
+   "calories": 150,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -17041,16 +17025,16 @@
    "name": "Medinet Rotwein Rouge Vin de France halbtrocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 12.0,
+   "calories": 161,
    "iconName": "wineglass.fill"
   },
   {
    "name": "Medinet Weißwein Blanc Vin de France halbtrocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 11.0,
+   "calories": 150,
    "iconName": "wineglass.fill"
   },
   {
@@ -17071,8 +17055,8 @@
    "name": "Mezzacorona Weißwein Chardonnay DOC trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 12.5,
+   "calories": 166,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -17085,8 +17069,8 @@
    "name": "Mezzacorona Weißwein Pinot Grigio trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 12.5,
+   "calories": 166,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -17099,8 +17083,8 @@
    "name": "Miluna Primitivo Di Manduria Rotwein",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 14.0,
-   "calories": 183,
+   "abv": 14.5,
+   "calories": 189,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -17113,8 +17097,8 @@
    "name": "Miluna Roséwein Primitivo Rosato trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 12.5,
+   "calories": 166,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -17127,8 +17111,8 @@
    "name": "Miluna Rotwein Negroamaro halbtrocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 13.5,
+   "calories": 178,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -17155,8 +17139,8 @@
    "name": "Miraflores Rotwein Monastrell trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 14.5,
+   "calories": 189,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -17169,8 +17153,8 @@
    "name": "Monopoles Nicolas Napoléon Rotwein Superieu Bordeaux trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 13.5,
+   "calories": 178,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -17183,8 +17167,8 @@
    "name": "Monte da Pimenta Rotwein trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 13.5,
+   "calories": 178,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -17197,8 +17181,8 @@
    "name": "Morio Weißwein Muskat QbA lieblich",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 9.5,
+   "calories": 133,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -17211,8 +17195,8 @@
    "name": "Moselland Akzente Rotwein Dornfelder QbA halbtrocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 11.5,
+   "calories": 155,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -17239,8 +17223,8 @@
    "name": "Moselland Akzente Weißwein Elbling trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 11.0,
+   "calories": 150,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -17267,8 +17251,8 @@
    "name": "Moselland Akzente Weißwein Riesling QbA halbtrocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 11.0,
+   "calories": 150,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -17281,8 +17265,8 @@
    "name": "Moselland Weißwein Riesling Hochgewächs lieblich",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 10.0,
+   "calories": 138,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -17295,8 +17279,8 @@
    "name": "Moselland Weißwein Riesling Hochgewächs trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 11.5,
+   "calories": 155,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -17309,8 +17293,8 @@
    "name": "Moselland Weißwein Riesling Müller-Thurgau QbA Lieblich",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 10.5,
+   "calories": 144,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -17323,8 +17307,8 @@
    "name": "Mucchietto Bio Rotwein Nero D´Avola-Shiraz DOC halbtrocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.5,
-   "calories": 178,
+   "abv": 13.0,
+   "calories": 172,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -17337,8 +17321,8 @@
    "name": "Mucchietto Bio Weißwein Chardonnay-Grillo DOC trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 13.0,
+   "calories": 172,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -17349,48 +17333,6 @@
   },
   {
    "name": "Mucho Más Rotwein",
-   "category": "wine",
-   "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
-   "iconName": "wineglass.fill",
-   "packages": [
-    {
-     "label": "Flasche",
-     "ml": 750
-    }
-   ]
-  },
-  {
-   "name": "Nahe Rosé Dornfelder QbA lieblich",
-   "category": "wine",
-   "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
-   "iconName": "wineglass.fill",
-   "packages": [
-    {
-     "label": "Flasche",
-     "ml": 750
-    }
-   ]
-  },
-  {
-   "name": "Nederburg Chardonnay Weißwein trocken",
-   "category": "wine",
-   "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
-   "iconName": "wineglass.fill",
-   "packages": [
-    {
-     "label": "Flasche",
-     "ml": 750
-    }
-   ]
-  },
-  {
-   "name": "Nederburg Rotwein Shiraz trocken",
    "category": "wine",
    "volumeML": 200.0,
    "abv": 13.5,
@@ -17404,11 +17346,53 @@
    ]
   },
   {
-   "name": "Novantaceppi Appassimento Puglia Rotwein halbtrocken",
+   "name": "Nahe Rosé Dornfelder QbA lieblich",
+   "category": "wine",
+   "volumeML": 200.0,
+   "abv": 10.5,
+   "calories": 144,
+   "iconName": "wineglass.fill",
+   "packages": [
+    {
+     "label": "Flasche",
+     "ml": 750
+    }
+   ]
+  },
+  {
+   "name": "Nederburg Chardonnay Weißwein trocken",
+   "category": "wine",
+   "volumeML": 200.0,
+   "abv": 12.5,
+   "calories": 166,
+   "iconName": "wineglass.fill",
+   "packages": [
+    {
+     "label": "Flasche",
+     "ml": 750
+    }
+   ]
+  },
+  {
+   "name": "Nederburg Rotwein Shiraz trocken",
    "category": "wine",
    "volumeML": 200.0,
    "abv": 14.0,
    "calories": 183,
+   "iconName": "wineglass.fill",
+   "packages": [
+    {
+     "label": "Flasche",
+     "ml": 750
+    }
+   ]
+  },
+  {
+   "name": "Novantaceppi Appassimento Puglia Rotwein halbtrocken",
+   "category": "wine",
+   "volumeML": 200.0,
+   "abv": 14.5,
+   "calories": 189,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -17421,8 +17405,8 @@
    "name": "Novantaceppi Rotwein Primitivo Di Manduria halbtrocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 14.0,
-   "calories": 183,
+   "abv": 14.5,
+   "calories": 189,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -17435,8 +17419,8 @@
    "name": "Nürnberger Christkindles Markt Glühwein",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 9.0,
-   "calories": 127,
+   "abv": 10.0,
+   "calories": 138,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -17463,8 +17447,8 @@
    "name": "Oberkircher Winzer Rotwein Spätburgunder Qba trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 12.0,
+   "calories": 161,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -17491,8 +17475,8 @@
    "name": "Oberrottweiler Weißwein Müller-Thurgau lieblich",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 10.0,
+   "calories": 138,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -17505,8 +17489,8 @@
    "name": "Oberrotweiler Winzerverein Rosé Qualitätswein trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 11.5,
-   "calories": 155,
+   "abv": 12.0,
+   "calories": 161,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -17547,8 +17531,8 @@
    "name": "Palacios Remondo Rotwein La Venidimia trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 14.0,
+   "calories": 183,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -17561,8 +17545,8 @@
    "name": "Pandolfa Rotwein Francesco Trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 13.5,
+   "calories": 178,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -17575,8 +17559,8 @@
    "name": "Pecorino Weißwein Terre Di Chieti IGT trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 12.5,
+   "calories": 166,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -17589,16 +17573,16 @@
    "name": "Peter & Peter Riesling Weißwein feinherb Mosel",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 9.5,
+   "calories": 133,
    "iconName": "wineglass.fill"
   },
   {
    "name": "Peter & Peter Weißwein Grauburgunder QbA trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 13.0,
+   "calories": 172,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -17611,8 +17595,8 @@
    "name": "Peter & Peter Weißwein Riesling feinherb",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 11.0,
+   "calories": 150,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -17625,8 +17609,8 @@
    "name": "Peter & Peter Weißwein Weissburgunder Pinot Blanc QbA trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 13.0,
+   "calories": 172,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -17639,8 +17623,8 @@
    "name": "Piccini Rotwein Sangiovese Chianti DOCG trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 12.5,
+   "calories": 166,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -17653,8 +17637,8 @@
    "name": "Piccini Sangiovese Cabernet Sauvignon Docg Chianti Rotwein trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 13.5,
+   "calories": 178,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -17667,8 +17651,8 @@
    "name": "Pink Flamingo Bio Roséwein Royal Sables de Camargue trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 11.5,
-   "calories": 155,
+   "abv": 12.0,
+   "calories": 161,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -17695,8 +17679,8 @@
    "name": "Portugal Rosé lieblich",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 11.5,
-   "calories": 155,
+   "abv": 9.5,
+   "calories": 133,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -17709,8 +17693,8 @@
    "name": "Premier Rendez-Vous Rotwein Cabernet Merlot trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 13.5,
+   "calories": 178,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -17723,8 +17707,8 @@
    "name": "Premier Rendez-Vous Weißwein Sauvignon Blanc Colombard trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 11.0,
+   "calories": 150,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -17751,8 +17735,8 @@
    "name": "Primitivo Di Manduria Rotwein DOC Riserva halbtrocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 14.0,
-   "calories": 183,
+   "abv": 14.5,
+   "calories": 189,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -17765,8 +17749,8 @@
    "name": "Primitivo Susumaniello Puglia Rotwein IGT",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.5,
-   "calories": 178,
+   "abv": 14.5,
+   "calories": 189,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -17779,8 +17763,8 @@
    "name": "REWE Feine Welt Bio Glühwein Bügelflasche",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 9.0,
-   "calories": 127,
+   "abv": 11.0,
+   "calories": 150,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -17807,8 +17791,8 @@
    "name": "Ragazza Bio Rotwein Nero D'Avola trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 14.0,
+   "calories": 183,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -17821,8 +17805,8 @@
    "name": "Ragazza Bio Rotwein Primitivo Villa San Giorgio trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.5,
-   "calories": 178,
+   "abv": 12.5,
+   "calories": 166,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -17835,8 +17819,8 @@
    "name": "Rasgón Rotwein Tempranillo halbtrocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 12.5,
+   "calories": 166,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -17849,8 +17833,8 @@
    "name": "Recas Speis & Trank Pinot Grigio Feteasca Alba Weißwein trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 12.5,
+   "calories": 166,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -17919,8 +17903,8 @@
    "name": "Rietburg Rotwein Dornfelder QbA lieblich",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 10.5,
+   "calories": 144,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -17933,8 +17917,8 @@
    "name": "Rietburg Rotwein Dornfelder QbA trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 12.0,
+   "calories": 161,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -17961,8 +17945,8 @@
    "name": "Rietburger Rotwein Dornfelder QbA halbtrocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 11.5,
+   "calories": 155,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -17989,8 +17973,8 @@
    "name": "Riunite Rotwein Lambrusco Emilia Rosso Dolce süß",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 7.5,
+   "calories": 110,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -18003,8 +17987,8 @@
    "name": "Rocca Ricasoli Rotwein Ricasoli trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 14.5,
+   "calories": 189,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -18025,12 +18009,62 @@
    "name": "Roman Graeff Weißwein Grauburgunder Pinot Grigio QbA halbtrocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 11.0,
+   "calories": 150,
    "iconName": "wineglass.fill"
   },
   {
    "name": "Rosé Bio Languedoc trocken",
+   "category": "wine",
+   "volumeML": 200.0,
+   "abv": 12.0,
+   "calories": 161,
+   "iconName": "wineglass.fill",
+   "packages": [
+    {
+     "label": "Flasche",
+     "ml": 750
+    }
+   ]
+  },
+  {
+   "name": "Rotwild Glühwein",
+   "category": "wine",
+   "volumeML": 200.0,
+   "abv": 10.5,
+   "calories": 144,
+   "iconName": "wineglass.fill",
+   "packages": [
+    {
+     "label": "Flasche",
+     "ml": 750
+    }
+   ]
+  },
+  {
+   "name": "Rotwild Rotwein Dornfelder QbA trocken",
+   "category": "wine",
+   "volumeML": 200.0,
+   "abv": 12.0,
+   "calories": 161,
+   "iconName": "wineglass.fill",
+   "packages": [
+    {
+     "label": "Flasche",
+     "ml": 750
+    }
+   ]
+  },
+  {
+   "name": "Rotwild Weißwein Morio Muskat QbA lieblich",
+   "category": "wine",
+   "volumeML": 200.0,
+   "abv": 9.5,
+   "calories": 133,
+   "iconName": "wineglass.fill"
+  },
+  {
+   "name": "Rotwild Weißwein Riesling QbA halbtrocken",
    "category": "wine",
    "volumeML": 200.0,
    "abv": 11.5,
@@ -18044,61 +18078,11 @@
    ]
   },
   {
-   "name": "Rotwild Glühwein",
-   "category": "wine",
-   "volumeML": 200.0,
-   "abv": 9.0,
-   "calories": 127,
-   "iconName": "wineglass.fill",
-   "packages": [
-    {
-     "label": "Flasche",
-     "ml": 750
-    }
-   ]
-  },
-  {
-   "name": "Rotwild Rotwein Dornfelder QbA trocken",
-   "category": "wine",
-   "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
-   "iconName": "wineglass.fill",
-   "packages": [
-    {
-     "label": "Flasche",
-     "ml": 750
-    }
-   ]
-  },
-  {
-   "name": "Rotwild Weißwein Morio Muskat QbA lieblich",
-   "category": "wine",
-   "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
-   "iconName": "wineglass.fill"
-  },
-  {
-   "name": "Rotwild Weißwein Riesling QbA halbtrocken",
-   "category": "wine",
-   "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
-   "iconName": "wineglass.fill",
-   "packages": [
-    {
-     "label": "Flasche",
-     "ml": 750
-    }
-   ]
-  },
-  {
    "name": "Réserve La Baume Saint-Paul Rotwein Cabernet Sauvignon trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 13.5,
+   "calories": 178,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -18111,8 +18095,8 @@
    "name": "Réserve La Baume Saint-Paul Rotwein Merlot trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 14.0,
+   "calories": 183,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -18125,8 +18109,8 @@
    "name": "Samtmuschel Weißwein Grauer Burgunder trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 11.0,
+   "calories": 150,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -18139,8 +18123,8 @@
    "name": "Santa Cristina Rotwein Annata trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 13.5,
+   "calories": 178,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -18153,8 +18137,8 @@
    "name": "Schloss Weineck Glühwein",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 9.0,
-   "calories": 127,
+   "abv": 9.5,
+   "calories": 133,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -18167,8 +18151,8 @@
    "name": "Schmitzer & Sohn Bio Demeter Rotwein trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 12.0,
+   "calories": 161,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -18195,8 +18179,8 @@
    "name": "Schneider Grey Cuvée trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.5,
-   "calories": 166,
+   "abv": 13.0,
+   "calories": 172,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -18231,8 +18215,8 @@
    "name": "Schwalbenkranz Rotwein Schwarze Mädchentraube Merlot lieblich",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 12.5,
+   "calories": 166,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -18245,8 +18229,8 @@
    "name": "Siegbert Bimmerle Rosé Spätburgunder trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 11.5,
+   "calories": 155,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -18273,8 +18257,8 @@
    "name": "Soave Weißwein Ca'Vive DOC trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 11.0,
+   "calories": 150,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -18287,8 +18271,8 @@
    "name": "Sogrape Mateus Rosé halbtrocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 11.5,
-   "calories": 155,
+   "abv": 11.0,
+   "calories": 150,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -18301,8 +18285,8 @@
    "name": "Sontino Bio Rotwein Primitivo trocken vegan",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.5,
-   "calories": 178,
+   "abv": 12.5,
+   "calories": 166,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -18329,8 +18313,8 @@
    "name": "Steitz & Beck Weißwein Grauburgunder Edition trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 12.5,
+   "calories": 166,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -18343,8 +18327,8 @@
    "name": "Steitz & Beck Weißwein Riesling Terra Duo trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 11.5,
+   "calories": 155,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -18357,8 +18341,8 @@
    "name": "Steitz & Beck Weißwein Silvaner Weißburgunder Edition trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 11.5,
+   "calories": 155,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -18371,8 +18355,8 @@
    "name": "Steitz & Beck Weißwein Weissburgunder Terra Duo trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 12.5,
+   "calories": 166,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -18399,8 +18383,8 @@
    "name": "Stemmari Weißwein Grillo DOC trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 13.0,
+   "calories": 172,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -18411,10 +18395,10 @@
   },
   {
    "name": "Stork Club Rosé-Rye",
-   "category": "wine",
-   "volumeML": 200.0,
-   "abv": 11.5,
-   "calories": 155,
+   "category": "fortified",
+   "volumeML": 50.0,
+   "abv": 18.0,
+   "calories": 56,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -18425,86 +18409,6 @@
   },
   {
    "name": "Syrah Bio Rosé trocken",
-   "category": "wine",
-   "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
-   "iconName": "wineglass.fill",
-   "packages": [
-    {
-     "label": "Flasche",
-     "ml": 750
-    }
-   ]
-  },
-  {
-   "name": "Tavernello Rosso Rotwein trocken",
-   "category": "wine",
-   "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
-   "iconName": "wineglass.fill",
-   "packages": [
-    {
-     "label": "Flasche",
-     "ml": 1000
-    }
-   ]
-  },
-  {
-   "name": "Tavernello Weißwein Tafelwein trocken",
-   "category": "wine",
-   "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
-   "iconName": "wineglass.fill",
-   "packages": [
-    {
-     "label": "Flasche",
-     "ml": 1000
-    }
-   ]
-  },
-  {
-   "name": "Tour de Soleil Rosé trocken",
-   "category": "wine",
-   "volumeML": 200.0,
-   "abv": 11.5,
-   "calories": 155,
-   "iconName": "wineglass.fill"
-  },
-  {
-   "name": "Tour de Soleil Rotwein trocken",
-   "category": "wine",
-   "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
-   "iconName": "wineglass.fill"
-  },
-  {
-   "name": "Tour de Soleil Weißwein trocken",
-   "category": "wine",
-   "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
-   "iconName": "wineglass.fill"
-  },
-  {
-   "name": "Tradición De Aresan Rotwein Tempranillo Cabernet Sauvignon Bio",
-   "category": "wine",
-   "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
-   "iconName": "wineglass.fill",
-   "packages": [
-    {
-     "label": "Flasche",
-     "ml": 750
-    }
-   ]
-  },
-  {
-   "name": "Tre Torri Lambrusco Emilia IGP lieblich",
    "category": "wine",
    "volumeML": 200.0,
    "abv": 12.5,
@@ -18518,11 +18422,91 @@
    ]
   },
   {
+   "name": "Tavernello Rosso Rotwein trocken",
+   "category": "wine",
+   "volumeML": 200.0,
+   "abv": 11.5,
+   "calories": 155,
+   "iconName": "wineglass.fill",
+   "packages": [
+    {
+     "label": "Flasche",
+     "ml": 1000
+    }
+   ]
+  },
+  {
+   "name": "Tavernello Weißwein Tafelwein trocken",
+   "category": "wine",
+   "volumeML": 200.0,
+   "abv": 10.5,
+   "calories": 144,
+   "iconName": "wineglass.fill",
+   "packages": [
+    {
+     "label": "Flasche",
+     "ml": 1000
+    }
+   ]
+  },
+  {
+   "name": "Tour de Soleil Rosé trocken",
+   "category": "wine",
+   "volumeML": 200.0,
+   "abv": 12.0,
+   "calories": 161,
+   "iconName": "wineglass.fill"
+  },
+  {
+   "name": "Tour de Soleil Rotwein trocken",
+   "category": "wine",
+   "volumeML": 200.0,
+   "abv": 12.0,
+   "calories": 161,
+   "iconName": "wineglass.fill"
+  },
+  {
+   "name": "Tour de Soleil Weißwein trocken",
+   "category": "wine",
+   "volumeML": 200.0,
+   "abv": 11.0,
+   "calories": 150,
+   "iconName": "wineglass.fill"
+  },
+  {
+   "name": "Tradición De Aresan Rotwein Tempranillo Cabernet Sauvignon Bio",
+   "category": "wine",
+   "volumeML": 200.0,
+   "abv": 13.5,
+   "calories": 178,
+   "iconName": "wineglass.fill",
+   "packages": [
+    {
+     "label": "Flasche",
+     "ml": 750
+    }
+   ]
+  },
+  {
+   "name": "Tre Torri Lambrusco Emilia IGP lieblich",
+   "category": "wine",
+   "volumeML": 200.0,
+   "abv": 7.5,
+   "calories": 110,
+   "iconName": "wineglass.fill",
+   "packages": [
+    {
+     "label": "Flasche",
+     "ml": 750
+    }
+   ]
+  },
+  {
    "name": "Tres Reyes Rotwein Tempranillo Syrah trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 14.0,
+   "calories": 183,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -18549,8 +18533,8 @@
    "name": "Val Duna Rosé Rumänien",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 11.5,
-   "calories": 155,
+   "abv": 12.0,
+   "calories": 161,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -18577,8 +18561,8 @@
    "name": "Val Duna Weißwein Pinot Grigio trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 12.5,
+   "calories": 166,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -18591,8 +18575,8 @@
    "name": "Viala Sweet Rosso Rotwein lieblich",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 11.0,
+   "calories": 150,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -18605,8 +18589,8 @@
    "name": "Viala Sweet Weißwein Bianco lieblich",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 9.5,
+   "calories": 133,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -18633,8 +18617,8 @@
    "name": "Vollmer Rosé Portugieser Qualitätswein trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 11.5,
-   "calories": 155,
+   "abv": 12.5,
+   "calories": 166,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -18647,8 +18631,8 @@
    "name": "Vollmer Weißwein Cabernet Blanc trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 13.5,
+   "calories": 178,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -18661,8 +18645,8 @@
    "name": "Vollmer Weißwein Grauburgunder trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 12.5,
+   "calories": 166,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -18675,8 +18659,8 @@
    "name": "Vollmer Weißwein Riesling trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 12.5,
+   "calories": 166,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -18689,8 +18673,8 @@
    "name": "Von Buhl Pur Weißwein Riesling trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 12.5,
+   "calories": 166,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -18703,8 +18687,8 @@
    "name": "Von Schoenaich Rosé Dornfelder Pfalz QbA lieblich",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 10.0,
+   "calories": 138,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -18717,8 +18701,8 @@
    "name": "WG Wolfenweiler Roséwein Baden Roter Gutedel Qualitätswein trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 11.5,
-   "calories": 155,
+   "abv": 12.0,
+   "calories": 161,
    "iconName": "wineglass.fill"
   },
   {
@@ -18739,8 +18723,8 @@
    "name": "Weinfreunde Beerenauslese Weißwein süß",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 9.5,
+   "calories": 133,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -18753,8 +18737,8 @@
    "name": "Weingut Fogt Weißwein Grauer Burgunder QbA trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 12.5,
+   "calories": 166,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -18781,8 +18765,8 @@
    "name": "Weingut Winter Weißwein Grauburgunder trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 13.0,
+   "calories": 172,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -18795,8 +18779,8 @@
    "name": "Weingut Winter Weißwein Riesling trocken VDP",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 12.5,
+   "calories": 166,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -18809,8 +18793,8 @@
    "name": "Weinmanufaktur Krems Rotwein Blauer Zweigelt trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 13.5,
+   "calories": 178,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -18823,8 +18807,8 @@
    "name": "Weißwein Müller-Thurgau QbA halbtrocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 11.5,
+   "calories": 155,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -18851,8 +18835,8 @@
    "name": "Winzer Krems Weißwein Grüner Veltliner trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 13.0,
+   "calories": 172,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -18865,8 +18849,8 @@
    "name": "Winzer Krems Weißwein Sandgrube 13 Grüner Veltliner trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 12.5,
+   "calories": 166,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -18907,8 +18891,8 @@
    "name": "Wolfenweiler Batzenberg Weißwein Gutedel QbA trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 11.0,
+   "calories": 150,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -18921,8 +18905,8 @@
    "name": "Württemberg Ochsenbacher Stromberger Rotwein Trollinger Lemberger halbtrocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 12.0,
+   "calories": 161,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -18933,70 +18917,6 @@
   },
   {
    "name": "Württemberg Rotwein Lemberger QbA trocken",
-   "category": "wine",
-   "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
-   "iconName": "wineglass.fill",
-   "packages": [
-    {
-     "label": "Flasche",
-     "ml": 750
-    }
-   ]
-  },
-  {
-   "name": "Württemberg Rotwein QbA halbtrocken",
-   "category": "wine",
-   "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
-   "iconName": "wineglass.fill",
-   "packages": [
-    {
-     "label": "Flasche",
-     "ml": 1000
-    }
-   ]
-  },
-  {
-   "name": "Württemberg Rotwein Samtrot Süss & Fruchtig",
-   "category": "wine",
-   "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
-   "iconName": "wineglass.fill"
-  },
-  {
-   "name": "Württemberg Rotwein Trollinger QbA halbtrocken",
-   "category": "wine",
-   "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
-   "iconName": "wineglass.fill",
-   "packages": [
-    {
-     "label": "Flasche",
-     "ml": 1000
-    }
-   ]
-  },
-  {
-   "name": "Württemberg Samtrot Süss & Fruchtig Rotwein QbA lieblich",
-   "category": "wine",
-   "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
-   "iconName": "wineglass.fill",
-   "packages": [
-    {
-     "label": "Flasche",
-     "ml": 750
-    }
-   ]
-  },
-  {
-   "name": "Württemberg Süß und Fruchtig Weißwein Riesling QbA",
    "category": "wine",
    "volumeML": 200.0,
    "abv": 12.0,
@@ -19010,7 +18930,99 @@
    ]
   },
   {
+   "name": "Württemberg Rotwein QbA halbtrocken",
+   "category": "wine",
+   "volumeML": 200.0,
+   "abv": 11.5,
+   "calories": 155,
+   "iconName": "wineglass.fill",
+   "packages": [
+    {
+     "label": "Flasche",
+     "ml": 1000
+    }
+   ]
+  },
+  {
+   "name": "Württemberg Rotwein Samtrot Süss & Fruchtig",
+   "category": "wine",
+   "volumeML": 200.0,
+   "abv": 9.0,
+   "calories": 127,
+   "iconName": "wineglass.fill"
+  },
+  {
+   "name": "Württemberg Rotwein Trollinger QbA halbtrocken",
+   "category": "wine",
+   "volumeML": 200.0,
+   "abv": 11.5,
+   "calories": 155,
+   "iconName": "wineglass.fill",
+   "packages": [
+    {
+     "label": "Flasche",
+     "ml": 1000
+    }
+   ]
+  },
+  {
+   "name": "Württemberg Samtrot Süss & Fruchtig Rotwein QbA lieblich",
+   "category": "wine",
+   "volumeML": 200.0,
+   "abv": 9.0,
+   "calories": 127,
+   "iconName": "wineglass.fill",
+   "packages": [
+    {
+     "label": "Flasche",
+     "ml": 750
+    }
+   ]
+  },
+  {
+   "name": "Württemberg Süß und Fruchtig Weißwein Riesling QbA",
+   "category": "wine",
+   "volumeML": 200.0,
+   "abv": 9.5,
+   "calories": 133,
+   "iconName": "wineglass.fill",
+   "packages": [
+    {
+     "label": "Flasche",
+     "ml": 750
+    }
+   ]
+  },
+  {
    "name": "Württemberger Rosé Trollinger QbA süß & fruchtig",
+   "category": "wine",
+   "volumeML": 200.0,
+   "abv": 9.0,
+   "calories": 127,
+   "iconName": "wineglass.fill",
+   "packages": [
+    {
+     "label": "Flasche",
+     "ml": 750
+    }
+   ]
+  },
+  {
+   "name": "Württemberger Rotwein Lemberger mit Trollinger halbtrocken",
+   "category": "wine",
+   "volumeML": 200.0,
+   "abv": 9.5,
+   "calories": 133,
+   "iconName": "wineglass.fill",
+   "packages": [
+    {
+     "label": "Flasche",
+     "ml": 750
+    }
+   ]
+  },
+  {
+   "name": "Württemberger Rotwein Spätburgunder mit Schwarzriesling Gaumenschmeichler QbA halbtrocken",
    "category": "wine",
    "volumeML": 200.0,
    "abv": 11.5,
@@ -19024,39 +19036,11 @@
    ]
   },
   {
-   "name": "Württemberger Rotwein Lemberger mit Trollinger halbtrocken",
-   "category": "wine",
-   "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
-   "iconName": "wineglass.fill",
-   "packages": [
-    {
-     "label": "Flasche",
-     "ml": 750
-    }
-   ]
-  },
-  {
-   "name": "Württemberger Rotwein Spätburgunder mit Schwarzriesling Gaumenschmeichler QbA halbtrocken",
-   "category": "wine",
-   "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
-   "iconName": "wineglass.fill",
-   "packages": [
-    {
-     "label": "Flasche",
-     "ml": 750
-    }
-   ]
-  },
-  {
    "name": "Württemberger Rotwein Trollinger QbA halbtrocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 11.5,
+   "calories": 155,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -19069,8 +19053,8 @@
    "name": "Yellow Tail Cabernet Sauvignon Rotwein Australien halbtrocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 13.5,
+   "calories": 178,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -19083,8 +19067,8 @@
    "name": "Yellow Tail Moscato Weißwein süß",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 7.5,
+   "calories": 110,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -19111,8 +19095,8 @@
    "name": "Yellow tail Rotwein Merlot",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 13.5,
+   "calories": 178,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -19139,8 +19123,8 @@
    "name": "Zonin Weißwein Chardonnay DOC trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 12.0,
-   "calories": 161,
+   "abv": 12.5,
+   "calories": 166,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -19153,8 +19137,8 @@
    "name": "Zweigelt Bio Rotwein Z Österreich trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 12.0,
+   "calories": 161,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -19167,8 +19151,8 @@
    "name": "young poets Allday RSÉ Roséwein QbA halbtrocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 11.5,
-   "calories": 155,
+   "abv": 11.0,
+   "calories": 150,
    "iconName": "wineglass.fill",
    "packages": [
     {

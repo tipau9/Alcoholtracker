@@ -71,7 +71,7 @@ German; the German label is given in quotes where it helps.
 
 ## Drink logging ("Hinzufügen")
 
-- **Quick-Add sheet** with a 1707-template starter catalogue across 10 categories
+- **Quick-Add sheet** with a 1705-template starter catalogue across 10 categories
   (`drink_catalog.json`, one file in the app bundle, built for ~20.000 drinks: stored
   search keys, screens fetch only what they show, seeding only when the file changed),
   category filter chips, real-time search, and a 30-day favourites row.
