@@ -55,7 +55,7 @@ final class PersistenceController {
                 // Only nuke the on-disk store after we confirmed the app can run.
                 if !inMemory {
                     PersistenceController.nukeStores()
-                    UserDefaults.standard.removeObject(forKey: "DrinkDatabaseVersion")
+                    DrinkDatabase.forgetSeeding()
                 }
             } catch let fallbackError {
                 // In-memory init should never fail; guard against the impossible.

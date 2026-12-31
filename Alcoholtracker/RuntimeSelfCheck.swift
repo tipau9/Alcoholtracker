@@ -563,6 +563,68 @@ enum RuntimeSelfCheck {
                      (asA.contains { $0 === pa } && !asA.contains { $0 === pb }) ? 1 : 0, 1)
         }
 
+        // 7g) Catalog file: it loads, every entry is valid, and seeding inserts
+        //     it once, keeps the user's own drinks, fills old rows' search keys
+        //     and still applies the v7 corrections. Runs on its own in-memory
+        //     store through DrinkDatabase.run, so the app's seed flag stays put.
+        if let catalog = DrinkDatabase.loadCatalog() {
+            let drinks = catalog.drinks
+            checkInt("catalog_fileLoads", (catalog.version >= 8 && drinks.count >= 682) ? 1 : 0, 1)
+            checkInt("catalog_hash", DrinkDatabase.catalogHash != nil ? 1 : 0, 1)
+            let names = drinks.map(\.name)
+            checkInt("catalog_uniqueNames", Set(names).count, names.count)
+            let invalid = drinks.filter { d in
+                DrinkCategory(rawValue: d.category) == nil || !(0...80).contains(d.abv)
+                    || !(5...3000).contains(d.volumeML) || d.iconName.isEmpty || d.calories < 0
+                    || (d.packages ?? []).contains { $0.ml < 100 || $0.label.isEmpty }
+            }
+            checkInt("catalog_validEntries", invalid.count, 0)
+            for d in invalid.prefix(5) { print("SELFCHECK INFO catalog_invalid \(d.name)") }
+
+            func catalogStore() -> ModelContext? {
+                (try? ModelContainer(for: DrinkTemplate.self,
+                                     configurations: ModelConfiguration(isStoredInMemoryOnly: true)))?.mainContext
+            }
+            func rows(_ name: String, in ctx: ModelContext) -> [DrinkTemplate] {
+                (try? ctx.fetch(FetchDescriptor<DrinkTemplate>(predicate: #Predicate { $0.name == name }))) ?? []
+            }
+            if let ctx = catalogStore() {
+                DrinkDatabase.run(catalog, in: ctx)
+                checkInt("catalog_seedInsertsAll", (try? ctx.fetchCount(FetchDescriptor<DrinkTemplate>())) ?? -1, drinks.count)
+                DrinkDatabase.run(catalog, in: ctx)
+                checkInt("catalog_seedIdempotent", (try? ctx.fetchCount(FetchDescriptor<DrinkTemplate>())) ?? -1, drinks.count)
+                let guinness = rows("Guinness Draught", in: ctx).first
+                checkInt("catalog_guinness", Int(guinness?.volume ?? 0), 440)
+                checkInt("catalog_guinnessPackages", guinness?.packageVolumes == [440, 330] ? 1 : 0, 1)
+                let all = (try? ctx.fetch(FetchDescriptor<DrinkTemplate>())) ?? []
+                checkInt("catalog_searchKeys", all.filter { $0.searchKey != DrinkTemplate.searchKey($0.name) }.count, 0)
+            }
+            if let ctx = catalogStore() {
+                // A custom drink named like a catalog one, an old row without a
+                // search key, and a v7-era Guinness (0,5 l) from the old catalog.
+                ctx.insert(DrinkTemplate(name: "Augustiner Helle", category: .beer, volume: 330,
+                                         abv: 5.2, calories: 140, isCustom: true))
+                let old = DrinkTemplate(name: "Alter Eintrag", category: .beer, volume: 500, abv: 5, calories: 200)
+                old.searchKey = ""
+                ctx.insert(old)
+                ctx.insert(DrinkTemplate(name: "Guinness Draught", category: .beer, volume: 500, abv: 4.2, calories: 190))
+                DrinkDatabase.run(catalog, in: ctx)
+                let augustiner = rows("Augustiner Helle", in: ctx)
+                checkInt("catalog_customSameNameKept",
+                         (augustiner.count == 1 && augustiner[0].volume == 330 && augustiner[0].isCustom) ? 1 : 0, 1)
+                checkInt("catalog_backfillKey", rows("Alter Eintrag", in: ctx).first?.searchKey == "alter eintrag" ? 1 : 0, 1)
+                let guinness = rows("Guinness Draught", in: ctx)
+                checkInt("catalog_v7Correction", (guinness.count == 1 && guinness[0].volume == 440) ? 1 : 0, 1)
+            }
+        } else {
+            checkInt("catalog_fileLoads", 0, 1)
+        }
+        let badFile = FileManager.default.temporaryDirectory.appendingPathComponent("selfcheck-catalog.json")
+        try? Data("{".utf8).write(to: badFile)
+        checkInt("catalog_badFileIsNil", DrinkDatabase.loadCatalog(from: badFile) == nil ? 1 : 0, 1)
+        checkInt("catalog_missingFileIsNil", DrinkDatabase.loadCatalog(from: nil) == nil ? 1 : 0, 1)
+        try? FileManager.default.removeItem(at: badFile)
+
         print("SELFCHECK SUMMARY pass=\(pass) fail=\(fail)")
     }
 }

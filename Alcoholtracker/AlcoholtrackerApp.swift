@@ -75,7 +75,8 @@ struct PromilleApp: App {
                 .task {
                     RuntimeSelfCheck.runIfRequested()
                     BACVectorEmitter.runIfRequested()
-                    seedDrinkDatabase()
+                    // Awaited: the community sync below matches on the names it seeds.
+                    await DrinkDatabase.seed(in: persistence.container.mainContext)
                     CompatibilityCheckService.normalizeStoredData(in: persistence.container.mainContext)
                     await syncCommunityDrinks()
                     syncThemeFromProfile()
@@ -107,11 +108,6 @@ struct PromilleApp: App {
         let ctx = persistence.container.mainContext
         let profile = (try? ctx.fetch(FetchDescriptor<UserProfile>()))?.first
         theme.sync(from: profile)
-    }
-
-    @MainActor
-    private func seedDrinkDatabase() {
-        DrinkDatabase.seedIfNeeded(in: persistence.container.mainContext)
     }
 
     @MainActor
