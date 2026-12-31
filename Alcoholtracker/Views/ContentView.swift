@@ -66,6 +66,7 @@ struct MainTabView: View {
         }
         .tint(Color.appAccent)
         .preferredColorScheme(.dark)
+        .sensoryFeedback(.selection, trigger: selectedTab)
         .task {
             try? await supabase.refreshAdminStatus()
         }

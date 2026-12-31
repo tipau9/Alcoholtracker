@@ -368,6 +368,7 @@ private struct BottleLevelView: View {
                                         in: 0.01...1, step: 0.01
                                     )
                                     .tint(Color.appTextDim)
+                                    .sensoryFeedback(.selection, trigger: Int((startLevel * 20).rounded()))
                                     LevelButtons(
                                         levels: [1.0, 0.75, 0.5, 0.25],
                                         selected: startLevel,
@@ -392,6 +393,7 @@ private struct BottleLevelView: View {
                                     }
                                     Slider(value: $currentLevel, in: 0...startLevel, step: 0.01)
                                         .tint(Color.appAccent)
+                                        .sensoryFeedback(.selection, trigger: Int((currentLevel * 20).rounded()))
                                     LevelButtons(
                                         levels: [0.0, 0.25, 0.5, 0.75],
                                         selected: currentLevel,

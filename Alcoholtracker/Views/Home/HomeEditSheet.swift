@@ -100,6 +100,7 @@ struct HomeEditSheet: View {
             }
             Slider(value: $warningThreshold, in: 0.2...1.5, step: 0.05)
                 .tint(Color.appAccent)
+                .sensoryFeedback(.selection, trigger: warningThreshold)
             HStack {
                 Text("Entspannt (0,2)")
                     .font(.appMicro)

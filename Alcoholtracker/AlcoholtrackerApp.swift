@@ -67,6 +67,7 @@ struct PromilleApp: App {
                 .environment(weather)
                 .environment(theme)
                 .preferredColorScheme(.dark)
+                .toggleStyle(HapticToggleStyle())
                 .task {
                     RuntimeSelfCheck.runIfRequested()
                     BACVectorEmitter.runIfRequested()

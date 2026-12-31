@@ -49,6 +49,7 @@ struct MixRatioSlider: View {
                             spiritFraction = min(max(raw, minFraction), maxFraction)
                         }
                 )
+                .sensoryFeedback(.selection, trigger: Int((spiritFraction * 20).rounded()))
             }
             .frame(height: 40)
 

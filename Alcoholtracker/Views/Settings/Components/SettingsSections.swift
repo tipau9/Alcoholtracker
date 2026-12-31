@@ -162,6 +162,7 @@ struct SettingsLimitsSection: View {
                     }
                     Slider(value: Binding(get: { Double(p.weeklyDrinkLimit) }, set: { p.weeklyDrinkLimit = Int($0); save() }), in: 0...30, step: 1)
                         .tint(Color.appAccent)
+                        .sensoryFeedback(.selection, trigger: p.weeklyDrinkLimit)
                 }
                 .padding(.horizontal, 16)
                 .padding(.vertical, 14)
@@ -180,6 +181,7 @@ struct SettingsLimitsSection: View {
                     }
                     Slider(value: Binding(get: { Double(p.soberDaysGoal) }, set: { p.soberDaysGoal = Int($0); save() }), in: 1...7, step: 1)
                         .tint(Color.appAccent)
+                        .sensoryFeedback(.selection, trigger: p.soberDaysGoal)
                 }
                 .padding(.horizontal, 16)
                 .padding(.vertical, 14)
@@ -301,6 +303,7 @@ struct SettingsMeasurementsSection: View {
                         in: 10...50, step: 5
                     )
                     .tint(Color.appAccent)
+                    .sensoryFeedback(.selection, trigger: p.sipVolumeML)
                     Text("Standard: 25 ml. Aus einer Flasche eher 20 ml, aus einem Glas eher 30 ml.")
                         .font(.appMicro)
                         .foregroundStyle(Color.appTextMuted)

@@ -204,6 +204,7 @@ struct AmountInputSheet: View {
 
                             Slider(value: $volume, in: sliderRange)
                                 .tint(Color.appAccent)
+                                .sensoryFeedback(.selection, trigger: Int(volume / 10))
                                 .onChange(of: volume) { _, newValue in
                                     volumeText = "\(Int(newValue.rounded()))"
                                     if let id = selectedPresetID,

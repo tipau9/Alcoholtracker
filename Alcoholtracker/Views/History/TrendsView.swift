@@ -154,6 +154,7 @@ struct TrendsView: View {
                 }
             }
             .pickerStyle(.segmented)
+            .sensoryFeedback(.selection, trigger: period)
             .onChange(of: period) { _, _ in AppAudio.playClick() }
         }
     }

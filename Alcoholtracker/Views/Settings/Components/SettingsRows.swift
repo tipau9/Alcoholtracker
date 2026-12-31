@@ -118,6 +118,7 @@ struct STElimRow: View {
             }
             Slider(value: $value, in: 0.10...0.20, step: 0.005)
                 .tint(Color.appAccent)
+                .sensoryFeedback(.selection, trigger: value)
             HStack {
                 Text("Langsam (0,10)")
                     .font(.appMicro)
@@ -177,6 +178,7 @@ struct STThresholdRow: View {
             }
             Slider(value: $value, in: 0.2...1.5, step: 0.05)
                 .tint(Color.appAccent)
+                .sensoryFeedback(.selection, trigger: value)
             HStack {
                 Text("Entspannt (0,2)")
                     .font(.appMicro)
@@ -227,6 +229,7 @@ struct STBACThresholdRow: View {
             }
             Slider(value: $value, in: safeRange, step: 0.05)
                 .tint(color)
+                .sensoryFeedback(.selection, trigger: value)
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 12)

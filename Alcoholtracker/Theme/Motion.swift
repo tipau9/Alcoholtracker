@@ -55,6 +55,18 @@ struct PressableButtonStyle: ButtonStyle {
                 AppTheme.shared.reducedMotion ? .linear(duration: 0.01) : .easeOut(duration: 0.12),
                 value: configuration.isPressed
             )
+            // Soft tap on touch-down, like a key press: every card, chip and row
+            // button in the app uses this style.
+            .sensoryFeedback(.impact(flexibility: .soft, intensity: 0.6), trigger: configuration.isPressed) { _, pressed in pressed }
+    }
+}
+
+/// Selection tick whenever a Toggle flips. Set once at the app root, so every
+/// Toggle (sheets included) inherits it; Toggle(configuration) keeps the system look.
+struct HapticToggleStyle: ToggleStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        Toggle(configuration)
+            .sensoryFeedback(.selection, trigger: configuration.isOn)
     }
 }
 
