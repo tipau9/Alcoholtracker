@@ -825,11 +825,14 @@ final class SessionViewModel {
         )
     }
 
-    /// This session's hangover forecast inputs (same settings as hangoverForecast).
-    private var hangoverNight: HangoverNight? {
+    /// The forecast inputs of one logical day's drinks (same settings as
+    /// hangoverForecast). Only that day's: after 06:00 the rolling session still
+    /// holds last night's drinks, which belong to last night's morning check.
+    private func hangoverNight(forDay day: Date) -> HangoverNight? {
         guard let input = bacProjectionInput else { return nil }
+        let cal = Calendar.current
         return HangoverPredictor.night(
-            drinks: drinks,
+            drinks: drinks.filter { cal.logicalDay(for: $0.timestamp) == day },
             profile: input.profile,
             stomachStatus: input.stomachStatus,
             conservative: input.conservative,
@@ -1121,7 +1124,7 @@ final class SessionViewModel {
         // Morning check: remember tonight's forecast inputs (an answer from the
         // notification is learned from them) and plan the question.
         let day = Calendar.current.logicalDay(for: Date())
-        let night = hangoverNight
+        let night = hangoverNight(forDay: day)
         if let night { HangoverLog.rememberNight(night, forDay: day) }
         let soberIn = hoursUntil(profile.tipsyThreshold)
         Task {

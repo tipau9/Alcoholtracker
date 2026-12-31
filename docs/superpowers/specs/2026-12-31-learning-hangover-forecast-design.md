@@ -53,3 +53,7 @@ Four answers mapped to scores 0,6 / 1,6 / 2,5 / 4,4 (tier midpoints, last one
 between "hart" and "sehr schwer"); shrinkage k = 2, recency half-life 90 days,
 cap +-1,5 score points; stored scores are not recomputed when the formula
 changes later.
+
+Non-goal: the Android app writes the account backup without `hangoverLog`;
+an Android sync of the same account drops it from the server until the next
+iOS sync re-uploads the local answers (iOS-only feature, Android untouched).

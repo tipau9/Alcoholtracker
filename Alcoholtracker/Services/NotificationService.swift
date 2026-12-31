@@ -52,10 +52,11 @@ enum NotificationService {
     // nonisolated: read by MorningCheckResponder off the main actor.
     nonisolated static let morningCheckCategory = "promille.morningCheck"
 
-    /// Plans "Wie geht's dir heute?" for the morning after this session's
-    /// logical day, or withdraws it (fewer than two alcoholic drinks, already
-    /// answered, notifications off). Fires at the latest of 10:00 after the last
-    /// drink, sober plus 30 min, and last drink plus 6 h.
+    /// Plans "Wie geht's dir heute?" for the morning after this logical day, or
+    /// withdraws it (fewer than two alcoholic drinks, already answered,
+    /// notifications off). Fires at the latest of 10:00 the next calendar day,
+    /// sober plus 30 min, and last drink plus 6 h: always after the next 06:00
+    /// day change, so a reschedule on the following day never re-adds it.
     static func rescheduleMorningCheck(day: Date, night: HangoverNight?, soberInHours: Double?) async {
         let center = UNUserNotificationCenter.current()
         let dayKey = HangoverLog.key(forDay: day)
@@ -71,11 +72,10 @@ enum NotificationService {
         }
 
         let now = Date()
-        let tenOClock = Calendar.current.nextDate(
-            after: night.lastDrink,
-            matching: DateComponents(hour: 10, minute: 0),
-            matchingPolicy: .nextTime
-        ) ?? night.lastDrink.addingTimeInterval(8 * 3600)
+        let cal = Calendar.current
+        let nextDay = cal.date(byAdding: .day, value: 1, to: cal.startOfDay(for: day)) ?? day
+        let tenOClock = cal.date(bySettingHour: 10, minute: 0, second: 0, of: nextDay)
+            ?? nextDay.addingTimeInterval(10 * 3600)
         var fire = max(tenOClock, night.lastDrink.addingTimeInterval(6 * 3600))
         if let soberInHours {
             fire = max(fire, now.addingTimeInterval(soberInHours * 3600 + 30 * 60))

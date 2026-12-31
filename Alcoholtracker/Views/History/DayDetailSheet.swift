@@ -268,7 +268,9 @@ struct DayDetailSheet: View {
                 mealEvents: dayMeals.map(\.value)
             )
         }
-        let correction = HangoverLog.correction()
+        // Learned from the other nights: this day's own answer must not move
+        // the forecast it is compared with.
+        let correction = HangoverLog.correction(excluding: HangoverLog.key(forDay: date))
         let level: HangoverLevel = night.map { n in
             let water = WaterLog.loggedGlasses(forDay: date).map(Double.init) ?? Double(n.drinksCount) / 2.0
             return HangoverPredictor.predict(

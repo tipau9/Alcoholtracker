@@ -149,10 +149,18 @@ nonisolated enum HangoverLog {
     static func merge(_ restored: [String: Entry]) {
         guard !restored.isEmpty else { return }
         var entries = allEntries
+        var added: [String] = []
         for (day, entry) in restored where entries[day] == nil {
             entries[day] = entry
+            added.append(day)
         }
+        guard !added.isEmpty else { return }
         store(entries, entriesKey)
+        // Answered on another device: this one's question for those days goes.
+        let ids = added.map(morningCheckID(forKey:))
+        let center = UNUserNotificationCenter.current()
+        center.removePendingNotificationRequests(withIdentifiers: ids)
+        center.removeDeliveredNotifications(withIdentifiers: ids)
     }
 
     /// Account switch: the answers go, and so does any morning check still
@@ -177,9 +185,11 @@ nonisolated enum HangoverLog {
 
     /// Score points added to the forecast for this user, and how many answers
     /// it rests on.
-    static func correction(now: Date = Date()) -> (offset: Double, answers: Int) {
+    /// `excluding`: a day left out, so that day's own forecast can be compared
+    /// with its answer (day detail).
+    static func correction(now: Date = Date(), excluding: String? = nil) -> (offset: Double, answers: Int) {
         var samples: [(residual: Double, ageDays: Double)] = []
-        for (dayKey, entry) in allEntries {
+        for (dayKey, entry) in allEntries where dayKey != excluding {
             guard let score = entry.score, let feeling = entry.morningFeeling,
                   let day = date(forKey: dayKey) else { continue }
             samples.append((feeling.score - score, max(0, now.timeIntervalSince(day) / 86400)))
