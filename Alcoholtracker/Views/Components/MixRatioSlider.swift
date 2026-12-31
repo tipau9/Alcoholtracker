@@ -58,7 +58,7 @@ struct MixRatioSlider: View {
                     Circle()
                         .fill(Color.appAccent)
                         .frame(width: 7, height: 7)
-                    Text("Spirituose")
+                    Text("Basis")
                         .font(.appCaption)
                         .foregroundStyle(Color.appTextDim)
                     Text("\(spiritPercent)%")

@@ -3,9 +3,11 @@ import SwiftData
 
 // MARK: - QuickMixSheet
 //
-// Full-height sheet for building a spirit + mixer drink.
-// BAC is calculated from the spirit portion only (mixer is non-alcoholic).
-// Calories = scaled spirit calories + mixer calories by volume.
+// Full-height sheet for building a base + mixer drink. The base can be any
+// drink with alcohol: a spirit, but also wine for a Schorle, sparkling for a
+// Hugo or beer for a Radler.
+// BAC is calculated from the base portion only (mixer is non-alcoholic).
+// Calories = scaled base calories + mixer calories by volume.
 
 struct QuickMixSheet: View {
     let profile: UserProfile?
@@ -16,18 +18,17 @@ struct QuickMixSheet: View {
     @State private var shareConfirm = false
     @State private var showShareConfirmation = false
 
-    // Only what a mix can be made from, not the whole catalog.
+    // Everything with alcohol in it; the most used first, then the strongest,
+    // so a fresh install still opens on the spirits.
     @Query private var spiritBase: [DrinkTemplate]
 
     init(profile: UserProfile?, onAdd: @escaping (Drink) -> Void) {
         self.profile = profile
         self.onAdd = onAdd
-        // A captured array (SQL IN) instead of three || literal comparisons:
-        // those timed out the type checker on CI.
-        let kinds = [DrinkCategory.spirits, .liqueur, .shot].map(\.rawValue)
         _spiritBase = Query(
-            filter: #Predicate<DrinkTemplate> { kinds.contains($0.categoryRaw) },
-            sort: [SortDescriptor(\DrinkTemplate.usageCount, order: .reverse)]
+            filter: #Predicate<DrinkTemplate> { $0.abv > 0 },
+            sort: [SortDescriptor(\DrinkTemplate.usageCount, order: .reverse),
+                   SortDescriptor(\DrinkTemplate.abv, order: .reverse)]
         )
     }
 

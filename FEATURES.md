@@ -83,7 +83,7 @@ German; the German label is given in quotes where it helps.
   own bottle size (or the one it is mostly sold in, the catalogue's `packages`, e.g.
   Monkey 47 0,5 l) and remembers size and level per drink across launches
   (`BottleMemory`), with a start time for the first glass.
-- **Quick Mix**: pick a spirit + a mixer (55-entry mixer database, 8 categories) with a
+- **Quick Mix**: pick any alcoholic base (spirit, wine, sparkling, beer, ...) + a mixer (56-entry mixer database, 8 categories) with a
   ratio slider (Leicht 10% / Standard 25% / Stark 33% / Doppelt 50%); blended ABV,
   Promille, calories and water contribution are computed live. Own total amount,
   start time, and it opens on the last mix.

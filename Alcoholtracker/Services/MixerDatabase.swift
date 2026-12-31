@@ -116,6 +116,7 @@ enum MixerDatabase {
         Mixer(name: "Maracujasirup",   category: .other, caloriesPer100ml: 270, waterContentPercent: 35, icon: "star.fill"),
         Mixer(name: "Ingwersirup",     category: .other, caloriesPer100ml: 295, waterContentPercent: 28, icon: "star.fill"),
         Mixer(name: "Erdbeersirup",    category: .other, caloriesPer100ml: 265, waterContentPercent: 37, icon: "star.fill"),
+        Mixer(name: "Holunderblütensirup", category: .other, caloriesPer100ml: 260, waterContentPercent: 35, icon: "star.fill"),
         Mixer(name: "Espresso",        category: .other, caloriesPer100ml: 5,   waterContentPercent: 98, icon: "cup.and.saucer.fill"),
     ]
 }
