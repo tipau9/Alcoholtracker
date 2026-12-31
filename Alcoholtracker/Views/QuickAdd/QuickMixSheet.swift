@@ -16,8 +16,11 @@ struct QuickMixSheet: View {
     @State private var shareConfirm = false
     @State private var showShareConfirmation = false
 
-    @Query(sort: [SortDescriptor(\DrinkTemplate.usageCount, order: .reverse)])
-    private var allTemplates: [DrinkTemplate]
+    // Only what a mix can be made from (DrinkCategory raw values), not the catalog.
+    @Query(filter: #Predicate<DrinkTemplate> {
+        $0.categoryRaw == "spirits" || $0.categoryRaw == "liqueur" || $0.categoryRaw == "shot"
+    }, sort: [SortDescriptor(\DrinkTemplate.usageCount, order: .reverse)])
+    private var spiritBase: [DrinkTemplate]
 
     @State private var selectedSpirit: DrinkTemplate? = nil
     @State private var selectedMixer: Mixer? = nil
@@ -36,9 +39,7 @@ struct QuickMixSheet: View {
     private var mixerVol: Double  { totalVolumeMl * (1 - spiritFraction) }
 
     private var spiritTemplates: [DrinkTemplate] {
-        let base = allTemplates.filter {
-            $0.category == .spirits || $0.category == .liqueur || $0.category == .shot
-        }
+        let base = spiritBase
         guard !spiritSearch.trimmingCharacters(in: .whitespaces).isEmpty else { return base }
         // Same matching as the main search: "jager" finds "Jägermeister".
         let q = DrinkTemplate.searchKey(spiritSearch)
@@ -466,7 +467,7 @@ struct QuickMixSheet: View {
         guard selectedSpirit == nil,
               let last = UserDefaults.standard.dictionary(forKey: Self.lastMixKey) else { return }
         if let id = last["spirit"] as? String {
-            selectedSpirit = allTemplates.first { $0.id.uuidString == id }
+            selectedSpirit = spiritBase.first { $0.id.uuidString == id }
         }
         if let mixerID = last["mixer"] as? String {
             selectedMixer = MixerDatabase.all.first { $0.id == mixerID }

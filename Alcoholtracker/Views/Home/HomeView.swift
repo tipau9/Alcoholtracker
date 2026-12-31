@@ -56,7 +56,6 @@ extension View {
 struct HomeView: View {
 
     @Query private var profiles: [UserProfile]
-    @Query(sort: [SortDescriptor(\DrinkTemplate.usageCount, order: .reverse)]) private var allTemplates: [DrinkTemplate]
     @Query private var crewMembers: [CrewMember]
     // Home only pages in the last few days of drinks (for the mood prompt and as
     // the change trigger). The full history is scanned transiently inside the
@@ -129,8 +128,14 @@ struct HomeView: View {
 
     // Same source as the add sheet's Favoriten (last 30 days), so a new user sees
     // no strip instead of four random catalog drinks.
+    // Fetches only the templates of those drinks, not the whole catalog; runs
+    // with every render, so a drink just logged counts at once.
     private var topFavourites: [DrinkTemplate] {
-        DrinkTemplate.favourites(from: allTemplates, drinks: monthDrinks, limit: 4)
+        let ids = Array(Set(monthDrinks.compactMap(\.templateID)))
+        guard !ids.isEmpty else { return [] }
+        let templates = (try? context.fetch(FetchDescriptor<DrinkTemplate>(
+            predicate: #Predicate { ids.contains($0.id) }))) ?? []
+        return DrinkTemplate.favourites(from: templates, drinks: monthDrinks, limit: 4)
     }
 
     // MARK: Morning mood prompt
@@ -424,8 +429,11 @@ struct HomeView: View {
             let allPhotos = PhotoMemory.visible(
                 (try? context.fetch(FetchDescriptor<PhotoMemory>())) ?? [],
                 userId: supabase.session?.userId)
+            // Only "first_custom" looks at templates, and only at custom ones.
+            let customTemplates = (try? context.fetch(FetchDescriptor<DrinkTemplate>(
+                predicate: #Predicate { $0.isCustom }))) ?? []
             await achievements.evaluate(
-                drinks: allDrinks, templates: allTemplates,
+                drinks: allDrinks, templates: customTemplates,
                 crew: crewMembers, photos: allPhotos,
                 profile: profile
             )

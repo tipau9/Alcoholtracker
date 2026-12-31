@@ -63,10 +63,10 @@ struct QuickAddSheet: View {
         )
     }
 
-    // PERF: pre-grouped dictionary so we don't filter 800+ items per category per render
-    private var templatesByCategory: [DrinkCategory: [DrinkTemplate]] {
-        Dictionary(grouping: allTemplates, by: \.category)
-    }
+    // PERF: grouped once per opening and when the list changes, not per render.
+    @State private var templatesByCategory: [DrinkCategory: [DrinkTemplate]] = [:]
+    private static let categoryKeys = Dictionary(uniqueKeysWithValues:
+        DrinkCategory.allCases.map { ($0, DrinkTemplate.searchKey($0.localizedName)) })
 
     private var favourites: [DrinkTemplate] {
         DrinkTemplate.favourites(from: allTemplates, drinks: recentDrinks, limit: 6)
@@ -84,7 +84,7 @@ struct QuickAddSheet: View {
         guard query.count >= 3 else { return Array(byName.prefix(50)) }
         let byCategory = allTemplates.lazy.filter {
             !$0.matchKey.contains(query)
-                && DrinkTemplate.searchKey($0.category.localizedName).contains(query)
+                && (Self.categoryKeys[$0.category] ?? "").contains(query)
         }
         return Array((Array(byName.prefix(50)) + byCategory.prefix(50)).prefix(50))
     }
@@ -170,7 +170,9 @@ struct QuickAddSheet: View {
                                     }
 
                                     // PERF: use pre-grouped dict to avoid O(n*k) linear scans
-                                    let groups = templatesByCategory
+                                    // Before the first grouping lands: group on the spot (no empty frame).
+                                    let groups = templatesByCategory.isEmpty
+                                        ? Dictionary(grouping: allTemplates, by: \.category) : templatesByCategory
                                     QACategoryFilterBar(
                                         categories: DrinkCategory.allCases.filter { groups[$0] != nil },
                                         selected: $selectedCategory
@@ -253,6 +255,9 @@ struct QuickAddSheet: View {
         .presentationDetents([.large])
         .presentationDragIndicator(.hidden)
         // PERF: 150ms debounce -- avoids refiltering 800+ items on every keystroke
+        .task(id: allTemplates.count) {
+            templatesByCategory = Dictionary(grouping: allTemplates, by: \.category)
+        }
         .task(id: searchQuery) {
             try? await Task.sleep(for: .milliseconds(150))
             debouncedQuery = searchQuery

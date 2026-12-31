@@ -53,8 +53,8 @@ private struct BottleTemplatePickerView: View {
 
     private var results: [DrinkTemplate] {
         if searchQuery.isEmpty { return Array(bottleTemplates.prefix(60)) }
-        let q = searchQuery.lowercased()
-        return Array(bottleTemplates.lazy.filter { $0.name.localizedStandardContains(q) }.prefix(40))
+        let q = DrinkTemplate.searchKey(searchQuery)
+        return Array(bottleTemplates.lazy.filter { $0.matchKey.contains(q) }.prefix(40))
     }
 
     var body: some View {

@@ -14,7 +14,8 @@ struct SipTemplatePicker: View {
 
     private var results: [DrinkTemplate] {
         if query.isEmpty { return Array(allTemplates.prefix(50)) }
-        return Array(allTemplates.lazy.filter { $0.name.localizedStandardContains(query) }.prefix(30))
+        let q = DrinkTemplate.searchKey(query)
+        return Array(allTemplates.lazy.filter { $0.matchKey.contains(q) }.prefix(30))
     }
 
     var body: some View {

@@ -653,7 +653,8 @@ private struct ONFavoritesPage: View {
         }
         let query = searchText.trimmingCharacters(in: .whitespaces)
         if !query.isEmpty {
-            list = list.filter { $0.name.localizedStandardContains(query) }
+            let q = DrinkTemplate.searchKey(query)
+            list = list.filter { $0.matchKey.contains(q) }
         }
         return list
     }
