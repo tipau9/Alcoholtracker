@@ -2,6 +2,17 @@ import Foundation
 import SwiftData
 
 enum CompatibilityCheckService {
+    /// Repairs what older versions wrote, once per app version and catalogue
+    /// instead of scanning every drink and template on every launch. New rows
+    /// are sanitized where they come in (barcode, community, backup).
+    static func normalizeIfNeeded(in context: ModelContext) {
+        let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
+        let stamp = "\(version)|\(DrinkDatabase.catalogHash ?? "")"
+        guard UserDefaults.standard.string(forKey: "compat.lastStamp") != stamp else { return }
+        normalizeStoredData(in: context)
+        UserDefaults.standard.set(stamp, forKey: "compat.lastStamp")
+    }
+
     @MainActor
     static func normalizeStoredData(in context: ModelContext) {
         var changed = false

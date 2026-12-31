@@ -355,8 +355,8 @@ final class HistorySyncService {
     private func insertDrink(from r: SupabaseService.RemoteDrink, id: UUID) {
         let drink = Drink(
             name: r.name,
-            volume: r.volume,
-            abv: r.abv,
+            volume: BarcodeService.sanitizedVolumeML(r.volume),
+            abv: BarcodeService.sanitizedABV(r.abv),
             calories: r.calories,
             iconName: r.iconName,
             category: DrinkCategory(rawValue: r.category) ?? .other,
@@ -366,7 +366,8 @@ final class HistorySyncService {
             mixerWaterContent: r.mixerWaterContent
         )
         drink.id = id                              // preserve server identity for future upserts
-        drink.drinkDurationMinutes = r.drinkDurationMinutes
+        // Server rows are sanitized here; the launch repair no longer runs daily.
+        drink.drinkDurationMinutes = r.drinkDurationMinutes.isFinite ? max(0, r.drinkDurationMinutes) : 0
         modelContext.insert(drink)
     }
 
@@ -480,8 +481,8 @@ final class HistorySyncService {
 
     private func buildBackup(profile: UserProfile?) -> AccountBackup {
         let mixes = (try? modelContext.fetch(FetchDescriptor<CustomMix>())) ?? []
-        let templates = ((try? modelContext.fetch(FetchDescriptor<DrinkTemplate>())) ?? [])
-            .filter(\.isCustom)
+        let templates = (try? modelContext.fetch(FetchDescriptor<DrinkTemplate>(
+            predicate: #Predicate { $0.isCustom }))) ?? []
         return AccountBackup(
             profile: profile.map { ProfileBackup($0) },
             waterLog: WaterLog.allEntries,
@@ -558,8 +559,8 @@ final class HistorySyncService {
             let template = DrinkTemplate(
                 name: t.name,
                 category: DrinkCategory(rawValue: t.categoryRaw) ?? .other,
-                volume: t.volume,
-                abv: t.abv,
+                volume: BarcodeService.sanitizedVolumeML(t.volume),
+                abv: BarcodeService.sanitizedABV(t.abv),
                 calories: t.calories,
                 iconName: t.iconName,
                 isCustom: true

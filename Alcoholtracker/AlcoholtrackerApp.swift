@@ -77,7 +77,7 @@ struct PromilleApp: App {
                     BACVectorEmitter.runIfRequested()
                     // Awaited: the community sync below matches on the names it seeds.
                     await DrinkDatabase.seed(in: persistence.container.mainContext)
-                    CompatibilityCheckService.normalizeStoredData(in: persistence.container.mainContext)
+                    CompatibilityCheckService.normalizeIfNeeded(in: persistence.container.mainContext)
                     await syncCommunityDrinks()
                     syncThemeFromProfile()
                     await historySync.sync()
@@ -128,12 +128,13 @@ struct PromilleApp: App {
         for row in rows {
             if existingBarcodes.contains(row.barcode) { continue }
             if existingNames.contains(row.name.lowercased()) { continue }
+            let abv = BarcodeService.sanitizedABV(row.abv)
             let t = DrinkTemplate(
                 name:     row.name,
-                category: DrinkCategory(rawValue: row.category) ?? .other,
-                volume:   row.volume,
-                abv:      row.abv,
-                calories: row.calories,
+                category: BarcodeService.sanitizedCategory(DrinkCategory(rawValue: row.category) ?? .other, abv: abv),
+                volume:   BarcodeService.sanitizedVolumeML(row.volume),
+                abv:      abv,
+                calories: max(0, row.calories),
                 iconName: row.iconName
             )
             t.barcode = row.barcode
