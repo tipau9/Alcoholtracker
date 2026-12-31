@@ -368,7 +368,7 @@ enum DrinkDatabase {
         DrinkTemplate(name: "Jack Daniel's Cola",           category: .mixed, volume: 330, abv: 10.0, calories: 220, iconName: "cylinder.fill"),
         DrinkTemplate(name: "Wodka Energy Dose",            category: .mixed, volume: 250, abv: 7.0,  calories: 150, iconName: "cylinder.fill"),
         DrinkTemplate(name: "Smirnoff Ice Cranberry",       category: .mixed, volume: 330, abv: 4.0,  calories: 165, iconName: "cylinder.fill"),
-        DrinkTemplate(name: "V+ Cola",                      category: .mixed, volume: 330, abv: 5.0, calories: 215, iconName: "cylinder.fill"),
+        DrinkTemplate(name: "V+ Cola",                      category: .mixed, volume: 330, abv: 5.0, calories: 165, iconName: "cylinder.fill"),
         DrinkTemplate(name: "Berentzen Mix",                category: .mixed, volume: 330, abv: 16.0, calories: 345, iconName: "cylinder.fill"),
         DrinkTemplate(name: "Tequila Sunrise Dose",         category: .mixed, volume: 330, abv: 5.5,  calories: 175, iconName: "cylinder.fill"),
         DrinkTemplate(name: "Schwarze Sau",                 category: .mixed, volume: 330, abv: 17.0, calories: 295, iconName: "cylinder.fill"),
@@ -802,8 +802,8 @@ enum DrinkDatabase {
         }
         // Values corrected in v7 (the 0,25 l Smirnoff Ice can has 10 %, not the
         // 4 % of the 0,275 l bottle; Veltins V+ has 5 %; Gordon's and Malibu
-        // Pineapple come in 0,25 l, Guinness in 0,44 l cans). Fixed only where an entry still has the old value, so a
-        // change of the user's own stays.
+        // Pineapple come in 0,25 l, Guinness in 0,44 l cans). Fixed only where
+        // an entry still has the old value, so a change of the user's own stays.
         let corrected: [String: (volume: Double, abv: Double)] = [
             "Smirnoff Ice Original": (250, 4.0),
             "Smirnoff Ice Tropical": (250, 4.0),
