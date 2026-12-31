@@ -56,8 +56,11 @@ German; the German label is given in quotes where it helps.
 
 - Live Promille readout with **status banding** (sober -> careful -> critical),
   colour-coded, with optional **status skins**.
-- **Configurable widget stack**: hydration, BAC trend, and info widgets the user can
-  enable/disable and reorder (`HomeEditSheet`, `UserProfile.activeWidgets`).
+- **Configurable widget stack**: one editor (top-bar button or long press on the
+  Promille value) lists every section as a compact row to switch on/off and drag,
+  each info tile switchable on its own, including stomach status and the meal /
+  breath test / vomit cards (`HomeWidgetEditor`, `UserProfile.activeWidgets`).
+  "Darstellung" (`HomeEditSheet`) keeps home style and warning threshold.
 - **Sip counter** ("Schluck-Zähler") for nursing a single drink.
 - **BAC curve chart**, plus a full-screen chart view.
 - **Morning mood prompt** the day after a session.
@@ -75,6 +78,8 @@ German; the German label is given in quotes where it helps.
   Promille, calories and water contribution are computed live.
 - **Mix Creator** ("Eigener Cocktail") for fully custom multi-ingredient drinks.
 - **Barcode scanner** -> community DB -> Open Food Facts -> manual entry fallback.
+  The product is confirmed with its package size, then the amount sheet logs what is
+  drunk; a product known on this device skips straight to the amount sheet.
 - **Edit / delete** any logged drink, including mixer breakdown (spirit ml / mixer ml /
   spirit share %).
 

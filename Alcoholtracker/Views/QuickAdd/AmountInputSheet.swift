@@ -38,7 +38,17 @@ struct AmountInputSheet: View {
 
         // Start from the user's last chosen size for this drink (so "Dose", "Flasche
         // 0,5 L", ... is remembered), falling back to the template's nominal volume.
-        let preferred = ServingSizeMemory.volume(for: template.id) ?? template.volume
+        // A bottle of spirits or wine (e.g. a scanned 0,7 l vodka) is a package,
+        // not a serving: it starts at one glass instead.
+        let serving: Double?
+        switch template.category {
+        case .spirits, .liqueur:       serving = 40
+        case .wine, .fortified:        serving = 200
+        case .sparkling:               serving = 100
+        default:                       serving = nil
+        }
+        let nominal = serving.map { template.volume > 2 * $0 ? $0 : template.volume } ?? template.volume
+        let preferred = ServingSizeMemory.volume(for: template.id) ?? nominal
         let largestPreset = self.presets.map(\.volumeML).max() ?? 0
         let upperBound = max(baseRange.upperBound, preferred, template.volume, largestPreset, 5000)
         let range = baseRange.lowerBound...upperBound

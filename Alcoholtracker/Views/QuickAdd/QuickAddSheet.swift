@@ -38,6 +38,10 @@ struct QuickAddSheet: View {
     @State private var barcodeCandidate: DrinkTemplateCandidate? = nil
     @State private var isLookingUpBarcode = false
     @State private var barcodeError: String? = nil
+    // Handed from one sheet to the next in its onDismiss, so a sheet is never
+    // presented while the previous one is still animating away.
+    @State private var scannedBarcode: String? = nil
+    @State private var scannedTemplate: DrinkTemplate? = nil
     @State private var activeTab: QATab = .drinks
 
     @Query(sort: [SortDescriptor(\CustomMix.createdAt, order: .reverse)])
@@ -117,6 +121,21 @@ struct QuickAddSheet: View {
                 }
                 .padding(.horizontal, 16)
                 .padding(.bottom, 8)
+
+                if isLookingUpBarcode {
+                    HStack(spacing: 8) {
+                        ProgressView()
+                            .controlSize(.small)
+                            .tint(Color.appAccent)
+                        Text("Suche Produkt…")
+                            .font(.appCaption)
+                            .foregroundStyle(Color.appTextDim)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 20)
+                    .padding(.bottom, 8)
+                    .transition(.opacity)
+                }
 
                 if searchQuery.isEmpty {
                     QATabPicker(active: $activeTab)
@@ -303,58 +322,11 @@ struct QuickAddSheet: View {
                 dismiss()
             }
         }
-        .fullScreenCover(isPresented: $showBarcodeScanner) {
+        .fullScreenCover(isPresented: $showBarcodeScanner, onDismiss: lookUpScannedBarcode) {
             BarcodeScannerView(
                 onBarcodeDetected: { code in
+                    scannedBarcode = code
                     showBarcodeScanner = false
-                    isLookingUpBarcode = true
-                    barcodeError = nil
-                    Task {
-                        defer { isLookingUpBarcode = false }
-                        do {
-                            // 1. Prefer locally learned/corrected products.
-                            if let local = localBarcodeTemplate(code) {
-                                barcodeCandidate = DrinkTemplateCandidate(
-                                    name: local.name,
-                                    abv: local.abv,
-                                    barcode: local.barcode,
-                                    volume: local.volume,
-                                    category: local.category,
-                                    source: .local
-                                )
-                                return
-                            }
-                            // 2. Check community DB (grows with each scan)
-                            if let row = try? await supabase.lookupCommunityBarcode(code) {
-                                barcodeCandidate = DrinkTemplateCandidate(
-                                    name:     row.name,
-                                    abv:      row.abv,
-                                    barcode:  row.barcode,
-                                    volume:   row.volume,
-                                    category: DrinkCategory(rawValue: row.category) ?? (row.abv > 0 ? .beer : .softDrink),
-                                    source: .community
-                                )
-                                return
-                            }
-                            // 3. Fall back to Open Food Facts
-                            if let candidate = try await BarcodeService.lookup(barcode: code) {
-                                barcodeCandidate = candidate
-                            } else {
-                                // Not in any database: let the user enter it by
-                                // hand. The manual entry carries the scanned
-                                // barcode and feeds the community DB, so the app
-                                // learns products that exist nowhere else.
-                                barcodeCandidate = DrinkTemplateCandidate(
-                                    name: "", abv: 0, barcode: code,
-                                    volume: 330, category: .softDrink,
-                                    foundInDatabase: false,
-                                    source: .manual
-                                )
-                            }
-                        } catch {
-                            barcodeError = "Netzwerkfehler beim Barcode-Lookup."
-                        }
-                    }
                 },
                 onCancel: { showBarcodeScanner = false }
             )
@@ -362,9 +334,15 @@ struct QuickAddSheet: View {
         .sheet(isPresented: Binding(
             get: { barcodeCandidate != nil },
             set: { if !$0 { barcodeCandidate = nil } }
-        )) {
+        ), onDismiss: {
+            // Product confirmed: now how much of it is drunk.
+            if let template = scannedTemplate {
+                scannedTemplate = nil
+                amountTemplate = template
+            }
+        }) {
             if let candidate = barcodeCandidate {
-                BarcodeCandidateSheet(candidate: candidate, profile: profile) { name, vol, abv, category in
+                BarcodeCandidateSheet(candidate: candidate) { name, vol, abv, category in
                     let safeVolume = BarcodeService.sanitizedVolumeML(vol)
                     let safeABV = BarcodeService.sanitizedABV(abv)
                     let safeCategory = BarcodeService.sanitizedCategory(category, abv: safeABV)
@@ -376,9 +354,9 @@ struct QuickAddSheet: View {
                     template.barcode = candidate.barcode
                     context.insert(template)
                     context.saveLogged()
-                    onAdd(Drink.from(template: template))
                     // Upload to community DB so other users benefit from this
-                    // scan (also for products entered fully by hand).
+                    // scan (also for products entered fully by hand), with the
+                    // package size, never the amount drunk.
                     let capturedBarcode = candidate.barcode
                     Task {
                         try? await supabase.contributeDrink(
@@ -391,8 +369,8 @@ struct QuickAddSheet: View {
                             barcode:  capturedBarcode
                         )
                     }
+                    scannedTemplate = template
                     barcodeCandidate = nil
-                    dismiss()
                 }
             }
         }
@@ -414,6 +392,53 @@ struct QuickAddSheet: View {
 
     private func localBarcodeTemplate(_ barcode: String) -> DrinkTemplate? {
         allTemplates.first { $0.barcode == barcode }
+    }
+
+    // Runs once the scanner is gone. A product known on this device goes
+    // straight to the amount sheet; otherwise community DB, then Open Food
+    // Facts, then manual entry, each confirmed in the product sheet.
+    private func lookUpScannedBarcode() {
+        guard let code = scannedBarcode else { return }
+        scannedBarcode = nil
+        if let local = localBarcodeTemplate(code) {
+            amountTemplate = local
+            return
+        }
+        barcodeError = nil
+        withAnimation(.appSnappy) { isLookingUpBarcode = true }
+        Task {
+            defer { withAnimation(.appSnappy) { isLookingUpBarcode = false } }
+            do {
+                // Community DB (grows with each scan).
+                if let row = try? await supabase.lookupCommunityBarcode(code) {
+                    barcodeCandidate = DrinkTemplateCandidate(
+                        name:     row.name,
+                        abv:      row.abv,
+                        barcode:  row.barcode,
+                        volume:   row.volume,
+                        category: DrinkCategory(rawValue: row.category) ?? (row.abv > 0 ? .beer : .softDrink),
+                        source: .community
+                    )
+                    return
+                }
+                if let candidate = try await BarcodeService.lookup(barcode: code) {
+                    barcodeCandidate = candidate
+                } else {
+                    // Not in any database: let the user enter it by hand. The
+                    // manual entry carries the scanned barcode and feeds the
+                    // community DB, so the app learns products that exist
+                    // nowhere else.
+                    barcodeCandidate = DrinkTemplateCandidate(
+                        name: "", abv: 0, barcode: code,
+                        volume: 330, category: .softDrink,
+                        foundInDatabase: false,
+                        source: .manual
+                    )
+                }
+            } catch {
+                barcodeError = "Netzwerkfehler beim Barcode-Lookup."
+            }
+        }
     }
 }
 

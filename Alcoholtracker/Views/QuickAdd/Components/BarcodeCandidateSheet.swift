@@ -1,14 +1,14 @@
 import SwiftUI
 import SwiftData
 
-// Split out of QuickAddSheet.swift unchanged; only `private` on the
-// top-level declarations other files need was dropped.
-
 // MARK: - BarcodeCandidateSheet (B8)
+//
+// Confirms the scanned product with its real package size. What is actually
+// drunk is chosen afterwards in the amount sheet, so a 0,7 l bottle is stored
+// (and contributed) as 700 ml without logging the whole bottle.
 
 struct BarcodeCandidateSheet: View {
     let candidate: DrinkTemplateCandidate
-    let profile: UserProfile?
     let onConfirm: (String, Double, Double, DrinkCategory) -> Void
 
     @Environment(\.dismiss) private var dismiss
@@ -17,9 +17,8 @@ struct BarcodeCandidateSheet: View {
     @State private var abvText: String
     @State private var category: DrinkCategory
 
-    init(candidate: DrinkTemplateCandidate, profile: UserProfile?, onConfirm: @escaping (String, Double, Double, DrinkCategory) -> Void) {
+    init(candidate: DrinkTemplateCandidate, onConfirm: @escaping (String, Double, Double, DrinkCategory) -> Void) {
         self.candidate = candidate
-        self.profile = profile
         self.onConfirm = onConfirm
         _name = State(initialValue: candidate.name)
         _volumeText = State(initialValue: "\(Int(candidate.volume))")
@@ -39,13 +38,6 @@ struct BarcodeCandidateSheet: View {
         }
         let suffix = candidate.adjustedBySanitizer ? " · Werte plausibilisiert" : ""
         return "\(candidate.source.label)\(suffix)"
-    }
-
-    @Environment(\.bacSession) private var bacSession
-
-    // Peak after this drink or how much it adds, per the setting.
-    private var bacPreview: Double? {
-        bacSession?.preview(volume: volume, abv: abv, category: category)
     }
 
     var body: some View {
@@ -73,13 +65,14 @@ struct BarcodeCandidateSheet: View {
                         QAFormField(label: "NAME", placeholder: "Produktname", text: $name, suffix: nil, isNumeric: false)
                         BCCategoryRow(category: $category)
                         HStack(spacing: 12) {
-                            QAFormField(label: "MENGE", placeholder: "330", text: $volumeText, suffix: "ml", isNumeric: true)
+                            QAFormField(label: "PACKUNG", placeholder: "330", text: $volumeText, suffix: "ml", isNumeric: true)
                             QAFormField(label: "ALKOHOL", placeholder: "5,0", text: $abvText, suffix: "%", isNumeric: true)
                         }
-                        if let bac = bacPreview {
-                            QABACPreviewRow(contribution: bac)
-                        }
-                        PrimaryButton(title: "Hinzufügen", icon: "plus", isDisabled: !isValid) {
+                        Text("Inhalt der ganzen Flasche oder Dose. Wie viel du trinkst, wählst du gleich danach.")
+                            .font(.appMicro)
+                            .foregroundStyle(Color.appTextMuted)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        PrimaryButton(title: "Weiter", icon: "arrow.right", isDisabled: !isValid) {
                             onConfirm(name.trimmingCharacters(in: .whitespaces), volume, abv, category)
                         }
                         .padding(.top, 8)
