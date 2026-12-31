@@ -33,6 +33,8 @@ struct StomachChipRow: View {
                 )
             }
         }
+        // Every chip as tall as the tallest, so the labels line up.
+        .fixedSize(horizontal: false, vertical: true)
     }
 }
 
@@ -48,9 +50,13 @@ struct StomachChip: View {
                     .font(.system(size: 11, weight: .medium))
                 Text(status.localizedName)
                     .font(.appCaption)
+                    // "Leicht gefüllt" wrapped onto two lines next to one-line
+                    // "Leer" and "Satt": shrink a little instead.
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
             }
             .foregroundStyle(isSelected ? Color.appBackground : Color.appTextDim)
-            .frame(maxWidth: .infinity)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
             .padding(.vertical, 9)
             .background(isSelected ? Color.appAccent : Color.appCard)
             .clipShape(RoundedRectangle(cornerRadius: 10))

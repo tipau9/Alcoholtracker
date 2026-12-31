@@ -28,6 +28,8 @@ struct PromilleApp: App {
         BackgroundRefreshService.registerTasks()
         // Before a background launch for a morning-check answer is handled.
         MorningCheckResponder.install()
+        // Home replaces this with a full import once it is up.
+        SharedStateStore.onQueued = { await LiveActivityService.shared.reflectQueued() }
 
         persistence = PersistenceController.shared
 

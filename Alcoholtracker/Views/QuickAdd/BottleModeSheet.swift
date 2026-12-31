@@ -320,7 +320,7 @@ private struct BottleLevelView: View {
                                 .foregroundStyle(Color.appTextMuted)
                             ScrollView(.horizontal, showsIndicators: false) {
                                 HStack(spacing: 8) {
-                                    ForEach(template.category.commonBottleSizes, id: \.volumeML) { size in
+                                    ForEach(template.category.bottleSizes(nominal: template.volume), id: \.volumeML) { size in
                                         Button {
                                             bottleSize = size.volumeML
                                             startLevel = 1.0

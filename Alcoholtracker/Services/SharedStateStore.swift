@@ -245,6 +245,10 @@ nonisolated enum SharedStateStore {
         defaults.set(defaults.integer(forKey: pendingWaterKey) + 1, forKey: pendingWaterKey)
     }
 
+    static func pendingWaterGlasses() -> Int {
+        defaults.integer(forKey: pendingWaterKey)
+    }
+
     static func consumePendingWaterGlasses() -> Int {
         let count = defaults.integer(forKey: pendingWaterKey)
         if count > 0 { defaults.removeObject(forKey: pendingWaterKey) }
@@ -270,10 +274,27 @@ extension SharedStateStore {
     }
 }
 
+// MARK: - Taps on the Lock Screen
+//
+// The intents below are compiled into both targets. As LiveActivityIntents the
+// system runs them in the app's process (launching it in the background if
+// needed), where onQueued imports the queued entry and updates the Live
+// Activity right away. In the widget extension onQueued is nil and the entry
+// waits in the queue for the next time the app is opened, as before.
+
+extension SharedStateStore {
+    /// Set by the app (PromilleApp, then HomeView); nil in the widget extension.
+    @MainActor static var onQueued: (@MainActor () async -> Void)?
+
+    @MainActor static func notifyQueued() async {
+        await onQueued?()
+    }
+}
+
 /// "Letzten Drink nochmal": Lock Screen widget button, and Siri / Shortcuts /
 /// Action button in the app. Lives in this file because it is compiled into
 /// both targets, so the app can offer it as an App Shortcut.
-struct AddLastDrinkIntent: AppIntent {
+struct AddLastDrinkIntent: LiveActivityIntent {
     static var title: LocalizedStringResource = "Letzten Drink nochmal"
     static var description = IntentDescription("Letzten Drink erneut hinzufügen")
 
@@ -281,6 +302,46 @@ struct AddLastDrinkIntent: AppIntent {
         guard let name = SharedStateStore.repeatLastDrink() else {
             return .result(dialog: "Noch kein Drink zum Wiederholen.")
         }
+        await SharedStateStore.notifyQueued()
         return .result(dialog: "\(name) eingetragen.")
+    }
+}
+
+struct AddWaterGlassIntent: LiveActivityIntent {
+    static var title: LocalizedStringResource = "Wasser hinzufügen"
+    static var description = IntentDescription("Ein Glas Wasser vermerken")
+
+    func perform() async throws -> some IntentResult {
+        SharedStateStore.addPendingWaterGlass()
+        await SharedStateStore.notifyQueued()
+        WidgetCenter.shared.reloadAllTimelines()
+        return .result()
+    }
+}
+
+// The Live Activity's drink button repeats your last drink (not everyone drinks
+// beer); a 0,5 l beer only when there is none yet.
+struct AddQuickBeerIntent: LiveActivityIntent {
+    static var title: LocalizedStringResource = "Drink nochmal"
+    static var description = IntentDescription("Letzten Drink erneut hinzufügen, sonst ein Bier (0,5 l)")
+    // Live Activity button only; Shortcuts offers AddLastDrinkIntent ("Drink nochmal").
+    static var isDiscoverable: Bool { false }
+
+    func perform() async throws -> some IntentResult {
+        if SharedStateStore.repeatLastDrink() == nil {
+            SharedStateStore.appendPendingDrink(PendingWidgetDrink(
+                id: UUID(),
+                name: "Bier (0,5 l)",
+                volume: 500,
+                abv: 4.9,
+                calories: 215,
+                iconName: "mug.fill",
+                categoryRaw: "beer",
+                timestamp: Date()
+            ))
+        }
+        await SharedStateStore.notifyQueued()
+        WidgetCenter.shared.reloadAllTimelines()
+        return .result()
     }
 }

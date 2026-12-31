@@ -309,6 +309,8 @@ struct HomeView: View {
                 configureSession(profile: p, debounce: false)
             }
             evaluateMoodPrompt()
+            // Live Activity / Lock Screen taps are imported by this session.
+            SharedStateStore.onQueued = { [session] in await session.importQueued() }
         }
         .onChange(of: session.undoVersion) { _, _ in
             // Restart the auto-hide window whenever a new undoable action appears.

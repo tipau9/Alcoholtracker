@@ -4,7 +4,30 @@ import Foundation
 @MainActor
 final class LiveActivityService {
     static let shared = LiveActivityService()
-    private init() {}
+    private init() {
+        // Water logged in the app, the widget or the Lock Screen shows up on
+        // the Live Activity's water button.
+        NotificationCenter.default.addObserver(forName: WaterLog.didChange, object: nil, queue: .main) { _ in
+            Task { @MainActor in await LiveActivityService.shared.reflectQueued() }
+        }
+    }
+
+    private var activeActivity: Activity<PromilleActivityAttributes>? {
+        Activity<PromilleActivityAttributes>.activities.first { $0.activityState == .active }
+    }
+
+    /// Drink and water counts including entries still queued from the Lock
+    /// Screen, so a tap there shows at once even before the app imports it.
+    func reflectQueued() async {
+        guard let activity = activeActivity else { return }
+        var state = activity.content.state
+        let logged = SharedStateStore.readSession().drinks.filter { $0.abv > 0 }.count
+        let queued = SharedStateStore.readPendingDrinks().filter { $0.abv > 0 }.count
+        state.drinkCount = logged + queued
+        state.waterGlasses = WaterLog.glassesToday() + SharedStateStore.pendingWaterGlasses()
+        guard state != activity.content.state else { return }
+        await activity.update(ActivityContent(state: state, staleDate: activity.content.staleDate))
+    }
 
     func syncActivity(bac: Double, eliminationRate: Double, drinkCount: Int, soberThreshold: Double = 0.01, warningThreshold: Double = 0.5, drivingLimit: Double = 0.5, soberAt: Date? = nil, driveReadyAt: Date? = nil) {
         guard ActivityAuthorizationInfo().areActivitiesEnabled else { return }
@@ -22,7 +45,8 @@ final class LiveActivityService {
             warningThreshold: warningThreshold,
             drivingLimit: drivingLimit,
             soberAt: soberAt,
-            driveReadyAt: driveReadyAt
+            driveReadyAt: driveReadyAt,
+            waterGlasses: WaterLog.glassesToday() + SharedStateStore.pendingWaterGlasses()
         )
         // Stale at the engine's sober time: from then on the view reads the
         // shared curve instead of this snapshot. Linear fallback, capped at 12 h.

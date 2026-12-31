@@ -3,6 +3,8 @@ import Charts
 
 // MARK: - FullScreenBACChart (Feature 8)
 // Full-screen interactive BAC chart, opened by tapping the chart on HomeView.
+// Shows the night itself: from the first drink to half an hour past sober, so
+// the curve fills the screen instead of hugging the left edge of a 24 h axis.
 
 struct FullScreenBACChart: View {
 
@@ -10,17 +12,23 @@ struct FullScreenBACChart: View {
     let profile: UserProfile?
 
     @Environment(\.dismiss) private var dismiss
+    @State private var points: [BACCalculator.BACPoint] = []
     @State private var selectedPoint: BACCalculator.BACPoint?
-
-    private var curveData: [BACCalculator.BACPoint] {
-        session.bacCurve24h
-    }
 
     // Legal limit for this user: 0,0 ‰ in der Probezeit, sonst 0,5 ‰.
     private var drivingLimit: Double { profile?.drivingLimit ?? 0.5 }
 
-    private var limitDate: Date? {
-        session.hoursUntil(drivingLimit).map { Date().addingTimeInterval($0 * 3600) }
+    private var peak: BACCalculator.BACPoint? { points.max { $0.bac < $1.bac } }
+
+    private var yMax: Double {
+        max((peak?.bac ?? 0) * 1.2, drivingLimit + 0.2, 0.3)
+    }
+
+    // Axis labels every 1, 2 or 3 hours, so they never crowd each other.
+    private var hourStride: Int {
+        guard let first = points.first?.date, let last = points.last?.date else { return 1 }
+        let hours = last.timeIntervalSince(first) / 3600
+        return hours <= 5 ? 1 : (hours <= 10 ? 2 : 3)
     }
 
     var body: some View {
@@ -29,18 +37,24 @@ struct FullScreenBACChart: View {
 
             VStack(spacing: 0) {
                 header
-                if let pt = selectedPoint {
-                    selectedOverlay(pt)
-                        .padding(.horizontal, 20)
-                        .padding(.top, 12)
-                }
+                readout
+                    .padding(.horizontal, 20)
+                    .padding(.top, 8)
                 chart
-                    .padding(.horizontal, 16)
-                    .padding(.top, selectedPoint == nil ? 16 : 8)
+                    .padding(.leading, 12)
+                    .padding(.trailing, 8)
+                    .padding(.top, 16)
                     .frame(maxHeight: .infinity)
                 legend
                     .padding(.horizontal, 20)
                     .padding(.vertical, 14)
+            }
+        }
+        // Computed once and refreshed every minute, not per drag event.
+        .task {
+            while !Task.isCancelled {
+                points = session.nightCurve()
+                try? await Task.sleep(for: .seconds(60))
             }
         }
     }
@@ -51,7 +65,7 @@ struct FullScreenBACChart: View {
                 Text("Promille-Verlauf")
                     .font(.system(size: 26, weight: .light, design: .serif))
                     .foregroundStyle(Color.appText)
-                Text("24-Stunden-Ansicht")
+                Text("Vom ersten Drink bis nüchtern")
                     .font(.appCaption)
                     .foregroundStyle(Color.appTextDim)
             }
@@ -70,20 +84,33 @@ struct FullScreenBACChart: View {
         .padding(.bottom, 4)
     }
 
-    private func selectedOverlay(_ pt: BACCalculator.BACPoint) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 6) {
-            Text(String(format: "%.2f", locale: germanLocale, pt.bac))
+    // Always there (current value, or the touched point while scrubbing), so
+    // touching the chart never pushes it down.
+    private var readout: some View {
+        let value = selectedPoint?.bac ?? session.currentBAC
+        let caption = selectedPoint.map { $0.date.formatted(.dateTime.hour(.twoDigits(amPM: .omitted)).minute(.twoDigits)) + " Uhr" } ?? "Jetzt"
+        return HStack(alignment: .firstTextBaseline, spacing: 6) {
+            Text(String(format: "%.2f", locale: germanLocale, value))
                 .font(.system(size: 42, weight: .light, design: .serif))
                 .foregroundStyle(Color.appAccent)
                 .monospacedDigit()
+                .contentTransition(.numericText())
             Text("‰")
                 .scaledFont(size: 18, weight: .medium)
                 .foregroundStyle(Color.appAccent.opacity(0.7))
             Spacer()
-            Text(pt.date.formatted(.dateTime.hour(.twoDigits(amPM: .omitted)).minute()))
-                .scaledFont(size: 15, weight: .semibold, design: .monospaced)
-                .foregroundStyle(Color.appTextDim)
+            VStack(alignment: .trailing, spacing: 2) {
+                Text(caption)
+                    .scaledFont(size: 15, weight: .semibold, design: .monospaced)
+                    .foregroundStyle(Color.appTextDim)
+                if selectedPoint == nil, let peak {
+                    Text("Peak \(String(format: "%.2f", locale: germanLocale, peak.bac)) ‰ um \(peak.date.formatted(.dateTime.hour(.twoDigits(amPM: .omitted)).minute(.twoDigits)))")
+                        .font(.appMicro)
+                        .foregroundStyle(Color.appTextMuted)
+                }
+            }
         }
+        .frame(height: 56)
     }
 
     // Extracted so the ForEach resolves unambiguously as ChartContent (inline in
@@ -111,6 +138,7 @@ struct FullScreenBACChart: View {
                 endPoint: .bottom
             )
         )
+        .interpolationMethod(.monotone)
 
         LineMark(
             x: .value("Zeit", pt.date),
@@ -118,23 +146,20 @@ struct FullScreenBACChart: View {
         )
         .foregroundStyle(Color.appAccent)
         .lineStyle(StrokeStyle(lineWidth: 2.5))
+        .interpolationMethod(.monotone)
     }
 
     private var chart: some View {
         Chart {
-            curveMarks(curveData)
+            curveMarks(points)
 
             // In der Probezeit liegt die Grenze bei 0,0 ‰ (auf der Achse), eine
             // Linie dort wäre nutzlos, deshalb nur bei einer echten Grenze zeigen.
+            // Its value is in the legend; a label on the line ran into the curve.
             if drivingLimit > 0 {
                 RuleMark(y: .value("Fahrgrenze", drivingLimit))
                     .foregroundStyle(Color.statusRed.opacity(0.55))
                     .lineStyle(StrokeStyle(lineWidth: 1, dash: [5, 4]))
-                    .annotation(position: .topLeading) {
-                        Text("\(String(format: "%.1f", locale: germanLocale, drivingLimit)) Promille")
-                            .scaledFont(size: 9, weight: .medium)
-                            .foregroundStyle(Color.statusRed.opacity(0.8))
-                    }
             }
 
             RuleMark(x: .value("Jetzt", Date()))
@@ -148,14 +173,22 @@ struct FullScreenBACChart: View {
                 )
                 .foregroundStyle(Color.appAccent)
                 .symbolSize(80)
+            } else if let peak, peak.bac > 0.01 {
+                PointMark(
+                    x: .value("Zeit", peak.date),
+                    y: .value("BAC", peak.bac)
+                )
+                .foregroundStyle(Color.appAccent)
+                .symbolSize(40)
             }
         }
+        .chartYScale(domain: 0...yMax)
         .chartXAxis {
-            AxisMarks(values: .stride(by: .hour, count: 3)) { value in
+            AxisMarks(values: .stride(by: .hour, count: hourStride)) { value in
                 AxisGridLine().foregroundStyle(Color.appBorder.opacity(0.5))
                 AxisValueLabel {
                     if let d = value.as(Date.self) {
-                        Text(d.formatted(.dateTime.hour(.twoDigits(amPM: .omitted))))
+                        Text(d.formatted(.dateTime.hour(.twoDigits(amPM: .omitted)).minute(.twoDigits)))
                             .scaledFont(size: 10)
                             .foregroundStyle(Color.appTextDim)
                     }
@@ -163,7 +196,7 @@ struct FullScreenBACChart: View {
             }
         }
         .chartYAxis {
-            AxisMarks { value in
+            AxisMarks(position: .leading, values: .automatic(desiredCount: 5)) { value in
                 AxisGridLine().foregroundStyle(Color.appBorder.opacity(0.3))
                 AxisValueLabel {
                     if let v = value.as(Double.self) {
@@ -182,9 +215,10 @@ struct FullScreenBACChart: View {
                     .gesture(
                         DragGesture(minimumDistance: 0)
                             .onChanged { drag in
-                                let x = drag.location.x - geo.frame(in: .local).minX
+                                guard let plot = proxy.plotFrame else { return }
+                                let x = drag.location.x - geo[plot].minX
                                 if let date: Date = proxy.value(atX: x) {
-                                    selectedPoint = curveData.min { abs($0.date.timeIntervalSince(date)) < abs($1.date.timeIntervalSince(date)) }
+                                    selectedPoint = points.min { abs($0.date.timeIntervalSince(date)) < abs($1.date.timeIntervalSince(date)) }
                                 }
                             }
                             .onEnded { _ in selectedPoint = nil }
@@ -203,8 +237,8 @@ struct FullScreenBACChart: View {
             }
             if drivingLimit > 0 {
                 HStack(spacing: 5) {
-                    Circle().fill(Color.statusRed).frame(width: 7, height: 7)
-                    Text("\(String(format: "%.1f", locale: germanLocale, drivingLimit)) Promille")
+                    Rectangle().fill(Color.statusRed.opacity(0.7)).frame(width: 14, height: 1.5)
+                    Text("Grenze \(String(format: "%.1f", locale: germanLocale, drivingLimit)) ‰")
                         .font(.appMicro).foregroundStyle(Color.appTextDim)
                 }
             }

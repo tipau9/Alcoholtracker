@@ -25,7 +25,7 @@ struct AmountInputSheet: View {
         self.template = template
         self.profile  = profile
         self.onAdd    = onAdd
-        self.presets  = ServingSize.presets(for: template.category)
+        self.presets  = Self.presets(for: template)
 
         let baseRange: ClosedRange<Double>
         switch template.category {
@@ -54,6 +54,26 @@ struct AmountInputSheet: View {
         let sameVolume = self.presets.filter { abs($0.volumeML - clamped) < 0.5 }
         let initial = sameVolume.first { $0.name == rememberedName } ?? sameVolume.first
         self._selectedPresetID = State(initialValue: initial?.id)
+    }
+
+    /// The category's sizes plus the drink's own bottle where that is one
+    /// serving (Corona 0,355 l); a 0,7 l spirit bottle is not.
+    private static func presets(for template: DrinkTemplate) -> [ServingSize] {
+        var sizes = ServingSize.presets(for: template.category)
+        let own = template.volume
+        switch template.category {
+        case .spirits, .liqueur, .wine, .sparkling, .fortified, .shot, .cocktail:
+            return sizes
+        default:
+            break
+        }
+        guard template.category.isPackageSize(own),
+              !sizes.contains(where: { abs($0.volumeML - own) < 0.5 }) else { return sizes }
+        let label = DrinkCategory.litreLabel(own).replacingOccurrences(of: " ", with: "")
+        sizes.append(ServingSize(name: "Flasche \(label)", volumeML: own,
+                                 icon: "waterbottle.fill", description: nil))
+        sizes.sort { $0.volumeML < $1.volumeML }
+        return sizes
     }
 
     private var isValid: Bool { volume > 0 }
@@ -168,6 +188,10 @@ struct AmountInputSheet: View {
                                         )
                                     }
                                 }
+                                // The slider's tick follows the volume, so a switch
+                                // between sizes of the same volume (Pint, Krug,
+                                // Flasche 0,5L) needs its own.
+                                .sensoryFeedback(.selection, trigger: selectedPresetID)
                             }
                         }
 
@@ -250,10 +274,10 @@ struct AmountInputSheet: View {
                                 durationMinutes: $durationMinutes,
                                 estimatedMinutes: autoDurationMinutes
                             )
-                            Text("Fertig ca. \(estimatedEndTime.formatted(.dateTime.hour(.twoDigits(amPM: .omitted)).minute()))")
+                            Text("Fertig ca. \(estimatedEndTime.formatted(.dateTime.hour(.twoDigits(amPM: .omitted)).minute(.twoDigits)))")
                                 .font(.appMicro)
                                 .foregroundStyle(Color.appTextMuted)
-                            Text("Aufnahme ca. bis \(absorptionEndTime.formatted(.dateTime.hour(.twoDigits(amPM: .omitted)).minute()))")
+                            Text("Aufnahme ca. bis \(absorptionEndTime.formatted(.dateTime.hour(.twoDigits(amPM: .omitted)).minute(.twoDigits)))")
                                 .font(.appMicro)
                                 .foregroundStyle(Color.appTextMuted)
                         }

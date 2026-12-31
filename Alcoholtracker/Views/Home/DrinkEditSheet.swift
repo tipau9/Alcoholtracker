@@ -40,14 +40,15 @@ struct DrinkEditSheet: View {
 
     @Environment(\.bacSession) private var bacSession
 
-    // What this drink adds to its session's (or history day's) peak, as edited.
+    // What this drink adds to its session's (or history day's) peak, as edited,
+    // or the peak with it ("Peak danach anzeigen").
     private var bacContribution: Double? {
         guard isValid, let context = bacSession else { return nil }
         // Unmanaged copy: never inserted, so the stored drink is untouched.
         let edited = Drink(name: drink.name, volume: volume, abv: drink.abv, calories: drink.calories,
                            iconName: drink.iconName, category: drink.category, timestamp: timestamp)
         edited.drinkDurationMinutes = durationMinutes
-        return context.peakRise(replacing: drink, with: edited)
+        return context.preview(replacing: drink, with: edited)
     }
 
     private var autoDurationMinutes: Double {
@@ -165,10 +166,10 @@ struct DrinkEditSheet: View {
                                 durationMinutes: $durationMinutes,
                                 estimatedMinutes: autoDurationMinutes
                             )
-                            Text("Fertig ca. \(estimatedEndTime.formatted(.dateTime.hour(.twoDigits(amPM: .omitted)).minute()))")
+                            Text("Fertig ca. \(estimatedEndTime.formatted(.dateTime.hour(.twoDigits(amPM: .omitted)).minute(.twoDigits)))")
                                 .font(.appMicro)
                                 .foregroundStyle(Color.appTextMuted)
-                            Text("Aufnahme ca. bis \(absorptionEndTime.formatted(.dateTime.hour(.twoDigits(amPM: .omitted)).minute()))")
+                            Text("Aufnahme ca. bis \(absorptionEndTime.formatted(.dateTime.hour(.twoDigits(amPM: .omitted)).minute(.twoDigits)))")
                                 .font(.appMicro)
                                 .foregroundStyle(Color.appTextMuted)
                         }
@@ -205,11 +206,11 @@ struct DrinkEditSheet: View {
                                 Image(systemName: "gauge.with.dots.needle.33percent")
                                     .font(.system(size: 14, weight: .medium))
                                     .foregroundStyle(Color.appAccent)
-                                Text("Zum Peak")
+                                Text(BACProjectionInput.previewLabel)
                                     .font(.appCaption)
                                     .foregroundStyle(Color.appTextDim)
                                 Spacer()
-                                Text(bac.signedPermilleString)
+                                Text(BACProjectionInput.previewText(bac))
                                     .font(.appCaptionBold)
                                     .foregroundStyle(Color.statusOrange)
                                     .contentTransition(.numericText())

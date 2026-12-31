@@ -64,7 +64,8 @@ German; the German label is given in quotes where it helps.
   breath test / vomit cards (`HomeWidgetEditor`, `UserProfile.activeWidgets`).
   "Darstellung" (`HomeEditSheet`) keeps home style and warning threshold.
 - **Sip counter** ("Schluck-Zähler") for nursing a single drink.
-- **BAC curve chart**, plus a full-screen chart view.
+- **BAC curve chart**, plus a full-screen chart view of the night (first drink to
+  sober, peak marked, scrub to read any time).
 - **Morning mood prompt** the day after a session.
 - **Undo snackbar** on destructive actions.
 
@@ -72,8 +73,8 @@ German; the German label is given in quotes where it helps.
 
 - **Quick-Add sheet** with a 299-template starter catalogue across 10 categories,
   category filter chips, real-time search, and a 30-day favourites row.
-- **Amount input** with ~45 serving-size presets per category and a live BAC
-  contribution preview. Start time via "Jetzt / vor 15 min / ..." chips or a wheel
+- **Amount input** with ~45 serving-size presets per category (plus the drink's own
+  bottle, e.g. Corona 0,355 l) and a live BAC contribution preview. Start time via "Jetzt / vor 15 min / ..." chips or a wheel
   (`StartTimePicker`); a wheel time after midnight, e.g. 23:50 at 00:30, lands on
   last night. The edit sheet uses the same layout, anchored on the logged time.
 - **Bottle mode** for tracking a shared/large bottle over time: starts on the drink's
@@ -168,7 +169,8 @@ German; the German label is given in quotes where it helps.
 
 - **Home Screen & Lock Screen widgets** and a **Live Activity** for current BAC, status
   and time-to-limit (`PromilleWidgetExtension`, App Group snapshot via
-  `SharedStateStore`).
+  `SharedStateStore`). The Live Activity's "+ Wasser" / "+ Drink" buttons run in the
+  app process and update their counts on the Lock Screen at once.
 - **App Intents** for Siri / Shortcuts (`PromilleIntents`).
 - **HealthKit**: logs standard drinks (alcohol grams / 10).
 - **Background refresh** and **notifications**.

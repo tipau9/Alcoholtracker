@@ -324,6 +324,16 @@ final class SessionViewModel {
         }
     }
 
+    /// A tap on a Live Activity or Lock Screen button, run in this process:
+    /// import it now and update the Lock Screen before the intent returns,
+    /// instead of waiting for the next time the app is opened.
+    func importQueued() async {
+        consumePendingWidgetDrinks()
+        loadTodaysDrinks(force: true)
+        await deferredRecalcTask?.value
+        await LiveActivityService.shared.reflectQueued()
+    }
+
     // MARK: Drink management
 
     /// false when the drink could not be saved (it is rolled back, Home alerts).
@@ -865,6 +875,22 @@ final class SessionViewModel {
         cachedCurve(hours: 24, intervalMinutes: 30)
     }
 
+    /// Full-screen chart: from the session's first drink (at most 12 h back) to
+    /// half an hour past sober (at most 24 h ahead), at least 3 h wide, about
+    /// 100 points whatever the length.
+    func nightCurve() -> [BACCalculator.BACPoint] {
+        guard let input = bacProjectionInput else { return [] }
+        let now = Date()
+        let first = drinks.map(\.timestamp).min() ?? now
+        let start = max(min(first, now), now.addingTimeInterval(-12 * 3600))
+            .addingTimeInterval(-15 * 60)
+        let toSober = input.hoursUntil(0.005, from: now) ?? (currentBAC > 0.005 ? 24 : 0)
+        let end = max(now.addingTimeInterval(min(24, toSober) * 3600 + 30 * 60),
+                      start.addingTimeInterval(3 * 3600))
+        let hours = end.timeIntervalSince(start) / 3600
+        return input.curve(from: start, hours: hours, intervalMinutes: max(5, hours * 60 / 100))
+    }
+
     // MARK: Curve cache
     //
     // HomeView reads bacCurve/bacCurve24h on every body evaluation and each
@@ -1088,7 +1114,8 @@ final class SessionViewModel {
                 guard let self else { return }
                 // Siri or Live Activity adds while the app is open land in the App
                 // Group queue too: import them here, not only on the next foreground.
-                if !SharedStateStore.readPendingDrinks().isEmpty {
+                if !SharedStateStore.readPendingDrinks().isEmpty
+                    || SharedStateStore.pendingWaterGlasses() > 0 {
                     self.consumePendingWidgetDrinks()
                     self.loadTodaysDrinks(force: true)
                     // That already recalculated with a curve refresh; a second

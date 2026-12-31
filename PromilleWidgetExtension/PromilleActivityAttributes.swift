@@ -17,5 +17,8 @@ struct PromilleActivityAttributes: ActivityAttributes {
         // screen reflects the still-rising absorption phase correctly.
         var soberAt: Date? = nil
         var driveReadyAt: Date? = nil
+        // Water glasses today, on the water button. Optional: an activity started
+        // by an older build has no such key.
+        var waterGlasses: Int? = nil
     }
 }

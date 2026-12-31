@@ -381,7 +381,7 @@ struct DrunkDrinkManageCard: View {
                         .font(.appBodyBold)
                         .foregroundStyle(Color.appText)
                         .lineLimit(1)
-                    Text("\(Int(drink.volume)) ml · \(String(format: "%.1f", locale: germanLocale, drink.abv)) % · \(drink.timestamp.formatted(.dateTime.hour().minute()))")
+                    Text("\(Int(drink.volume)) ml · \(String(format: "%.1f", locale: germanLocale, drink.abv)) % · \(drink.timestamp.formatted(.dateTime.hour().minute(.twoDigits)))")
                         .font(.appCaption)
                         .foregroundStyle(Color.appTextDim)
                         .lineLimit(1)

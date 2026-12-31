@@ -118,14 +118,14 @@ struct DrinkRowView: View {
 
             HStack(spacing: 8) {
                 VStack(alignment: .trailing, spacing: 2) {
-                    Text(drink.timestamp.formatted(.dateTime.hour(.twoDigits(amPM: .omitted)).minute()))
+                    Text(drink.timestamp.formatted(.dateTime.hour(.twoDigits(amPM: .omitted)).minute(.twoDigits)))
                         .font(.appMicro)
                         .foregroundStyle(Color.appTextMuted)
-                    Text("bis \(drink.estimatedFinishedAt.formatted(.dateTime.hour(.twoDigits(amPM: .omitted)).minute()))")
+                    Text("bis \(drink.estimatedFinishedAt.formatted(.dateTime.hour(.twoDigits(amPM: .omitted)).minute(.twoDigits)))")
                         .font(.appMicro)
                         .foregroundStyle(Color.appTextMuted)
                     if timing.absorptionFinishedAt.timeIntervalSince(drink.estimatedFinishedAt) > 60 {
-                        Text("Aufnahme bis \(timing.absorptionFinishedAt.formatted(.dateTime.hour(.twoDigits(amPM: .omitted)).minute()))")
+                        Text("Aufnahme bis \(timing.absorptionFinishedAt.formatted(.dateTime.hour(.twoDigits(amPM: .omitted)).minute(.twoDigits)))")
                             .font(.appMicro)
                             .foregroundStyle(Color.appTextMuted)
                     }

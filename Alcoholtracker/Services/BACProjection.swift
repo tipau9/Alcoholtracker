@@ -177,6 +177,13 @@ extension BACProjectionInput {
     /// Row title next to the value in the add sheets.
     static var previewLabel: String { showPeakAfter ? "Peak danach" : "Zum Peak" }
 
+    /// Edit sheet, per the "Peak danach anzeigen" setting like the add sheets:
+    /// the session peak with the edited drink, or how much it adds.
+    func preview(replacing original: Drink, with edited: Drink) -> Double {
+        guard Self.showPeakAfter else { return peakRise(replacing: original, with: edited) }
+        return replacingDrinks(drinks.filter { $0.id != original.id } + [edited]).peakBAC()
+    }
+
     /// Edit sheet: the peak with the edited drink minus the peak without it.
     func peakRise(replacing original: Drink, with edited: Drink) -> Double {
         let others = drinks.filter { $0.id != original.id }

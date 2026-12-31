@@ -38,7 +38,7 @@ struct PhotoDetailView: View {
 
                     Spacer()
 
-                    Text(memory.timestamp.formatted(.dateTime.day(.defaultDigits).month().hour(.twoDigits(amPM: .omitted)).minute()))
+                    Text(memory.timestamp.formatted(.dateTime.day(.defaultDigits).month().hour(.twoDigits(amPM: .omitted)).minute(.twoDigits)))
                         .font(.appCaption)
                         .foregroundStyle(Color.appTextDim)
 

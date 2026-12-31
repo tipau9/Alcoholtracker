@@ -115,7 +115,7 @@ struct AdminQueueRow: View {
                             .font(.appMicro)
                             .foregroundStyle(Color.statusYellow)
                     }
-                    Text("\(item.status) · \(item.confirmedCount) Stimmen · \(item.createdAt.formatted(.dateTime.day().month().hour().minute()))")
+                    Text("\(item.status) · \(item.confirmedCount) Stimmen · \(item.createdAt.formatted(.dateTime.day().month().hour().minute(.twoDigits)))")
                         .font(.appMicro)
                         .foregroundStyle(Color.appTextMuted)
                     if let moderationVoter {
@@ -269,7 +269,7 @@ struct AdminReportRow: View {
     }
 
     private var reportMeta: String {
-        let date = report.createdAt.formatted(.dateTime.day().month().hour().minute())
+        let date = report.createdAt.formatted(.dateTime.day().month().hour().minute(.twoDigits))
         if let itemID = report.itemID {
             return "\(report.itemType) · \(shortID(itemID.uuidString)) · \(date)"
         }
@@ -295,7 +295,7 @@ struct AdminFlagRow: View {
                         .font(.appCaption)
                         .foregroundStyle(Color.appTextDim)
                         .lineLimit(2)
-                    Text("\(flag.isPublic ? "public" : "internal") · \(flag.updatedAt.formatted(.dateTime.day().month().hour().minute()))")
+                    Text("\(flag.isPublic ? "public" : "internal") · \(flag.updatedAt.formatted(.dateTime.day().month().hour().minute(.twoDigits)))")
                         .font(.appMicro)
                         .foregroundStyle(Color.appTextMuted)
                 }
@@ -334,7 +334,7 @@ struct AdminAuditRow: View {
                     .lineLimit(4)
                     .textSelection(.enabled)
             }
-            Text(entry.createdAt.formatted(.dateTime.day().month().hour().minute()))
+            Text(entry.createdAt.formatted(.dateTime.day().month().hour().minute(.twoDigits)))
                 .font(.appMicro)
                 .foregroundStyle(Color.appTextMuted)
         }
@@ -360,7 +360,7 @@ struct AdminUserRoleRow: View {
                 .font(.system(.caption, design: .monospaced, weight: .semibold))
                 .foregroundStyle(Color.appText)
                 .textSelection(.enabled)
-            Text("\(user.role) · \(user.createdAt.formatted(.dateTime.day().month().hour().minute()))")
+            Text("\(user.role) · \(user.createdAt.formatted(.dateTime.day().month().hour().minute(.twoDigits)))")
                 .font(.appCaption)
                 .foregroundStyle(Color.appTextDim)
 
