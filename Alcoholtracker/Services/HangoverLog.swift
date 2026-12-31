@@ -155,9 +155,22 @@ nonisolated enum HangoverLog {
         store(entries, entriesKey)
     }
 
+    /// Account switch: the answers go, and so does any morning check still
+    /// pending or on the lock screen, or the next account would answer (and
+    /// back up) the previous one's night.
     static func clear() {
         UserDefaults.standard.removeObject(forKey: entriesKey)
         UserDefaults.standard.removeObject(forKey: nightsKey)
+        let center = UNUserNotificationCenter.current()
+        let prefix = morningCheckID(forKey: "")
+        center.getPendingNotificationRequests { requests in
+            center.removePendingNotificationRequests(
+                withIdentifiers: requests.map(\.identifier).filter { $0.hasPrefix(prefix) })
+        }
+        center.getDeliveredNotifications { delivered in
+            center.removeDeliveredNotifications(
+                withIdentifiers: delivered.map(\.request.identifier).filter { $0.hasPrefix(prefix) })
+        }
     }
 
     // MARK: Personal correction
