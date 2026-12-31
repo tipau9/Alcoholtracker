@@ -836,6 +836,7 @@ enum DrinkDatabase {
     /// name; any other drink uses its own volume and its category's bottles.
     static let packageSizes: [String: [(label: String, ml: Double)]] = [
         "Guinness Draught":              [("Dose", 440), ("Flasche", 330)],
+        "Bacardi Breezer Lime":          [("Flasche", 275)],
         "Monkey 47 Gin":                 [("Flasche", 500)],
         "Monkey 47 Schwarzwald Dry Gin": [("Flasche", 500)],
         "Red Bull":                      [("Dose", 355), ("Dose", 473)],
