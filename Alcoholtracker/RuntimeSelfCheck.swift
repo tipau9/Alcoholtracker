@@ -625,6 +625,38 @@ enum RuntimeSelfCheck {
         checkInt("catalog_missingFileIsNil", DrinkDatabase.loadCatalog(from: nil) == nil ? 1 : 0, 1)
         try? FileManager.default.removeItem(at: badFile)
 
+        // 7h) Scale: 20.000 synthetic drinks in an in-memory store. Logged, not
+        //     asserted: the measured numbers behind "how many drinks before the
+        //     app slows down" (insert = first seed, fetch = Quick-Add opening,
+        //     search = one keystroke that matches nothing, so a full scan).
+        if let box = try? ModelContainer(for: DrinkTemplate.self,
+                                         configurations: ModelConfiguration(isStoredInMemoryOnly: true)) {
+            let ctx = box.mainContext
+            let clock = ContinuousClock()
+            func ms(_ d: Duration) -> Double {
+                Double(d.components.seconds) * 1000 + Double(d.components.attoseconds) / 1e15
+            }
+            let insert = clock.measure {
+                for i in 0..<20_000 {
+                    ctx.insert(DrinkTemplate(name: "Marke \(i) Pils", category: .beer,
+                                             volume: 500, abv: 5, calories: 210))
+                }
+                try? ctx.save()
+            }
+            var fetched: [DrinkTemplate] = []
+            let fetch = clock.measure {
+                fetched = (try? ctx.fetch(FetchDescriptor<DrinkTemplate>(
+                    sortBy: [SortDescriptor(\.usageCount, order: .reverse)]))) ?? []
+            }
+            let queries = (0..<20).map { DrinkTemplate.searchKey("kein treffer \($0)") }
+            var hits = 0
+            let search = clock.measure {
+                for q in queries { hits += fetched.lazy.filter { $0.matchKey.contains(q) }.prefix(50).count }
+            }
+            print(String(format: "DIAG catalog20k rows=%d insert_ms=%.0f fetch_ms=%.0f search_ms=%.1f hits=%d",
+                         fetched.count, ms(insert), ms(fetch), ms(search) / 20, hits))
+        }
+
         print("SELFCHECK SUMMARY pass=\(pass) fail=\(fail)")
     }
 }

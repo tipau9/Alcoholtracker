@@ -71,14 +71,16 @@ German; the German label is given in quotes where it helps.
 
 ## Drink logging ("Hinzufügen")
 
-- **Quick-Add sheet** with a 682-template starter catalogue across 10 categories,
+- **Quick-Add sheet** with a 682-template starter catalogue across 10 categories
+  (`drink_catalog.json`, one file in the app bundle, built for ~20.000 drinks: stored
+  search keys, screens fetch only what they show, seeding only when the file changed),
   category filter chips, real-time search, and a 30-day favourites row.
 - **Amount input** with ~45 serving-size presets per category (plus the drink's own
   bottle, e.g. Corona 0,355 l) and a live BAC contribution preview. Start time via "Jetzt / vor 15 min / ..." chips or a wheel
   (`StartTimePicker`); a wheel time after midnight, e.g. 23:50 at 00:30, lands on
   last night. The edit sheet uses the same layout, anchored on the logged time.
 - **Bottle mode** for tracking a shared/large bottle over time: starts on the drink's
-  own bottle size (or the one it is mostly sold in, `DrinkDatabase.packageSizes`, e.g.
+  own bottle size (or the one it is mostly sold in, the catalogue's `packages`, e.g.
   Monkey 47 0,5 l) and remembers size and level per drink across launches
   (`BottleMemory`), with a start time for the first glass.
 - **Quick Mix**: pick a spirit + a mixer (55-entry mixer database, 8 categories) with a
