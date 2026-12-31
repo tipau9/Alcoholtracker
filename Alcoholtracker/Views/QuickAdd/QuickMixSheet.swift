@@ -16,11 +16,20 @@ struct QuickMixSheet: View {
     @State private var shareConfirm = false
     @State private var showShareConfirmation = false
 
-    // Only what a mix can be made from (DrinkCategory raw values), not the catalog.
-    @Query(filter: #Predicate<DrinkTemplate> {
-        $0.categoryRaw == "spirits" || $0.categoryRaw == "liqueur" || $0.categoryRaw == "shot"
-    }, sort: [SortDescriptor(\DrinkTemplate.usageCount, order: .reverse)])
-    private var spiritBase: [DrinkTemplate]
+    // Only what a mix can be made from, not the whole catalog.
+    @Query private var spiritBase: [DrinkTemplate]
+
+    init(profile: UserProfile?, onAdd: @escaping (Drink) -> Void) {
+        self.profile = profile
+        self.onAdd = onAdd
+        // A captured array (SQL IN) instead of three || literal comparisons:
+        // those timed out the type checker on CI.
+        let kinds = [DrinkCategory.spirits, .liqueur, .shot].map(\.rawValue)
+        _spiritBase = Query(
+            filter: #Predicate<DrinkTemplate> { kinds.contains($0.categoryRaw) },
+            sort: [SortDescriptor(\DrinkTemplate.usageCount, order: .reverse)]
+        )
+    }
 
     @State private var selectedSpirit: DrinkTemplate? = nil
     @State private var selectedMixer: Mixer? = nil
@@ -310,7 +319,7 @@ struct QuickMixSheet: View {
                                 .foregroundStyle(Color.appTextDim)
                         }
                     }
-                    .animation(.easeOut(duration: 0.15), value: spiritFraction)
+                    .animation(.appSnappy, value: spiritFraction)
                 }
             }
 
