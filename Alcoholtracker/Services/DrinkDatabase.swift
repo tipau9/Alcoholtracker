@@ -841,15 +841,52 @@ enum DrinkDatabase {
 
     // MARK: Gebinde
 
-    /// Packages a catalog drink is sold in besides its own volume, most common
-    /// first (labels for the amount sheet: "Dose" or "Flasche"). Matched by
-    /// name; any other drink uses its own volume and its category's bottles.
+    /// Packages a catalog drink is sold in, most common first (labels for the
+    /// amount sheet: "Dose" or "Flasche"). Matched by name; any other drink
+    /// uses its own volume and its category's bottles. Only packages with the
+    /// entry's own ABV: the 4 % Smirnoff Ice bottle and the 10 % can are two
+    /// entries, so neither lists the other's size.
     static let packageSizes: [String: [(label: String, ml: Double)]] = [
-        "Guinness Draught":              [("Dose", 440), ("Flasche", 330)],
-        "Bacardi Breezer Lime":          [("Flasche", 275)],
-        "Monkey 47 Gin":                 [("Flasche", 500)],
-        "Monkey 47 Schwarzwald Dry Gin": [("Flasche", 500)],
-        "Red Bull":                      [("Dose", 355), ("Dose", 473)],
+        // Bier (Sondergrößen)
+        "Guinness Draught":                   [("Dose", 440), ("Flasche", 330)],
+        "Corona Extra":                       [("Flasche", 355), ("Dose", 330)],
+        "Corona Cero 0.0%":                   [("Flasche", 355), ("Dose", 330)],
+        "Modelo Especial":                    [("Flasche", 355)],
+        "Schumacher Alt":                     [("Flasche", 1000)],
+        "Desperados Original":                [("Flasche", 330), ("Flasche", 400)],
+
+        // Mischgetränke / RTD (250 ml und 275 ml)
+        "Smirnoff Ice":                       [("Flasche", 275)],
+        "Smirnoff Ice Original":              [("Dose", 250)],
+        "Smirnoff Ice Tropical":              [("Dose", 250)],
+        "Bacardi Breezer Lime":               [("Flasche", 275)],
+        "Gordon's Gin & Tonic":               [("Dose", 250)],
+        "Bombay Sapphire Gin & Tonic":        [("Dose", 250), ("Dose", 330)],
+        "Malibu Pineapple Dose":              [("Dose", 250)],
+        "Wodka Energy Dose":                  [("Dose", 250)],
+        "Kleiner Feigling Coco Biscuit Dose": [("Dose", 250)],
+
+        // Spirituosen und Liköre (0,5 l statt 0,7 l, 20-ml-Portionsflaschen)
+        "Monkey 47 Gin":                      [("Flasche", 500)],
+        "Monkey 47 Schwarzwald Dry Gin":      [("Flasche", 500)],
+        "Gin Sul Dry Gin":                    [("Flasche", 500)],
+        "Prinz Williams-Christ-Birne":        [("Flasche", 500)],
+        "Prinz Alte Marille":                 [("Flasche", 500)],
+        "Lantenhammer Haselnuss":             [("Flasche", 500)],
+        "Underberg":                          [("Flasche", 20)],
+        "Underberg Kräuterlikör":             [("Flasche", 20)],
+        "Kümmerling":                         [("Flasche", 20)],
+        "Kuemmerling Kräuterlikör":           [("Flasche", 20)],
+        "Kleiner Feigling Original":          [("Flasche", 20), ("Flasche", 500)],
+
+        // Cider, Hard Seltzer und Alkoholfreies
+        "Truly Wild Berry":                   [("Dose", 355)],
+        "Red Bull":                           [("Dose", 250), ("Dose", 355), ("Dose", 473)],
+        "Light live Hugo Alkoholfrei":        [("Flasche", 200), ("Flasche", 750)],
+        "Coca-Cola":                          [("Flasche", 200), ("Flasche", 1000)],
+        "Coca-Cola Zero":                     [("Flasche", 200), ("Flasche", 1000)],
+        "Fanta Orange":                       [("Flasche", 200), ("Flasche", 1000)],
+        "Sprite":                             [("Flasche", 200), ("Flasche", 1000)],
     ]
 
     static func packageVolumes(_ name: String) -> [Double] {
