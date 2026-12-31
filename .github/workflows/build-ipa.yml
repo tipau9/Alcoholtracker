@@ -166,7 +166,9 @@ jobs:
             echo "=== launching with -selfCheck (attempt $attempt) ==="
             : > selfcheck.log
             ( xcrun simctl launch --console-pty "$UDID" com.tipau.Alcoholtracker -selfCheck > selfcheck.log 2>&1 ) &
-            for i in $(seq 1 30); do
+            # 90 s like the vectors step: the catalog checks seed ~1700 drinks
+            # three times and 7h times 20.000, before SUMMARY is printed.
+            for i in $(seq 1 90); do
               grep -q "SELFCHECK SUMMARY" selfcheck.log && break
               sleep 1
             done

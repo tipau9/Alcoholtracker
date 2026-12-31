@@ -89,7 +89,13 @@
    "volumeML": 330.0,
    "abv": 5.0,
    "calories": 142,
-   "iconName": "mug.fill"
+   "iconName": "mug.fill",
+   "packages": [
+    {
+     "label": "Flasche",
+     "ml": 400
+    }
+   ]
   },
   {
    "name": "Hofbräu Original",
@@ -175,7 +181,13 @@
    "volumeML": 330.0,
    "abv": 4.8,
    "calories": 142,
-   "iconName": "mug.fill"
+   "iconName": "mug.fill",
+   "packages": [
+    {
+     "label": "Flasche",
+     "ml": 500
+    }
+   ]
   },
   {
    "name": "Weihenstephaner Hefeweißbier",
@@ -1469,7 +1481,13 @@
    "volumeML": 40.0,
    "abv": 40.0,
    "calories": 135,
-   "iconName": "wineglass.fill"
+   "iconName": "wineglass.fill",
+   "packages": [
+    {
+     "label": "Flasche",
+     "ml": 700
+    }
+   ]
   },
   {
    "name": "Triple Sec",
@@ -1525,7 +1543,13 @@
    "volumeML": 40.0,
    "abv": 20.0,
    "calories": 115,
-   "iconName": "wineglass.fill"
+   "iconName": "wineglass.fill",
+   "packages": [
+    {
+     "label": "Flasche",
+     "ml": 700
+    }
+   ]
   },
   {
    "name": "Amaretto Disaronno",
@@ -1589,7 +1613,13 @@
    "volumeML": 40.0,
    "abv": 15.5,
    "calories": 125,
-   "iconName": "wineglass.fill"
+   "iconName": "wineglass.fill",
+   "packages": [
+    {
+     "label": "Flasche",
+     "ml": 500
+    }
+   ]
   },
   {
    "name": "Berliner Luft",
@@ -4261,7 +4291,13 @@
    "volumeML": 40.0,
    "abv": 40.0,
    "calories": 88,
-   "iconName": "flame.fill"
+   "iconName": "flame.fill",
+   "packages": [
+    {
+     "label": "Flasche",
+     "ml": 700
+    }
+   ]
   },
   {
    "name": "Gordon's London Dry Gin",
@@ -4897,7 +4933,13 @@
    "volumeML": 50.0,
    "abv": 17.0,
    "calories": 52,
-   "iconName": "wineglass.fill"
+   "iconName": "wineglass.fill",
+   "packages": [
+    {
+     "label": "Flasche",
+     "ml": 700
+    }
+   ]
   },
   {
    "name": "Eckes Edelkirsch",
@@ -5153,7 +5195,13 @@
    "volumeML": 100.0,
    "abv": 11.5,
    "calories": 80,
-   "iconName": "wineglass.fill"
+   "iconName": "wineglass.fill",
+   "packages": [
+    {
+     "label": "Flasche",
+     "ml": 750
+    }
+   ]
   },
   {
    "name": "Fürst von Metternich Riesling Sekt",
@@ -5329,7 +5377,13 @@
    "volumeML": 40.0,
    "abv": 40.0,
    "calories": 88,
-   "iconName": "flame.fill"
+   "iconName": "flame.fill",
+   "packages": [
+    {
+     "label": "Flasche",
+     "ml": 500
+    }
+   ]
   },
   {
    "name": "Siegfried Rheinland Dry Gin",
@@ -5435,7 +5489,13 @@
    "volumeML": 40.0,
    "abv": 40.0,
    "calories": 88,
-   "iconName": "flame.fill"
+   "iconName": "flame.fill",
+   "packages": [
+    {
+     "label": "Flasche",
+     "ml": 700
+    }
+   ]
   },
   {
    "name": "Bushmills Original",
@@ -5603,7 +5663,13 @@
    "volumeML": 20.0,
    "abv": 35.0,
    "calories": 43,
-   "iconName": "wineglass.fill"
+   "iconName": "wineglass.fill",
+   "packages": [
+    {
+     "label": "Flasche",
+     "ml": 700
+    }
+   ]
   },
   {
    "name": "Schierker Feuerstein",
@@ -5611,7 +5677,13 @@
    "volumeML": 20.0,
    "abv": 35.0,
    "calories": 43,
-   "iconName": "wineglass.fill"
+   "iconName": "wineglass.fill",
+   "packages": [
+    {
+     "label": "Flasche",
+     "ml": 700
+    }
+   ]
   },
   {
    "name": "Wurzelpeter",
@@ -5863,14 +5935,6 @@
    "volumeML": 500.0,
    "abv": 0.4,
    "calories": 86,
-   "iconName": "mug.fill"
-  },
-  {
-   "name": "Corona Cero Bier alkoholfrei",
-   "category": "beer",
-   "volumeML": 335.0,
-   "abv": 0.4,
-   "calories": 58,
    "iconName": "mug.fill"
   },
   {
@@ -6976,27 +7040,11 @@
    ]
   },
   {
-   "name": "Carlsberg Beer",
-   "category": "beer",
-   "volumeML": 330.0,
-   "abv": 5.0,
-   "calories": 142,
-   "iconName": "mug.fill"
-  },
-  {
    "name": "Carlsberg Elephant Extra Strong 10,5%",
    "category": "beer",
    "volumeML": 500.0,
    "abv": 10.5,
    "calories": 369,
-   "iconName": "mug.fill"
-  },
-  {
-   "name": "Corona Mexican Beer",
-   "category": "beer",
-   "volumeML": 355.0,
-   "abv": 4.5,
-   "calories": 143,
    "iconName": "mug.fill"
   },
   {
@@ -7080,22 +7128,6 @@
    "iconName": "mug.fill"
   },
   {
-   "name": "Heineken Bier",
-   "category": "beer",
-   "volumeML": 400.0,
-   "abv": 5.0,
-   "calories": 172,
-   "iconName": "mug.fill"
-  },
-  {
-   "name": "Heineken Premium Beer",
-   "category": "beer",
-   "volumeML": 330.0,
-   "abv": 5.0,
-   "calories": 142,
-   "iconName": "mug.fill"
-  },
-  {
    "name": "Hellers Kölsch",
    "category": "beer",
    "volumeML": 330.0,
@@ -7160,22 +7192,6 @@
    "iconName": "mug.fill"
   },
   {
-   "name": "Peroni Nastro Azzuro Bier Italiana",
-   "category": "beer",
-   "volumeML": 330.0,
-   "abv": 5.0,
-   "calories": 142,
-   "iconName": "mug.fill"
-  },
-  {
-   "name": "Peroni Nastro Azzurro Lagerbier",
-   "category": "beer",
-   "volumeML": 330.0,
-   "abv": 5.0,
-   "calories": 142,
-   "iconName": "mug.fill"
-  },
-  {
    "name": "Richmodis Kölsch",
    "category": "beer",
    "volumeML": 330.0,
@@ -7195,22 +7211,6 @@
    "volumeML": 330.0,
    "abv": 4.8,
    "calories": 138,
-   "iconName": "mug.fill"
-  },
-  {
-   "name": "San Miguel",
-   "category": "beer",
-   "volumeML": 330.0,
-   "abv": 5.4,
-   "calories": 149,
-   "iconName": "mug.fill"
-  },
-  {
-   "name": "San Miguel Cerveza",
-   "category": "beer",
-   "volumeML": 330.0,
-   "abv": 5.4,
-   "calories": 149,
    "iconName": "mug.fill"
   },
   {
@@ -7250,14 +7250,6 @@
    "iconName": "mug.fill"
   },
   {
-   "name": "Singha Thai Bier",
-   "category": "beer",
-   "volumeML": 330.0,
-   "abv": 5.0,
-   "calories": 142,
-   "iconName": "mug.fill"
-  },
-  {
    "name": "Spaten München Hell",
    "category": "beer",
    "volumeML": 500.0,
@@ -7279,14 +7271,6 @@
    "volumeML": 275.0,
    "abv": 5.2,
    "calories": 121,
-   "iconName": "mug.fill"
-  },
-  {
-   "name": "Warsteiner",
-   "category": "beer",
-   "volumeML": 500.0,
-   "abv": 4.8,
-   "calories": 209,
    "iconName": "mug.fill"
   },
   {
@@ -7320,18 +7304,12 @@
    "iconName": "mug.fill"
   },
   {
-   "name": "Kleiner Feigling Green Lemon Special Edition",
-   "category": "liqueur",
-   "volumeML": 20.0,
+   "name": "Kleiner Feigling Green Lemon",
+   "category": "mixed",
+   "volumeML": 500.0,
    "abv": 15.0,
-   "calories": 21,
-   "iconName": "wineglass.fill",
-   "packages": [
-    {
-     "label": "Flasche",
-     "ml": 500
-    }
-   ]
+   "calories": 524,
+   "iconName": "mug.fill"
   },
   {
    "name": "Mixery Iced Black Bier & Cola-Lima",
@@ -7612,20 +7590,6 @@
    "iconName": "wineglass.fill"
   },
   {
-   "name": "Amarula Marula Fruit and Cream",
-   "category": "liqueur",
-   "volumeML": 20.0,
-   "abv": 17.0,
-   "calories": 23,
-   "iconName": "wineglass.fill",
-   "packages": [
-    {
-     "label": "Flasche",
-     "ml": 700
-    }
-   ]
-  },
-  {
    "name": "Badel Pelinkovac Kräuterlikör",
    "category": "liqueur",
    "volumeML": 20.0,
@@ -7738,22 +7702,6 @@
    ]
   },
   {
-   "name": "Berentzen Minis Partybecher",
-   "category": "liqueur",
-   "volumeML": 20.0,
-   "abv": 16.33,
-   "calories": 22,
-   "iconName": "wineglass.fill"
-  },
-  {
-   "name": "Berentzen Minis mit Gürtel",
-   "category": "liqueur",
-   "volumeML": 20.0,
-   "abv": 16.5,
-   "calories": 23,
-   "iconName": "wineglass.fill"
-  },
-  {
    "name": "Berentzen Waldfrucht",
    "category": "liqueur",
    "volumeML": 20.0,
@@ -7844,20 +7792,6 @@
    "abv": 40.0,
    "calories": 49,
    "iconName": "wineglass.fill"
-  },
-  {
-   "name": "Bärenjäger Honiglikör",
-   "category": "liqueur",
-   "volumeML": 20.0,
-   "abv": 35.0,
-   "calories": 43,
-   "iconName": "wineglass.fill",
-   "packages": [
-    {
-     "label": "Flasche",
-     "ml": 700
-    }
-   ]
   },
   {
    "name": "Caffo Clementino della Piana",
@@ -8092,14 +8026,6 @@
    ]
   },
   {
-   "name": "Flimm Mini-Mix",
-   "category": "liqueur",
-   "volumeML": 20.0,
-   "abv": 22.0,
-   "calories": 29,
-   "iconName": "wineglass.fill"
-  },
-  {
    "name": "Flimm Nachteule Milder Lakritzlikör",
    "category": "liqueur",
    "volumeML": 20.0,
@@ -8128,20 +8054,6 @@
     {
      "label": "Flasche",
      "ml": 1000
-    }
-   ]
-  },
-  {
-   "name": "Frangelico Liqueur Haselnuss",
-   "category": "liqueur",
-   "volumeML": 20.0,
-   "abv": 20.0,
-   "calories": 26,
-   "iconName": "wineglass.fill",
-   "packages": [
-    {
-     "label": "Flasche",
-     "ml": 700
     }
    ]
   },
@@ -8193,20 +8105,6 @@
    "volumeML": 20.0,
    "abv": 36.0,
    "calories": 44,
-   "iconName": "wineglass.fill",
-   "packages": [
-    {
-     "label": "Flasche",
-     "ml": 700
-    }
-   ]
-  },
-  {
-   "name": "Grand Marnier Cordon Rouge Triple Orange Liqueur",
-   "category": "liqueur",
-   "volumeML": 20.0,
-   "abv": 40.0,
-   "calories": 49,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -8385,22 +8283,6 @@
    "volumeML": 20.0,
    "abv": 15.0,
    "calories": 21,
-   "iconName": "wineglass.fill"
-  },
-  {
-   "name": "Kleiner Feigling Mix-Bringsel",
-   "category": "liqueur",
-   "volumeML": 20.0,
-   "abv": 15.83,
-   "calories": 22,
-   "iconName": "wineglass.fill"
-  },
-  {
-   "name": "Kleiner Feigling Party-Päck",
-   "category": "liqueur",
-   "volumeML": 20.0,
-   "abv": 15.83,
-   "calories": 22,
    "iconName": "wineglass.fill"
   },
   {
@@ -8866,20 +8748,6 @@
    ]
   },
   {
-   "name": "Schierker Feuerstein Kräuter-Halb-Bitter",
-   "category": "liqueur",
-   "volumeML": 20.0,
-   "abv": 35.0,
-   "calories": 43,
-   "iconName": "wineglass.fill",
-   "packages": [
-    {
-     "label": "Flasche",
-     "ml": 700
-    }
-   ]
-  },
-  {
    "name": "Schilkin Berliner Luft Pfefferminz Likör",
    "category": "liqueur",
    "volumeML": 20.0,
@@ -8899,20 +8767,6 @@
    "volumeML": 20.0,
    "abv": 38.0,
    "calories": 47,
-   "iconName": "wineglass.fill",
-   "packages": [
-    {
-     "label": "Flasche",
-     "ml": 500
-    }
-   ]
-  },
-  {
-   "name": "Sheridan's Coffee Layered Liqueur",
-   "category": "liqueur",
-   "volumeML": 20.0,
-   "abv": 15.5,
-   "calories": 21,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -8957,14 +8811,6 @@
    "volumeML": 20.0,
    "abv": 30.0,
    "calories": 38,
-   "iconName": "wineglass.fill"
-  },
-  {
-   "name": "Underberg Magenbitter",
-   "category": "liqueur",
-   "volumeML": 20.0,
-   "abv": 44.0,
-   "calories": 53,
    "iconName": "wineglass.fill"
   },
   {
@@ -9286,7 +9132,7 @@
    ]
   },
   {
-   "name": "Kleiner Feigling Red Berry Sour Die Box.",
+   "name": "Kleiner Feigling Red Berry Sour",
    "category": "liqueur",
    "volumeML": 20.0,
    "abv": 15.0,
@@ -9833,20 +9679,6 @@
   },
   {
    "name": "Freixenet Carta Rotina",
-   "category": "sparkling",
-   "volumeML": 100.0,
-   "abv": 11.5,
-   "calories": 81,
-   "iconName": "wineglass.fill",
-   "packages": [
-    {
-     "label": "Flasche",
-     "ml": 750
-    }
-   ]
-  },
-  {
-   "name": "Freixenet Cordon Negro brut",
    "category": "sparkling",
    "volumeML": 100.0,
    "abv": 11.5,
@@ -12468,20 +12300,6 @@
    ]
   },
   {
-   "name": "Monkey Shoulder Blended Malt Scotch Whisky",
-   "category": "spirits",
-   "volumeML": 40.0,
-   "abv": 40.0,
-   "calories": 90,
-   "iconName": "flame.fill",
-   "packages": [
-    {
-     "label": "Flasche",
-     "ml": 700
-    }
-   ]
-  },
-  {
    "name": "Moskovskaya & Lemon",
    "category": "mixed",
    "volumeML": 330.0,
@@ -12503,20 +12321,6 @@
    "volumeML": 40.0,
    "abv": 38.0,
    "calories": 85,
-   "iconName": "flame.fill",
-   "packages": [
-    {
-     "label": "Flasche",
-     "ml": 500
-    }
-   ]
-  },
-  {
-   "name": "Needle Blackforest Dry Gin",
-   "category": "spirits",
-   "volumeML": 40.0,
-   "abv": 40.0,
-   "calories": 90,
    "iconName": "flame.fill",
    "packages": [
     {
@@ -12713,20 +12517,6 @@
    "volumeML": 40.0,
    "abv": 37.5,
    "calories": 84,
-   "iconName": "flame.fill",
-   "packages": [
-    {
-     "label": "Flasche",
-     "ml": 700
-    }
-   ]
-  },
-  {
-   "name": "SKYY Vodka inkl. Highball Glas",
-   "category": "spirits",
-   "volumeML": 40.0,
-   "abv": 40.0,
-   "calories": 90,
    "iconName": "flame.fill",
    "packages": [
     {
@@ -12992,7 +12782,7 @@
    ]
   },
   {
-   "name": "Wodka Gorbatschow Special Edition Raspberry",
+   "name": "Wodka Gorbatschow Raspberry",
    "category": "spirits",
    "volumeML": 40.0,
    "abv": 37.5,
@@ -13149,8 +12939,8 @@
    "name": "14 Quattordici Rotwein Primitivo di Marina IGT trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 13.5,
+   "calories": 178,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -13275,8 +13065,8 @@
    "name": "Amarone Della Rotwein Valpolicella Classico trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 15.0,
+   "calories": 194,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -14055,8 +13845,8 @@
    "name": "Cantina di Negrar Rotwein Valpolicella Ripasso trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 14.0,
+   "calories": 183,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -14083,8 +13873,8 @@
    "name": "Carnivor Rotwein Zinfandel trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 14.0,
+   "calories": 183,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -14363,8 +14153,8 @@
    "name": "Contessa Marina Rotwein Merlot Primitivo trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 13.5,
+   "calories": 178,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -14559,8 +14349,8 @@
    "name": "Dark Horse Rotwein Zinfandel trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 14.0,
+   "calories": 183,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -14587,8 +14377,8 @@
    "name": "Demeter Bio la mia natura Rotwein Primitivo",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 13.5,
+   "calories": 178,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -14861,8 +14651,8 @@
    "name": "Doppio Passo Rotwein Bio Primitivo Halbtrocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 13.5,
+   "calories": 178,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -14875,16 +14665,16 @@
    "name": "Doppio Passo Rotwein Primitivo Puglia halbtrocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 13.5,
+   "calories": 178,
    "iconName": "wineglass.fill"
   },
   {
    "name": "Doppio Passo Rotwein Primitivo halbtrocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 13.5,
+   "calories": 178,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -15135,8 +14925,8 @@
    "name": "Famiglia Rocca Rotwein Primitivo Susumaniello halbtrocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 13.5,
+   "calories": 178,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -15471,8 +15261,8 @@
    "name": "Gallo Rotwein Family Vineyards Zinfandel halbtrocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 14.0,
+   "calories": 183,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -16385,8 +16175,8 @@
    "name": "Latentia Novantaceppi Rotwein Primitivo halbtrocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 13.5,
+   "calories": 178,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -16413,8 +16203,8 @@
    "name": "Latentia Rotwein Montepulciano D'Abruzzo trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 13.5,
+   "calories": 178,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -16861,8 +16651,8 @@
    "name": "Luna Argenta Rotwein Primitivo halbtrocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 13.5,
+   "calories": 178,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -16875,8 +16665,8 @@
    "name": "Lunatico Rotwein Montepulciano d'Abruzzo DOC",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 13.5,
+   "calories": 178,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -17309,8 +17099,8 @@
    "name": "Miluna Primitivo Di Manduria Rotwein",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 14.0,
+   "calories": 183,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -17351,8 +17141,8 @@
    "name": "Miluna Rotwein Primitivo Salento trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 13.5,
+   "calories": 178,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -17533,8 +17323,8 @@
    "name": "Mucchietto Bio Rotwein Nero D´Avola-Shiraz DOC halbtrocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 13.5,
+   "calories": 178,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -17603,8 +17393,8 @@
    "name": "Nederburg Rotwein Shiraz trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 13.5,
+   "calories": 178,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -17617,8 +17407,8 @@
    "name": "Novantaceppi Appassimento Puglia Rotwein halbtrocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 14.0,
+   "calories": 183,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -17631,8 +17421,8 @@
    "name": "Novantaceppi Rotwein Primitivo Di Manduria halbtrocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 14.0,
+   "calories": 183,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -17947,8 +17737,8 @@
    "name": "Prima Pietra Rotwein Amarone trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 15.0,
+   "calories": 194,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -17961,8 +17751,8 @@
    "name": "Primitivo Di Manduria Rotwein DOC Riserva halbtrocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 14.0,
+   "calories": 183,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -17975,8 +17765,8 @@
    "name": "Primitivo Susumaniello Puglia Rotwein IGT",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 13.5,
+   "calories": 178,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -18031,8 +17821,8 @@
    "name": "Ragazza Bio Rotwein Primitivo Villa San Giorgio trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 13.5,
+   "calories": 178,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -18511,8 +18301,8 @@
    "name": "Sontino Bio Rotwein Primitivo trocken vegan",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 13.5,
+   "calories": 178,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -18745,8 +18535,8 @@
    "name": "Tuella Douro Rotwein Symington trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 13.5,
+   "calories": 178,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -19307,8 +19097,8 @@
    "name": "Yellow Tail Rotwein Shiraz trocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 13.5,
+   "calories": 178,
    "iconName": "wineglass.fill",
    "packages": [
     {
@@ -19335,8 +19125,8 @@
    "name": "Zonin Rotwein Primitivo IGT halbtrocken",
    "category": "wine",
    "volumeML": 200.0,
-   "abv": 13.0,
-   "calories": 172,
+   "abv": 13.5,
+   "calories": 178,
    "iconName": "wineglass.fill",
    "packages": [
     {
