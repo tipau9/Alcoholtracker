@@ -8,7 +8,7 @@ import SwiftData
 
 enum DrinkDatabase {
 
-    private static let catalogVersion = 6
+    private static let catalogVersion = 7
     private static let versionKey     = "DrinkDatabaseVersion"
 
     static let defaults: [DrinkTemplate] = bier + wein + sektUndSchaumwein
@@ -83,7 +83,7 @@ enum DrinkDatabase {
 
         // Spezialitäten und Dunkel
         DrinkTemplate(name: "Köstritzer Schwarzbier",       category: .beer, volume: 330, abv: 4.8,  calories: 145, iconName: "mug.fill"),
-        DrinkTemplate(name: "Guinness Draught",             category: .beer, volume: 500, abv: 4.2,  calories: 190, iconName: "mug.fill"),
+        DrinkTemplate(name: "Guinness Draught",             category: .beer, volume: 440, abv: 4.2,  calories: 167, iconName: "mug.fill"),
         DrinkTemplate(name: "Murphy's Irish Stout",         category: .beer, volume: 500, abv: 4.0,  calories: 185, iconName: "mug.fill"),
         DrinkTemplate(name: "Erdinger Pikantus",            category: .beer, volume: 500, abv: 7.3,  calories: 270, iconName: "mug.fill"),
         DrinkTemplate(name: "Andechser Doppelbock Dunkel",  category: .beer, volume: 500, abv: 7.1,  calories: 265, iconName: "mug.fill"),
@@ -566,10 +566,10 @@ enum DrinkDatabase {
         DrinkTemplate(name: "Jack Daniel's Berry",              category: .mixed, volume: 330, abv: 10.0, calories: 214, iconName: "cylinder.fill"),
         DrinkTemplate(name: "Jack Daniel's Ginger",             category: .mixed, volume: 330, abv: 10.0, calories: 214, iconName: "cylinder.fill"),
         DrinkTemplate(name: "Jim Beam Ice Tea",                 category: .mixed, volume: 330, abv: 10.0, calories: 214, iconName: "cylinder.fill"),
-        DrinkTemplate(name: "Gordon's Gin & Tonic",             category: .mixed, volume: 330, abv: 10.0, calories: 214, iconName: "cylinder.fill"),
+        DrinkTemplate(name: "Gordon's Gin & Tonic",             category: .mixed, volume: 250, abv: 10.0, calories: 162, iconName: "cylinder.fill"),
         DrinkTemplate(name: "Bombay Sapphire Gin & Tonic",      category: .mixed, volume: 330, abv: 10.0, calories: 214, iconName: "cylinder.fill"),
-        DrinkTemplate(name: "Smirnoff Ice Original",            category: .mixed, volume: 250, abv: 4.0,  calories: 65,  iconName: "cylinder.fill"),
-        DrinkTemplate(name: "Smirnoff Ice Tropical",            category: .mixed, volume: 250, abv: 4.0,  calories: 65,  iconName: "cylinder.fill"),
+        DrinkTemplate(name: "Smirnoff Ice Original",            category: .mixed, volume: 250, abv: 10.0, calories: 200, iconName: "cylinder.fill"),
+        DrinkTemplate(name: "Smirnoff Ice Tropical",            category: .mixed, volume: 250, abv: 10.0, calories: 200, iconName: "cylinder.fill"),
         DrinkTemplate(name: "Bacardi Razz & Sprite",            category: .mixed, volume: 330, abv: 10.0, calories: 214, iconName: "cylinder.fill"),
         DrinkTemplate(name: "Bacardi Mojito Dose",              category: .mixed, volume: 330, abv: 10.0, calories: 214, iconName: "cylinder.fill"),
         DrinkTemplate(name: "Pitu Caipirinha Dose",             category: .mixed, volume: 330, abv: 10.0, calories: 214, iconName: "cylinder.fill"),
@@ -800,6 +800,24 @@ enum DrinkDatabase {
         for template in defaults where !existingNames.contains(template.name) {
             context.insert(template)
         }
+        // Values corrected in v7 (the 0,25 l Smirnoff Ice can has 10 %, not the
+        // 4 % of the 0,275 l bottle; Gordon's comes in 0,25 l, Guinness in
+        // 0,44 l cans). Fixed only where an entry still has the old value, so a
+        // change of the user's own stays.
+        let corrected: [String: (volume: Double, abv: Double)] = [
+            "Smirnoff Ice Original": (250, 4.0),
+            "Smirnoff Ice Tropical": (250, 4.0),
+            "Gordon's Gin & Tonic":  (330, 10.0),
+            "Guinness Draught":      (500, 4.2),
+        ]
+        let current = Dictionary(uniqueKeysWithValues: defaults.map { ($0.name, $0) })
+        for entry in existing where !entry.isCustom {
+            guard let old = corrected[entry.name], let fixed = current[entry.name],
+                  entry.volume == old.volume, entry.abv == old.abv else { continue }
+            entry.volume = fixed.volume
+            entry.abv = fixed.abv
+            entry.calories = fixed.calories
+        }
         // Patch icons on existing non-custom entries to match the current catalog.
         let canonical = Dictionary(uniqueKeysWithValues: defaults.map { ($0.name, $0.iconName) })
         for entry in existing where !entry.isCustom {
@@ -809,6 +827,22 @@ enum DrinkDatabase {
         }
         context.saveLogged()
         UserDefaults.standard.set(catalogVersion, forKey: versionKey)
+    }
+
+    // MARK: Gebinde
+
+    /// Packages a catalog drink is sold in besides its own volume, most common
+    /// first (labels for the amount sheet: "Dose" or "Flasche"). Matched by
+    /// name; any other drink uses its own volume and its category's bottles.
+    static let packageSizes: [String: [(label: String, ml: Double)]] = [
+        "Guinness Draught":              [("Dose", 440), ("Flasche", 330)],
+        "Monkey 47 Gin":                 [("Flasche", 500)],
+        "Monkey 47 Schwarzwald Dry Gin": [("Flasche", 500)],
+        "Red Bull":                      [("Dose", 355), ("Dose", 473)],
+    ]
+
+    static func packageVolumes(_ name: String) -> [Double] {
+        packageSizes[name]?.map(\.ml) ?? []
     }
 
     // MARK: Search

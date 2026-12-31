@@ -86,21 +86,25 @@ enum DrinkCategory: String, Codable, CaseIterable {
     /// (Corona 0,355 l) rather than a glass (a 0,2 l Kölsch) or a shot.
     func isPackageSize(_ ml: Double) -> Bool {
         switch self {
-        case .beer, .cider:                 return (250...1000).contains(ml)
-        case .wine, .sparkling, .fortified: return (187...1500).contains(ml)
+        // A 0,3 l Alt and a 0,2 l wine are glasses, not packages (0,25 l beer is
+        // one of the usual bottles anyway).
+        case .beer, .cider:                 return (330...1000).contains(ml)
+        case .wine:                         return (375...1500).contains(ml)
+        case .sparkling, .fortified:        return (187...1500).contains(ml)
         case .spirits, .liqueur:            return (200...1750).contains(ml)
         default:                            return (200...2000).contains(ml)
         }
     }
 
-    /// Bottle mode's sizes: the usual ones plus the drink's own package.
-    func bottleSizes(nominal: Double) -> [(label: String, volumeML: Double)] {
+    /// Bottle mode's sizes: the usual ones plus the drink's own package and the
+    /// ones it is known to be sold in (`extra`, from DrinkDatabase.packageSizes).
+    func bottleSizes(nominal: Double, extra: [Double] = []) -> [(label: String, volumeML: Double)] {
         var sizes = commonBottleSizes
-        if isPackageSize(nominal), !sizes.contains(where: { abs($0.volumeML - nominal) < 1 }) {
-            sizes.append((Self.litreLabel(nominal), nominal))
-            sizes.sort { $0.volumeML < $1.volumeML }
+        for ml in (isPackageSize(nominal) ? [nominal] : []) + extra
+        where !sizes.contains(where: { abs($0.volumeML - ml) < 1 }) {
+            sizes.append((Self.litreLabel(ml), ml))
         }
-        return sizes
+        return sizes.sorted { $0.volumeML < $1.volumeML }
     }
 
     /// "0,355 L", "0,5 L".
@@ -109,10 +113,12 @@ enum DrinkCategory: String, Codable, CaseIterable {
     }
 
     /// Where bottle mode starts: the drink's own package (a 0,33 l beer, a
-    /// 0,355 l Corona), else the usual bottle of the category.
-    func defaultBottleSize(nominal: Double) -> Double {
-        let sizes = bottleSizes(nominal: nominal).map(\.volumeML)
+    /// 0,355 l Corona), else the package it is mostly sold in (Monkey 47:
+    /// 0,5 l), else the usual bottle of the category.
+    func defaultBottleSize(nominal: Double, extra: [Double] = []) -> Double {
+        let sizes = bottleSizes(nominal: nominal, extra: extra).map(\.volumeML)
         if let own = sizes.first(where: { abs($0 - nominal) < 1 }) { return own }
+        if let known = extra.first { return known }
         switch self {
         case .spirits, .liqueur:            return 700
         case .wine, .sparkling, .fortified: return 750

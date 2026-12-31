@@ -881,7 +881,8 @@ final class SessionViewModel {
     func nightCurve() -> [BACCalculator.BACPoint] {
         guard let input = bacProjectionInput else { return [] }
         let now = Date()
-        let first = drinks.map(\.timestamp).min() ?? now
+        // Water or a cola at 18:00 is not the start of the night.
+        let first = drinks.filter { $0.abv > 0 }.map(\.timestamp).min() ?? now
         let start = max(min(first, now), now.addingTimeInterval(-12 * 3600))
             .addingTimeInterval(-15 * 60)
         let toSober = input.hoursUntil(0.005, from: now) ?? (currentBAC > 0.005 ? 24 : 0)

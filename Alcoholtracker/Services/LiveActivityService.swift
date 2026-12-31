@@ -12,6 +12,10 @@ final class LiveActivityService {
         }
     }
 
+    // The last update sent; reflectQueued waits for it, so it never reads a
+    // state that a newer BAC is still on its way to replace.
+    private var pendingUpdate: Task<Void, Never>?
+
     private var activeActivity: Activity<PromilleActivityAttributes>? {
         Activity<PromilleActivityAttributes>.activities.first { $0.activityState == .active }
     }
@@ -19,6 +23,7 @@ final class LiveActivityService {
     /// Drink and water counts including entries still queued from the Lock
     /// Screen, so a tap there shows at once even before the app imports it.
     func reflectQueued() async {
+        await pendingUpdate?.value
         guard let activity = activeActivity else { return }
         var state = activity.content.state
         let logged = SharedStateStore.readSession().drinks.filter { $0.abv > 0 }.count
@@ -63,9 +68,9 @@ final class LiveActivityService {
             .first(where: { $0.activityState == .active })
 
         if let active {
-            Task { await active.update(content) }
+            pendingUpdate = Task { await active.update(content) }
         } else {
-            Task {
+            pendingUpdate = Task {
                 for old in Activity<PromilleActivityAttributes>.activities {
                     await old.end(nil, dismissalPolicy: .immediate)
                 }
@@ -81,7 +86,7 @@ final class LiveActivityService {
     }
 
     func endAll() {
-        Task {
+        pendingUpdate = Task {
             for activity in Activity<PromilleActivityAttributes>.activities {
                 await activity.end(nil, dismissalPolicy: .immediate)
             }

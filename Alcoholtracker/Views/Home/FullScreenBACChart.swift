@@ -24,11 +24,11 @@ struct FullScreenBACChart: View {
         max((peak?.bac ?? 0) * 1.2, drivingLimit + 0.2, 0.3)
     }
 
-    // Axis labels every 1, 2 or 3 hours, so they never crowd each other.
+    // Axis labels every 1, 2, 3 or 6 hours, so they never crowd each other.
     private var hourStride: Int {
         guard let first = points.first?.date, let last = points.last?.date else { return 1 }
         let hours = last.timeIntervalSince(first) / 3600
-        return hours <= 5 ? 1 : (hours <= 10 ? 2 : 3)
+        return hours <= 5 ? 1 : hours <= 10 ? 2 : hours <= 18 ? 3 : 6
     }
 
     var body: some View {

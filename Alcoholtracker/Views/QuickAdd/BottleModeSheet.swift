@@ -214,7 +214,8 @@ private struct BottleLevelView: View {
         // an emptied bottle means a fresh, full one.
         let memory = BottleMemory.last(for: template.id)
         _bottleSize = State(initialValue: memory?.size
-            ?? template.category.defaultBottleSize(nominal: template.volume))
+            ?? template.category.defaultBottleSize(nominal: template.volume,
+                                                   extra: DrinkDatabase.packageVolumes(template.name)))
         let level = (memory?.level).flatMap { $0 > 0.01 ? $0 : nil } ?? 1.0
         _startLevel = State(initialValue: level)
         _currentLevel = State(initialValue: level)
@@ -320,7 +321,8 @@ private struct BottleLevelView: View {
                                 .foregroundStyle(Color.appTextMuted)
                             ScrollView(.horizontal, showsIndicators: false) {
                                 HStack(spacing: 8) {
-                                    ForEach(template.category.bottleSizes(nominal: template.volume), id: \.volumeML) { size in
+                                    ForEach(template.category.bottleSizes(nominal: template.volume,
+                                                                          extra: DrinkDatabase.packageVolumes(template.name)), id: \.volumeML) { size in
                                         Button {
                                             bottleSize = size.volumeML
                                             startLevel = 1.0

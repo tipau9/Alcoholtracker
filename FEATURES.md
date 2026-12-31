@@ -78,7 +78,8 @@ German; the German label is given in quotes where it helps.
   (`StartTimePicker`); a wheel time after midnight, e.g. 23:50 at 00:30, lands on
   last night. The edit sheet uses the same layout, anchored on the logged time.
 - **Bottle mode** for tracking a shared/large bottle over time: starts on the drink's
-  own bottle size and remembers size and level per drink across launches
+  own bottle size (or the one it is mostly sold in, `DrinkDatabase.packageSizes`, e.g.
+  Monkey 47 0,5 l) and remembers size and level per drink across launches
   (`BottleMemory`), with a start time for the first glass.
 - **Quick Mix**: pick a spirit + a mixer (55-entry mixer database, 8 categories) with a
   ratio slider (Leicht 10% / Standard 25% / Stark 33% / Doppelt 50%); blended ABV,

@@ -60,19 +60,26 @@ struct AmountInputSheet: View {
     /// serving (Corona 0,355 l); a 0,7 l spirit bottle is not.
     private static func presets(for template: DrinkTemplate) -> [ServingSize] {
         var sizes = ServingSize.presets(for: template.category)
-        let own = template.volume
         switch template.category {
         case .spirits, .liqueur, .wine, .sparkling, .fortified, .shot, .cocktail:
             return sizes
         default:
             break
         }
-        guard template.category.isPackageSize(own),
-              !sizes.contains(where: { abs($0.volumeML - own) < 0.5 }) else { return sizes }
-        let label = DrinkCategory.litreLabel(own).replacingOccurrences(of: " ", with: "")
-        sizes.append(ServingSize(name: "Flasche \(label)", volumeML: own,
-                                 icon: "waterbottle.fill", description: nil))
-        sizes.sort { $0.volumeML < $1.volumeML }
+        // The packages the catalog knows for this drink (Guinness: 0,44 l can,
+        // 0,33 l bottle), then its own volume, named after its icon.
+        var packages = DrinkDatabase.packageSizes[template.name] ?? []
+        if template.category.isPackageSize(template.volume) {
+            packages.append((template.iconName == "cylinder.fill" ? "Dose" : "Flasche", template.volume))
+        }
+        let count = sizes.count
+        for package in packages where !sizes.contains(where: { abs($0.volumeML - package.ml) < 0.5 }) {
+            let label = DrinkCategory.litreLabel(package.ml).replacingOccurrences(of: " ", with: "")
+            sizes.append(ServingSize(name: "\(package.label) \(label)", volumeML: package.ml,
+                                     icon: package.label == "Dose" ? "cylinder.fill" : "waterbottle.fill",
+                                     description: nil))
+        }
+        if sizes.count != count { sizes.sort { $0.volumeML < $1.volumeML } }
         return sizes
     }
 
@@ -191,7 +198,7 @@ struct AmountInputSheet: View {
                                 // The slider's tick follows the volume, so a switch
                                 // between sizes of the same volume (Pint, Krug,
                                 // Flasche 0,5L) needs its own.
-                                .sensoryFeedback(.selection, trigger: selectedPresetID)
+                                .sensoryFeedback(.selection, trigger: selectedPresetID) { _, new in new != nil }
                             }
                         }
 
