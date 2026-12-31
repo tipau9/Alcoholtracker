@@ -13,6 +13,7 @@ struct BarcodeScannerView: View {
 
     private enum CameraAccess { case checking, authorized, denied }
     @State private var access: CameraAccess = .checking
+    @State private var torchOn = false
 
     var body: some View {
         ZStack {
@@ -35,6 +36,8 @@ struct BarcodeScannerView: View {
 
             VStack {
                 HStack {
+                    // Parties are dark: without light the camera cannot read a code.
+                    if ScannerTorch.isAvailable { torchButton }
                     Spacer()
                     closeButton
                 }
@@ -52,6 +55,25 @@ struct BarcodeScannerView: View {
                     .padding(.bottom, 60)
             }
         }
+        .onDisappear { torchOn = false }
+    }
+
+    private var torchButton: some View {
+        Button {
+            // The device reports what actually happened (no torch right now, e.g.
+            // too hot), so the icon never shows a light that is not on.
+            torchOn = ScannerTorch.set(!torchOn)
+        } label: {
+            Image(systemName: torchOn ? "flashlight.on.fill" : "flashlight.off.fill")
+                .font(.system(size: 24))
+                .foregroundStyle(.white)
+                .frame(width: 28, height: 28)
+                .shadow(radius: 4)
+        }
+        .padding(20)
+        .sensoryFeedback(.selection, trigger: torchOn)
+        .accessibilityLabel("Taschenlampe")
+        .accessibilityValue(torchOn ? "An" : "Aus")
     }
 
     // Shown instead of a silent black screen when the camera is blocked. This is
@@ -155,6 +177,7 @@ final class BarcodeScannerViewController: UIViewController, AVCaptureMetadataOut
 
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
+        ScannerTorch.set(false)
         if captureSession.isRunning { captureSession.stopRunning() }
     }
 
@@ -192,8 +215,33 @@ final class BarcodeScannerViewController: UIViewController, AVCaptureMetadataOut
               let obj = objects.first as? AVMetadataMachineReadableCodeObject,
               let code = obj.stringValue else { return }
         hasDetected = true
+        ScannerTorch.set(false)
         captureSession.stopRunning()
         AudioServicesPlaySystemSound(SystemSoundID(kSystemSoundID_Vibrate))
         onBarcodeDetected?(code)
+    }
+}
+
+// MARK: - Torch
+
+/// The flashlight of the camera the scanner uses (the default video device).
+enum ScannerTorch {
+    static var isAvailable: Bool {
+        AVCaptureDevice.default(for: .video)?.hasTorch ?? false
+    }
+
+    /// Switches the torch and returns whether it is on afterwards.
+    @discardableResult
+    static func set(_ on: Bool) -> Bool {
+        guard let device = AVCaptureDevice.default(for: .video), device.hasTorch else { return false }
+        guard !on || device.isTorchAvailable else { return false }
+        do {
+            try device.lockForConfiguration()
+            device.torchMode = on ? .on : .off
+            device.unlockForConfiguration()
+        } catch {
+            return device.torchMode == .on
+        }
+        return device.torchMode == .on
     }
 }
