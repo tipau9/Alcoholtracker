@@ -5,6 +5,11 @@ on:
     tags:
       - "v*"
   workflow_dispatch:
+    inputs:
+      vectors:
+        description: "BAC-Vektoren neu erzeugen (nur nach Änderungen an der Promille-Rechnung)"
+        type: boolean
+        default: false
 
 # Required so softprops/action-gh-release can create the GitHub Release.
 permissions:
@@ -52,6 +57,7 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
+            COMPILER_INDEX_STORE_ENABLE=NO \
             build
 
       - name: Package IPA
@@ -77,6 +83,9 @@ jobs:
   # Runtime verification of the calculations: boots a simulator, launches the app
   # with -selfCheck, and asserts the real BAC/hydration/hangover math. Manual runs
   # only (workflow_dispatch); skipped on tag/release pushes so releases are unaffected.
+  # With the "vectors" input it also regenerates the shared BAC golden vectors
+  # (testdata/bac_vectors.json, what the Android/Kotlin port is pinned against)
+  # from the same simulator build, uploaded as the bac-vectors artifact.
   selfcheck:
     if: github.event_name == 'workflow_dispatch'
     runs-on: macos-latest
@@ -86,6 +95,16 @@ jobs:
 
       - name: Select Xcode
         run: sudo xcode-select -s /Applications/Xcode_26.3.app
+
+      - name: Boot a simulator
+        # Started before the build and awaited after it, so the boot overlaps
+        # the compile.
+        id: sim
+        run: |
+          UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; u=[v['udid'] for rt in d for v in d[rt] if v.get('isAvailable') and 'iPhone' in v['name']]; print(u[0])")
+          echo "Booting simulator $UDID"
+          xcrun simctl boot "$UDID"
+          echo "udid=$UDID" >> "$GITHUB_OUTPUT"
 
       - name: Create SupabaseConfig
         env:
@@ -104,6 +123,9 @@ jobs:
           EOF
 
       - name: Build for simulator
+        # arm64 only: a generic simulator destination ignores ONLY_ACTIVE_ARCH
+        # and also compiled x86_64, which the Apple silicon runners never run.
+        id: simbuild
         run: |
           xcodebuild \
             -project Alcoholtracker.xcodeproj \
@@ -112,17 +134,13 @@ jobs:
             -sdk iphonesimulator \
             -destination 'generic/platform=iOS Simulator' \
             -derivedDataPath build \
+            ARCHS=arm64 \
+            COMPILER_INDEX_STORE_ENABLE=NO \
             CODE_SIGNING_ALLOWED=NO \
             build
 
-      - name: Boot a simulator
-        id: sim
-        run: |
-          UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; u=[v['udid'] for rt in d for v in d[rt] if v.get('isAvailable') and 'iPhone' in v['name']]; print(u[0])")
-          echo "Booting simulator $UDID"
-          xcrun simctl boot "$UDID"
-          xcrun simctl bootstatus "$UDID" -b
-          echo "udid=$UDID" >> "$GITHUB_OUTPUT"
+      - name: Wait for the simulator
+        run: xcrun simctl bootstatus "${{ steps.sim.outputs.udid }}" -b
 
       - name: Install + run self-check
         run: |
@@ -181,61 +199,11 @@ jobs:
           path: selfcheck.log
           retention-days: 14
 
-  bac-vectors:
-    # Regenerates the shared BAC golden vectors from the live Swift implementation.
-    # The JSON artifact is committed to testdata/bac_vectors.json and is what the
-    # planned Android/Kotlin port gets pinned against.
-    if: github.event_name == 'workflow_dispatch'
-    runs-on: macos-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v5
-
-      - name: Select Xcode
-        run: sudo xcode-select -s /Applications/Xcode_26.3.app
-
-      - name: Create SupabaseConfig
-        env:
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
-        run: |
-          cat > Alcoholtracker/Services/SupabaseConfig.swift <<EOF
-          import Foundation
-          enum SupabaseConfig {
-              static let projectURL = "$SUPABASE_URL"
-              static let anonKey    = "$SUPABASE_ANON_KEY"
-              static var isReady: Bool {
-                  !projectURL.contains("YOUR_PROJECT") && !anonKey.contains("YOUR_ANON")
-              }
-          }
-          EOF
-
-      - name: Build for simulator
-        run: |
-          xcodebuild \
-            -project Alcoholtracker.xcodeproj \
-            -scheme Alcoholtracker \
-            -configuration Debug \
-            -sdk iphonesimulator \
-            -destination 'generic/platform=iOS Simulator' \
-            -derivedDataPath build \
-            CODE_SIGNING_ALLOWED=NO \
-            build
-
-      - name: Boot a simulator
-        id: sim
-        run: |
-          UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; u=[v['udid'] for rt in d for v in d[rt] if v.get('isAvailable') and 'iPhone' in v['name']]; print(u[0])")
-          echo "Booting simulator $UDID"
-          xcrun simctl boot "$UDID"
-          xcrun simctl bootstatus "$UDID" -b
-          echo "udid=$UDID" >> "$GITHUB_OUTPUT"
-
-      - name: Install + emit vectors
+      - name: Emit BAC vectors
+        if: ${{ !cancelled() && inputs.vectors && steps.simbuild.outcome == 'success' }}
         run: |
           UDID=${{ steps.sim.outputs.udid }}
-          APP=build/Build/Products/Debug-iphonesimulator/Alcoholtracker.app
-          xcrun simctl install "$UDID" "$APP"
+          xcrun simctl install "$UDID" build/Build/Products/Debug-iphonesimulator/Alcoholtracker.app
           echo "=== launching with -emitBACVectors ==="
           ( xcrun simctl launch --console-pty "$UDID" com.tipau.Alcoholtracker -emitBACVectors > emit.log 2>&1 ) &
           for i in $(seq 1 90); do
@@ -245,6 +213,7 @@ jobs:
           xcrun simctl terminate "$UDID" com.tipau.Alcoholtracker 2>/dev/null || true
 
       - name: Assemble and validate JSON
+        if: ${{ !cancelled() && inputs.vectors && steps.simbuild.outcome == 'success' }}
         run: |
           if ! grep -q "===BAC_VECTORS_END===" emit.log; then
             echo "No end marker; the emitter did not complete."; tail -40 emit.log; exit 1
@@ -291,7 +260,7 @@ jobs:
           PY
 
       - name: Upload BAC vectors
-        if: always()
+        if: ${{ !cancelled() && inputs.vectors }}
         uses: actions/upload-artifact@v7
         with:
           name: bac-vectors

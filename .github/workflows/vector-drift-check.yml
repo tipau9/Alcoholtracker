@@ -1,7 +1,7 @@
 name: BAC vector drift check
 
 # The golden vectors in testdata/bac_vectors.json are generated from the live
-# Swift BAC engine (bac-vectors job in build-ipa.yml) and are what the Android
+# Swift BAC engine (build-ipa.yml, "vectors" input) and are what the Android
 # Kotlin port is pinned against. If a PR changes the engine's math but not the
 # vectors, the two platforms silently diverge until someone remembers to
 # regenerate by hand. Kotlin-only changes are intentionally NOT in scope here -
@@ -37,7 +37,7 @@ jobs:
             echo "BAC engine changed but testdata/bac_vectors.json did not:"
             echo "$engine_changed"
             echo ""
-            echo "Regenerate the vectors: gh workflow run build-ipa.yml --ref <this-branch>, then download and commit the bac-vectors artifact."
+            echo "Regenerate the vectors: gh workflow run build-ipa.yml --ref <this-branch> -f vectors=true, then download and commit the bac-vectors artifact."
             exit 1
           fi
 
