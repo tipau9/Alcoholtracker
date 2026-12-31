@@ -154,6 +154,8 @@ struct OnboardingView: View {
         }
         forward = newForward
         DispatchQueue.main.async {
+            // A second tap in the same run loop turn must not skip a page.
+            guard (0..<pageCount).contains(page + step) else { return }
             withAnimation(.appSpring) { page += step }
         }
     }

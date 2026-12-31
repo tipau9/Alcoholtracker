@@ -105,10 +105,12 @@ private struct AccessibilityModifier: ViewModifier {
                 ? DynamicTypeSize.accessibility2...DynamicTypeSize.accessibility2
                 : DynamicTypeSize.xSmall...DynamicTypeSize.xxxLarge)
             .contrast(highContrast ? 1.6 : 1.0)
-            // Also drops explicit withAnimation curves, which disablesAnimations
-            // alone leaves running.
+            // The in-app switch turns motion off entirely, explicit withAnimation
+            // curves included. The iOS Reduce Motion setting goes through the
+            // motion tokens instead, so sheets and navigation keep the system's
+            // own reduced transitions rather than jumping.
             .transaction { tx in
-                if AppTheme.shared.reducedMotion {
+                if AppTheme.shared.userReducedMotion {
                     tx.disablesAnimations = true
                     tx.animation = nil
                 }
