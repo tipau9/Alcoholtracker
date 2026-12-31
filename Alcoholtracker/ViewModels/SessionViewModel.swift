@@ -943,7 +943,7 @@ final class SessionViewModel {
         let mealCopy     = mealEventValues
         let conservativeCopy = conservative
         let elimRate     = resolvedEliminationRate
-        let drinkCount   = drinks.count
+        let drinkCount   = drinks.filter { $0.abv > 0 }.count   // as on Home
         let skin         = profile.statusSkin
         let forceCurve   = refreshCurve
 

@@ -89,14 +89,15 @@ struct QuickAddSheet: View {
     private var searchResults: [DrinkTemplate] {
         guard !debouncedQuery.isEmpty else { return [] }
         let query = Self.searchKey(debouncedQuery)
-        let byCategory = query.count >= 3
-        return Array(allTemplates
-            .lazy
-            .filter {
-                Self.searchKey($0.name).contains(query)
-                    || (byCategory && Self.searchKey($0.category.localizedName).contains(query))
-            }
-            .prefix(50))
+        // Name hits first: a category hit ("Bier" for every beer) must not push
+        // "Frei-Bier Alkoholfrei" out of the 50.
+        let byName = allTemplates.lazy.filter { Self.searchKey($0.name).contains(query) }
+        guard query.count >= 3 else { return Array(byName.prefix(50)) }
+        let byCategory = allTemplates.lazy.filter {
+            !Self.searchKey($0.name).contains(query)
+                && Self.searchKey($0.category.localizedName).contains(query)
+        }
+        return Array((Array(byName.prefix(50)) + byCategory.prefix(50)).prefix(50))
     }
 
     private static func searchKey(_ text: String) -> String {
