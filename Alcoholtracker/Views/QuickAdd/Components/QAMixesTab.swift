@@ -176,16 +176,21 @@ struct QAMixesTab: View {
     }
 
     // A mix also lives on as the DrinkTemplate asTemplate() made for search and
-    // favourites; it goes with the mix.
+    // favourites; it goes with the last mix of that name.
     private func delete(_ mix: CustomMix) {
         let name = mix.name
         let volume = mix.totalVolume
-        let descriptor = FetchDescriptor<DrinkTemplate>(
-            predicate: #Predicate { $0.isCustom == true && $0.name == name }
-        )
-        let templates = (try? context.fetch(descriptor)) ?? []
-        for template in templates where template.category == .cocktail && abs(template.volume - volume) < 0.5 {
-            context.delete(template)
+        let twinLeft = savedMixes.contains {
+            $0.id != mix.id && $0.name == name && abs($0.totalVolume - volume) < 0.5
+        }
+        if !twinLeft {
+            let descriptor = FetchDescriptor<DrinkTemplate>(
+                predicate: #Predicate { $0.isCustom == true && $0.name == name }
+            )
+            let templates = (try? context.fetch(descriptor)) ?? []
+            for template in templates where template.category == .cocktail && abs(template.volume - volume) < 0.5 {
+                context.delete(template)
+            }
         }
         context.delete(mix)
         context.saveLogged()

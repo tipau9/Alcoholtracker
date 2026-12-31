@@ -355,8 +355,8 @@ struct HomeView: View {
                     if session.addBottleDrink(template: template, bottleSize: size,
                                               startLevel: start, currentLevel: current,
                                               timestamp: startTime),
-                       let latest = session.drinks.max(by: { $0.timestamp < $1.timestamp }) {
-                        pingCity(latest)
+                       let added = session.drinks.last {
+                        pingCity(added)
                     }
                     holdSaveFailure()
                 },

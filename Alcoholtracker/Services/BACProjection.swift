@@ -116,11 +116,11 @@ extension BACProjectionInput {
     }
 
     private func adding(volume: Double, abv: Double, category: DrinkCategory,
-                        drinkDurationMinutes: Double, at now: Date) -> BACProjectionInput? {
+                        drinkDurationMinutes: Double, startedAt: Date?, at now: Date) -> BACProjectionInput? {
         guard volume > 0, abv > 0 else { return nil }
         // Unmanaged: never inserted into a ModelContext.
         let preview = Drink(name: "preview", volume: volume, abv: abv, calories: 0,
-                            iconName: "", category: category, timestamp: now)
+                            iconName: "", category: category, timestamp: startedAt ?? now)
         preview.drinkDurationMinutes = drinkDurationMinutes
         return replacingDrinks(drinks + [preview])
     }
@@ -131,19 +131,24 @@ extension BACProjectionInput {
         return curve(from: now, hours: 8, intervalMinutes: 5).map(\.bac).max() ?? 0
     }
 
-    /// "+x ‰": how much the drink, logged now, raises the peak still ahead.
+    /// "+x ‰": how much the drink, logged now (or started at `startedAt`),
+    /// raises the peak still ahead.
     func peakRise(volume: Double, abv: Double, category: DrinkCategory,
-                  drinkDurationMinutes: Double = 0, at now: Date = Date()) -> Double? {
+                  drinkDurationMinutes: Double = 0, startedAt: Date? = nil,
+                  at now: Date = Date()) -> Double? {
         guard let with = adding(volume: volume, abv: abv, category: category,
-                                drinkDurationMinutes: drinkDurationMinutes, at: now) else { return nil }
+                                drinkDurationMinutes: drinkDurationMinutes,
+                                startedAt: startedAt, at: now) else { return nil }
         return max(0, with.futurePeak(from: now) - futurePeak(from: now))
     }
 
     /// "Peak x ‰": the whole-session peak History will show with the drink in.
     func sessionPeak(addingVolume volume: Double, abv: Double, category: DrinkCategory,
-                     drinkDurationMinutes: Double = 0, at now: Date = Date()) -> Double? {
+                     drinkDurationMinutes: Double = 0, startedAt: Date? = nil,
+                     at now: Date = Date()) -> Double? {
         adding(volume: volume, abv: abv, category: category,
-               drinkDurationMinutes: drinkDurationMinutes, at: now)?.peakBAC()
+               drinkDurationMinutes: drinkDurationMinutes,
+               startedAt: startedAt, at: now)?.peakBAC()
     }
 
     /// Settings toggle "Peak danach anzeigen": drink previews show the session
@@ -155,12 +160,13 @@ extension BACProjectionInput {
 
     /// The number drink lists and add sheets show: sessionPeak or peakRise, per the setting.
     func preview(volume: Double, abv: Double, category: DrinkCategory,
-                 drinkDurationMinutes: Double = 0, at now: Date = Date()) -> Double? {
+                 drinkDurationMinutes: Double = 0, startedAt: Date? = nil,
+                 at now: Date = Date()) -> Double? {
         Self.showPeakAfter
             ? sessionPeak(addingVolume: volume, abv: abv, category: category,
-                          drinkDurationMinutes: drinkDurationMinutes, at: now)
+                          drinkDurationMinutes: drinkDurationMinutes, startedAt: startedAt, at: now)
             : peakRise(volume: volume, abv: abv, category: category,
-                       drinkDurationMinutes: drinkDurationMinutes, at: now)
+                       drinkDurationMinutes: drinkDurationMinutes, startedAt: startedAt, at: now)
     }
 
     /// "1,03 ‰" or "+0,03 ‰", matching preview.

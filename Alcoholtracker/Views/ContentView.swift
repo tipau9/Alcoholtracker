@@ -93,16 +93,18 @@ struct MainTabView: View {
 private struct AccessibilityModifier: ViewModifier {
     let profile: UserProfile?
 
+    private var largeText:     Bool { profile?.largeText     ?? false }
     private var highContrast:  Bool { profile?.highContrast  ?? false }
     private var reducedMotion: Bool { profile?.reducedMotion ?? false }
 
     func body(content: Content) -> some View {
         content
             // The app follows the iOS text size (Settings > Display), capped at
-            // xxxLarge where the fixed-size cards still fit. (The old in-app
-            // "Große Schrift" switch is gone; UserProfile.largeText stays only
-            // so backups keep decoding.)
-            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+            // xxxLarge where the fixed-size cards still fit; "Größer Text" in
+            // Settings fixes it at accessibility2.
+            .dynamicTypeSize(largeText
+                ? DynamicTypeSize.accessibility2...DynamicTypeSize.accessibility2
+                : DynamicTypeSize.xSmall...DynamicTypeSize.xxxLarge)
             .contrast(highContrast ? 1.6 : 1.0)
             .transaction { tx in
                 if reducedMotion { tx.disablesAnimations = true }

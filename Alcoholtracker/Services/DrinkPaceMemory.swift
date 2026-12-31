@@ -63,6 +63,11 @@ enum DrinkPaceMemory {
         return max(1, baseMinutes * learnedRatio)
     }
 
+    /// Account switch: the old account's learned pace.
+    static func clear() {
+        UserDefaults.standard.removeObject(forKey: storageKey)
+    }
+
     #if DEBUG
     static func resetForTesting(category: DrinkCategory) {
         var s = storage

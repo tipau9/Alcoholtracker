@@ -226,7 +226,9 @@ private struct BottleLevelView: View {
     // Peak after the poured amount or how much it adds (setting), like every
     // other add sheet.
     private var promillePreview: Double {
-        bacSession?.preview(volume: consumedML, abv: template.abv, category: template.category) ?? 0
+        bacSession?.preview(volume: consumedML, abv: template.abv, category: template.category,
+                            drinkDurationMinutes: BottleMemory.pourMinutes(since: startTime),
+                            startedAt: startTime) ?? 0
     }
 
     var body: some View {

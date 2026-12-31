@@ -99,4 +99,11 @@ enum BottleMemory {
     static func clear() {
         UserDefaults.standard.removeObject(forKey: storageKey)
     }
+
+    /// A bottle started a while ago was poured over the time since then, not
+    /// in one go at the first glass; 0 (automatic duration) for a fresh one.
+    static func pourMinutes(since start: Date, now: Date = Date()) -> Double {
+        let minutes = now.timeIntervalSince(start) / 60
+        return minutes > 5 ? minutes : 0
+    }
 }

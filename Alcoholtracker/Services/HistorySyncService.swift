@@ -234,6 +234,9 @@ final class HistorySyncService {
         ServingSizeMemory.clear()
         BottleMemory.clear()
         QuickMixSheet.clearLastMix()
+        DrinkPaceMemory.clear()
+        // Opt-in consent belongs to the account that gave it.
+        UserDefaults.standard.removeObject(forKey: "shareAnonymousCityInsights")
         AchievementCatalog.totalJamsCreated = 0
         // The old account's widget snapshot, curve and Lock Screen / Live
         // Activity entries live in the App Group, not SwiftData: drop them all so
@@ -464,6 +467,7 @@ final class HistorySyncService {
         // 3. Water log: merge (higher count per day wins).
         if let water = server?.waterLog { WaterLog.merge(water) }
         if let mornings = server?.hangoverLog { HangoverLog.merge(mornings) }
+        if let stomach = server?.stomachLog { StomachLog.merge(stomach) }
 
         if changed { modelContext.saveLogged() }
 
@@ -482,6 +486,7 @@ final class HistorySyncService {
             profile: profile.map { ProfileBackup($0) },
             waterLog: WaterLog.allEntries,
             hangoverLog: HangoverLog.allEntries,
+            stomachLog: StomachLog.allEntries,
             customMixes: mixes.map {
                 MixBackup(id: $0.id, name: $0.name, ingredients: $0.ingredients, createdAt: $0.createdAt)
             },
@@ -576,6 +581,8 @@ struct AccountBackup: Codable {
     var waterLog: [String: Int]?
     // Morning-check answers (HangoverLog); optional, older backups lack it.
     var hangoverLog: [String: HangoverLog.Entry]?
+    // Home "Magen" pick per night (StomachLog); optional, older backups lack it.
+    var stomachLog: [String: String]?
     var customMixes: [MixBackup]?
     var customDrinks: [TemplateBackup]?
 }

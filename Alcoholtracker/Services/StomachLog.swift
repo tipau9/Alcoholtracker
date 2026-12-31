@@ -33,6 +33,14 @@ enum StomachLog {
         storage = s
     }
 
+    static var allEntries: [String: String] { storage }
+
+    /// Restores picks from the account backup; a pick made on this device wins.
+    static func merge(_ entries: [String: String]) {
+        guard !entries.isEmpty else { return }
+        storage = storage.merging(entries) { local, _ in local }
+    }
+
     /// Wipes the picks (used with WaterLog.clear when a different account signs in).
     static func clear() {
         UserDefaults.standard.removeObject(forKey: storageKey)

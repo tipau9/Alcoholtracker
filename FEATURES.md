@@ -160,8 +160,8 @@ German; the German label is given in quotes where it helps.
 - **Achievement system** with a rules catalogue (`AchievementCatalog`) and unlock state
   mirrored to Supabase.
 - **Theming**: user-chosen accent colour, status skins, dark-only design.
-- **Accessibility**: Dynamic Type (capped at xxxLarge), high-contrast mode, reduced
-  motion; the Promille value reads as one VoiceOver phrase with its trend.
+- **Accessibility**: Dynamic Type (capped at xxxLarge; "Größer Text" fixes it at
+  accessibility2), high-contrast mode, reduced motion; the Promille value reads as one VoiceOver phrase with its trend.
 - **Drunk mode** (auto-simplified UI).
 
 ## System integration

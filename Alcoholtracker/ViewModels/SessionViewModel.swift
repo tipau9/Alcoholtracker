@@ -178,13 +178,14 @@ final class SessionViewModel {
     var sipTotalML: Double { Double(sipCount) * currentSipVolume }
 
     // How much the sips raise the BAC peak on the live session curve, as if
-    // committed now: same ml, ABV, category and measured duration commitSips logs.
+    // committed now: same ml, ABV, category, start and measured duration
+    // commitSips logs.
     // The sober single-drink projectedPeak read 0 for the first few sips of a spirit.
     var sipPromille: Double {
         guard let drink = activeSipDrink, let input = bacProjectionInput, sipTotalML > 0 else { return 0 }
         let minutes = max(1, Date().timeIntervalSince(sipCounterStartTime ?? Date()) / 60.0)
         return input.peakRise(volume: sipTotalML, abv: drink.abv, category: drink.category,
-                              drinkDurationMinutes: minutes) ?? 0
+                              drinkDurationMinutes: minutes, startedAt: sipCounterStartTime) ?? 0
     }
 
     // MARK: Computed
@@ -486,6 +487,7 @@ final class SessionViewModel {
             timestamp: timestamp,
             templateID: template.id
         )
+        drink.drinkDurationMinutes = BottleMemory.pourMinutes(since: timestamp)
         // Only a saved drink moves the bottle level, so a lost one is offered again.
         guard addDrink(drink) else { return false }
         BottleMemory.save(level: currentLevel, size: bottleSize, for: template.id)
