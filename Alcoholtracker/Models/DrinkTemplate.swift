@@ -98,10 +98,12 @@ enum DrinkCategory: String, Codable, CaseIterable {
 
     /// Bottle mode's sizes: the usual ones plus the drink's own package and the
     /// ones it is known to be sold in (`extra`, from DrinkDatabase.packageSizes).
+    /// A 20 ml Underberg is a portion, not a bottle to pour from: sizes under
+    /// 100 ml never become one (bottle mode would log a fraction of the drink).
     func bottleSizes(nominal: Double, extra: [Double] = []) -> [(label: String, volumeML: Double)] {
         var sizes = commonBottleSizes
         for ml in (isPackageSize(nominal) ? [nominal] : []) + extra
-        where !sizes.contains(where: { abs($0.volumeML - ml) < 1 }) {
+        where ml >= 100 && !sizes.contains(where: { abs($0.volumeML - ml) < 1 }) {
             sizes.append((Self.litreLabel(ml), ml))
         }
         return sizes.sorted { $0.volumeML < $1.volumeML }
@@ -118,7 +120,7 @@ enum DrinkCategory: String, Codable, CaseIterable {
     func defaultBottleSize(nominal: Double, extra: [Double] = []) -> Double {
         let sizes = bottleSizes(nominal: nominal, extra: extra).map(\.volumeML)
         if let own = sizes.first(where: { abs($0 - nominal) < 1 }) { return own }
-        if let known = extra.first { return known }
+        if let known = extra.first(where: { $0 >= 100 }) { return known }
         switch self {
         case .spirits, .liqueur:            return 700
         case .wine, .sparkling, .fortified: return 750

@@ -209,6 +209,7 @@ enum RuntimeSelfCheck {
         checkInt("bottle_wineGlassIsNoBottle", Int(DrinkCategory.wine.defaultBottleSize(nominal: 200)), 750)
         checkInt("bottle_altGlassIsNoBottle", Int(DrinkCategory.beer.defaultBottleSize(nominal: 300)), 500)
         checkInt("bottle_knownPackage", Int(DrinkCategory.spirits.defaultBottleSize(nominal: 40, extra: [500])), 500)
+        checkInt("bottle_portionIsNoBottle", Int(DrinkCategory.liqueur.defaultBottleSize(nominal: 20, extra: [20, 500])), 500)
 
         // 8) Sobriety projection. Query from just after the absorption window, when
         //    BAC is near its peak: at the drink timestamp itself BAC is still ~0

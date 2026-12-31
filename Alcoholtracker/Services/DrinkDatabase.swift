@@ -866,18 +866,15 @@ enum DrinkDatabase {
         "Wodka Energy Dose":                  [("Dose", 250)],
         "Kleiner Feigling Coco Biscuit Dose": [("Dose", 250)],
 
-        // Spirituosen und Liköre (0,5 l statt 0,7 l, 20-ml-Portionsflaschen)
+        // Spirituosen und Liköre (0,5 l statt 0,7 l). Underberg, Kümmerling und
+        // der Kleine Feigling als 20-ml-Fläschchen sind schon ihr eigenes Volumen.
         "Monkey 47 Gin":                      [("Flasche", 500)],
         "Monkey 47 Schwarzwald Dry Gin":      [("Flasche", 500)],
         "Gin Sul Dry Gin":                    [("Flasche", 500)],
         "Prinz Williams-Christ-Birne":        [("Flasche", 500)],
         "Prinz Alte Marille":                 [("Flasche", 500)],
         "Lantenhammer Haselnuss":             [("Flasche", 500)],
-        "Underberg":                          [("Flasche", 20)],
-        "Underberg Kräuterlikör":             [("Flasche", 20)],
-        "Kümmerling":                         [("Flasche", 20)],
-        "Kuemmerling Kräuterlikör":           [("Flasche", 20)],
-        "Kleiner Feigling Original":          [("Flasche", 20), ("Flasche", 500)],
+        "Kleiner Feigling Original":          [("Flasche", 500)],
 
         // Cider, Hard Seltzer und Alkoholfreies
         "Truly Wild Berry":                   [("Dose", 355)],
