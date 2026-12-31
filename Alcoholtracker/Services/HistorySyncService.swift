@@ -200,6 +200,7 @@ final class HistorySyncService {
                 p.conservativeSafety = fresh.conservativeSafety
                 p.conservativeEverywhere = fresh.conservativeEverywhere
                 p.homeSectionOrderRaw = fresh.homeSectionOrderRaw
+                p.hideSessionEvents = fresh.hideSessionEvents
             }
             for d in try modelContext.fetch(FetchDescriptor<Drink>()) { modelContext.delete(d) }
             for n in try modelContext.fetch(FetchDescriptor<DayNote>()) { modelContext.delete(n) }

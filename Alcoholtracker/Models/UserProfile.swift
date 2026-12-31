@@ -108,6 +108,9 @@ enum WidgetType: String, Codable, CaseIterable {
     case crewStatus       = "crewStatus"
     case drinkingSpeed    = "drinkingSpeed"
     case hangover         = "hangover"
+    // Essen / Messung / Erbrochen cards. Visibility lives in
+    // UserProfile.hideSessionEvents (default shown), not in the stored list.
+    case sessionEvents    = "sessionEvents"
 
     // Widgets added after the initial widget system shipped. Profiles whose
     // stored list is empty (created before customisation existed) do NOT get
@@ -123,7 +126,7 @@ enum WidgetType: String, Codable, CaseIterable {
 
     var localizedName: String {
         switch self {
-        case .timeToLimit:   return "Bis 0,5 ‰"
+        case .timeToLimit:   return "Bis zum Grenzwert"
         case .water:         return "Wasser"
         case .calories:      return "Kalorien"
         case .drinkCount:    return "Drinks heute"
@@ -139,6 +142,7 @@ enum WidgetType: String, Codable, CaseIterable {
         case .crewStatus:    return "Freunde-Status"
         case .drinkingSpeed: return "Trinkgeschwindigkeit"
         case .hangover:      return "Kater-Prognose"
+        case .sessionEvents: return "Essen, Messung, Erbrochen"
         }
     }
 
@@ -160,6 +164,7 @@ enum WidgetType: String, Codable, CaseIterable {
         case .crewStatus:    return "person.3.fill"
         case .drinkingSpeed: return "speedometer"
         case .hangover:      return "zzz"
+        case .sessionEvents: return "fork.knife.circle.fill"
         }
     }
 }
@@ -214,6 +219,9 @@ final class UserProfile {
     // pseudo id "grid" for the 2x2 tile block). Empty = built-in default order.
     // Inline default required for SwiftData lightweight migration.
     var homeSectionOrderRaw: String = ""
+    // The event cards were always shown before they became a widget; a stored
+    // widget list without them must not hide them, so their switch lives here.
+    var hideSessionEvents: Bool = false
     var stomachStatusRaw: String
     var statusSkinRaw: String = "standard"
 
@@ -293,7 +301,7 @@ final class UserProfile {
 
     var activeWidgets: [WidgetType] {
         get {
-            if activeWidgetsRaw == WidgetType.explicitNoneRaw { return [] }
+            if activeWidgetsRaw == WidgetType.explicitNoneRaw { return hideSessionEvents ? [] : [.sessionEvents] }
             let stored = _parseRawList(activeWidgetsRaw)
             // An empty stored list means "all active" (the default for a fresh
             // profile, which is initialised with every case). A NON-empty list is
@@ -303,13 +311,19 @@ final class UserProfile {
             // widget the user had disabled. New widget types added in an update
             // stay reachable: the edit sheet lists them and a fresh profile gets
             // them via the all-cases initialiser.
-            guard !stored.isEmpty else { return WidgetType.preWidgetDefault }
-            return stored.compactMap { WidgetType(rawValue: $0) }
+            var list = stored.isEmpty
+                ? WidgetType.preWidgetDefault
+                : stored.compactMap { WidgetType(rawValue: $0) }
+            list.removeAll { $0 == .sessionEvents }
+            if !hideSessionEvents { list.append(.sessionEvents) }
+            return list
         }
         set {
-            activeWidgetsRaw = newValue.isEmpty
+            hideSessionEvents = !newValue.contains(.sessionEvents)
+            let rest = newValue.filter { $0 != .sessionEvents }
+            activeWidgetsRaw = rest.isEmpty
                 ? WidgetType.explicitNoneRaw
-                : newValue.map(\.rawValue).joined(separator: ",")
+                : rest.map(\.rawValue).joined(separator: ",")
         }
     }
 

@@ -2,8 +2,9 @@ import SwiftUI
 import SwiftData
 
 // MARK: - HomeEditSheet
-// Modal sheet for customising home screen layout and widget visibility.
-// Changes are staged locally and committed together when "Fertig" is tapped.
+// "Darstellung": Home style and warning threshold. Which widgets show, and in
+// which order, is set in the widget editor on Home (HomeWidgetEditor).
+// Changes are staged and saved on every dismissal, swipe included.
 
 struct HomeEditSheet: View {
 
@@ -14,23 +15,19 @@ struct HomeEditSheet: View {
 
     @State private var homeStyle: HomeStyle
     @State private var warningThreshold: Double
-    @State private var activeWidgets: [WidgetType]
 
     init(profile: UserProfile) {
         self.profile = profile
         _homeStyle         = State(initialValue: profile.homeStyle)
         _warningThreshold  = State(initialValue: profile.warningThreshold)
-        _activeWidgets     = State(initialValue: profile.activeWidgets)
     }
 
-    // Persist staged changes. Used by both "Fertig" and the close (✕) so swiping the
-    // sheet away never silently discards the user's edits.
-    private func commitAndDismiss() {
+    // Runs on every dismissal ("Fertig", the close button and a swipe down).
+    private func commit() {
+        guard profile.homeStyle != homeStyle || profile.warningThreshold != warningThreshold else { return }
         profile.homeStyle        = homeStyle
         profile.warningThreshold = warningThreshold
-        profile.activeWidgets    = activeWidgets
         context.saveLogged()
-        dismiss()
     }
 
     var body: some View {
@@ -39,7 +36,7 @@ struct HomeEditSheet: View {
             VStack(spacing: 0) {
                 HEHandle()
 
-                HEHeader(title: "Darstellung") { commitAndDismiss() }
+                HEHeader(title: "Darstellung") { dismiss() }
                     .padding(.horizontal, 20)
                     .padding(.top, 4)
                     .padding(.bottom, 12)
@@ -50,21 +47,21 @@ struct HomeEditSheet: View {
                     VStack(alignment: .leading, spacing: 28) {
                         styleSection
                         thresholdSection
-                        widgetsSection
                     }
                     .padding(.horizontal, 20)
                     .padding(.top, 20)
                     .padding(.bottom, 12)
                 }
                 .safeAreaInset(edge: .bottom) {
-                    PrimaryButton(title: "Fertig") { commitAndDismiss() }
+                    PrimaryButton(title: "Fertig") { dismiss() }
                     .padding(.horizontal, 20)
                     .padding(.vertical, 16)
                     .background(Color.appBackground)
                 }
             }
         }
-        .presentationDetents([.large])
+        .onDisappear(perform: commit)
+        .presentationDetents([.medium, .large])
         .presentationDragIndicator(.hidden)
     }
 
@@ -111,56 +108,6 @@ struct HomeEditSheet: View {
                     .foregroundStyle(Color.appTextDim)
             }
         }
-    }
-
-    // MARK: Widgets section
-
-    private let gridTypes: [WidgetType]    = [.timeToLimit, .water, .calories, .drinkCount]
-    private let sectionTypes: [WidgetType] = [
-        .bacCurve, .stomachStatus, .favStrip, .drinkHistory,
-        .milestone, .dayStats, .safetyActions
-    ]
-
-    private var widgetsSection: some View {
-        VStack(alignment: .leading, spacing: 20) {
-            toggleGroup(label: "INFO-KACHELN", types: gridTypes)
-            toggleGroup(label: "ABSCHNITTE",   types: sectionTypes)
-        }
-    }
-
-    private func toggleGroup(label: String, types: [WidgetType]) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
-            SectionLabel(text: label)
-            VStack(spacing: 0) {
-                ForEach(types, id: \.self) { wt in
-                    HEWidgetToggleRow(widgetType: wt, isOn: widgetBinding(for: wt))
-                    if wt != types.last {
-                        Divider()
-                            .background(Color.appBorder)
-                            .padding(.leading, 54)
-                    }
-                }
-            }
-            .background(Color.appCard)
-            .clipShape(RoundedRectangle(cornerRadius: 16))
-            .overlay(
-                RoundedRectangle(cornerRadius: 16)
-                    .strokeBorder(Color.appBorder, lineWidth: 0.5)
-            )
-        }
-    }
-
-    private func widgetBinding(for wt: WidgetType) -> Binding<Bool> {
-        Binding(
-            get: { activeWidgets.contains(wt) },
-            set: { on in
-                if on {
-                    if !activeWidgets.contains(wt) { activeWidgets.append(wt) }
-                } else {
-                    activeWidgets.removeAll { $0 == wt }
-                }
-            }
-        )
     }
 }
 
@@ -235,29 +182,6 @@ private struct HEStyleCard: View {
         }
         .buttonStyle(.plain)
         .animation(.appSnappy, value: isSelected)
-    }
-}
-
-private struct HEWidgetToggleRow: View {
-    let widgetType: WidgetType
-    @Binding var isOn: Bool
-
-    var body: some View {
-        Toggle(isOn: $isOn) {
-            HStack(spacing: 14) {
-                Image(systemName: widgetType.symbolName)
-                    .font(.system(size: 14, weight: .medium))
-                    .foregroundStyle(Color.appAccent)
-                    .frame(width: 22)
-
-                Text(widgetType.localizedName)
-                    .font(.appBody)
-                    .foregroundStyle(Color.appText)
-            }
-        }
-        .tint(Color.appAccent)
-        .padding(.horizontal, 16)
-        .padding(.vertical, 12)
     }
 }
 

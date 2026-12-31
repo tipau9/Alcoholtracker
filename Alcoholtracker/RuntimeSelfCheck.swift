@@ -164,6 +164,22 @@ enum RuntimeSelfCheck {
             peakBAC: 3.2, durationHours: 1, waterGlasses: 10, drinksCount: 3, personalOffset: -1.5)
         checkInt("hangoverCorrection_alarmStays", alarmStays == .lethal ? 1 : 0, 1)
 
+        // 7c) Home section order: sections added in an update land where they
+        //     were drawn before (stomach + event cards on top, even above a
+        //     tile block the user moved up), the rest keeps the user's order,
+        //     unknown ids are dropped.
+        let merged = DetailedHomeView.mergedOrder(stored: ["grid", "bacCurve", "gone", "milestone"])
+        checkInt("homeOrder_newBeforeCurve",
+                 Array(merged.prefix(4)) == ["stomachStatus", "sessionEvents", "grid", "bacCurve"] ? 1 : 0, 1)
+        checkInt("homeOrder_complete",
+                 Set(merged) == Set(DetailedHomeView.defaultSectionOrder) && merged.count == DetailedHomeView.defaultSectionOrder.count ? 1 : 0, 1)
+        let eventsProfile = UserProfile(weight: 75, height: 180, age: 25, gender: .male)
+        eventsProfile.activeWidgetsRaw = "water,bacCurve"
+        checkInt("widgets_eventsDefaultOn", eventsProfile.activeWidgets.contains(.sessionEvents) ? 1 : 0, 1)
+        eventsProfile.activeWidgets = [.water]
+        checkInt("widgets_eventsOffSticks",
+                 !eventsProfile.activeWidgets.contains(.sessionEvents) && eventsProfile.activeWidgetsRaw == "water" ? 1 : 0, 1)
+
         // 8) Sobriety projection. Query from just after the absorption window, when
         //    BAC is near its peak: at the drink timestamp itself BAC is still ~0
         //    (nothing absorbed yet), so a from-timestamp query correctly returns 0.
