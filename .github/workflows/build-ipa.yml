@@ -97,13 +97,13 @@ jobs:
         run: sudo xcode-select -s /Applications/Xcode_26.3.app
 
       - name: Boot a simulator
-        # Started before the build and awaited after it, so the boot overlaps
-        # the compile.
+        # Started in the background before the build and awaited after it, so
+        # the boot overlaps the compile; bootstatus -b boots it if this did not.
         id: sim
         run: |
           UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; u=[v['udid'] for rt in d for v in d[rt] if v.get('isAvailable') and 'iPhone' in v['name']]; print(u[0])")
           echo "Booting simulator $UDID"
-          xcrun simctl boot "$UDID"
+          xcrun simctl boot "$UDID" >/dev/null 2>&1 &
           echo "udid=$UDID" >> "$GITHUB_OUTPUT"
 
       - name: Create SupabaseConfig

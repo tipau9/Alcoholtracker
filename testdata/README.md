@@ -35,11 +35,12 @@ Shape:
 Requires a macOS runner; the generator is Swift.
 
 ```
-gh workflow run build-ipa.yml --ref <branch>
+gh workflow run build-ipa.yml --ref <branch> -f vectors=true
 gh run download <run-id> -n bac-vectors
 ```
 
-The `bac-vectors` job launches the app in a simulator with
+The selfcheck job, dispatched with `vectors=true`, launches the app in a
+simulator with
 `-emitBACVectors`, which makes
 [BACVectorEmitter](../Alcoholtracker/BACVectorEmitter.swift) print one JSON
 line per vector. The job reassembles them, asserts the age clamp resolves
