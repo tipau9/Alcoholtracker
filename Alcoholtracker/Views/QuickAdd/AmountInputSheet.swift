@@ -393,7 +393,7 @@ private struct StartTimeChipRow: View {
                         )
                 }
                 .buttonStyle(.pressable)
-                .sensoryFeedback(.selection, trigger: isSelected)
+                .accessibilityAddTraits(isSelected ? .isSelected : [])
                 .animation(.appSnappy, value: isSelected)
             }
         }

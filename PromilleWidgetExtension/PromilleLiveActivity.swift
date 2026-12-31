@@ -27,6 +27,8 @@ struct AddWaterGlassIntent: LiveActivityIntent {
 struct AddQuickBeerIntent: LiveActivityIntent {
     static var title: LocalizedStringResource = "Drink nochmal"
     static var description = IntentDescription("Letzten Drink erneut hinzufügen, sonst ein Bier (0,5 l)")
+    // Live Activity button only; Shortcuts offers AddLastDrinkIntent ("Drink nochmal").
+    static var isDiscoverable: Bool { false }
 
     func perform() async throws -> some IntentResult {
         if SharedStateStore.repeatLastDrink() != nil { return .result() }

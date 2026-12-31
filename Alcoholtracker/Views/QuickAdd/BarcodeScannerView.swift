@@ -62,7 +62,8 @@ struct BarcodeScannerView: View {
         Button {
             // The device reports what actually happened (no torch right now, e.g.
             // too hot), so the icon never shows a light that is not on.
-            torchOn = ScannerTorch.set(!torchOn)
+            // Toggle from the device's state: the system may have switched it off.
+            torchOn = ScannerTorch.set(!ScannerTorch.isOn)
         } label: {
             Image(systemName: torchOn ? "flashlight.on.fill" : "flashlight.off.fill")
                 .font(.system(size: 24))
@@ -228,6 +229,10 @@ final class BarcodeScannerViewController: UIViewController, AVCaptureMetadataOut
 enum ScannerTorch {
     static var isAvailable: Bool {
         AVCaptureDevice.default(for: .video)?.hasTorch ?? false
+    }
+
+    static var isOn: Bool {
+        AVCaptureDevice.default(for: .video)?.torchMode == .on
     }
 
     /// Switches the torch and returns whether it is on afterwards.

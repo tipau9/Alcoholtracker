@@ -498,11 +498,13 @@ struct SettingsView: View {
         // of this device's data go too instead of passing to the next account.
         let theirs = PhotoMemory.visible(
             (try? context.fetch(FetchDescriptor<PhotoMemory>())) ?? [], userId: userId)
+        // Names read before the delete: a deleted model's attributes may not be.
+        let files = theirs.map(\.filename)
         theirs.forEach { context.delete($0) }
         if !context.saveLogged() { context.rollback() }
         // The files go even if the rows could not be removed: the photos are
         // to be deleted, and a row without its file shows nothing.
-        theirs.forEach { PhotoMemoryService.delete($0.filename) }
+        files.forEach { PhotoMemoryService.delete($0) }
         PhotoKeychain.deleteKey(for: userId)
         HistorySyncService.accountDeleted(userId)
     }
@@ -512,9 +514,10 @@ struct SettingsView: View {
     private func deleteAllPhotos() {
         let all = (try? context.fetch(FetchDescriptor<PhotoMemory>())) ?? []
         let mine = PhotoMemory.visible(all, userId: supabase.session?.userId)
+        let files = mine.map(\.filename)
         mine.forEach { context.delete($0) }
         guard context.saveLogged() else { context.rollback(); return }
-        mine.forEach { PhotoMemoryService.delete($0.filename) }
+        files.forEach { PhotoMemoryService.delete($0) }
     }
 }
 

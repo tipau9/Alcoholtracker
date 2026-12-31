@@ -1058,6 +1058,9 @@ final class SessionViewModel {
                 if !SharedStateStore.readPendingDrinks().isEmpty {
                     self.consumePendingWidgetDrinks()
                     self.loadTodaysDrinks(force: true)
+                    // That already recalculated with a curve refresh; a second
+                    // recalculate here would cancel it before it runs.
+                    return
                 }
                 // While sober with no drinks the BAC stays 0 tick-to-tick, so the
                 // deferred curve / shared-session / Live-Activity burst would be pure

@@ -19,3 +19,7 @@ needed yet):**
 **Builder's calls:** pending drinks are also imported on the 30 s session tick,
 so Siri or Live Activity adds show up while the app is open; chip selection is
 derived from the picked time (deselects once it no longer matches).
+
+"Last drink" is the one with the latest time, not the last one entered: a
+backdated drink is not repeated. Builder's call, keeps the shared session
+format unchanged.
