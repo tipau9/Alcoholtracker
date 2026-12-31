@@ -74,12 +74,13 @@ final class HistorySyncService {
 
         // Unowned photos belong to whoever owns the device data (the previous
         // account if a switch is pending): encrypt them for it before the purge.
-        // A deleted account owns nothing new: its unowned photos stay unowned
-        // and go to the next account.
+        // After an account deletion nobody who can sign in owns them: they are
+        // deleted with the rest of the purge, as the deletion dialog says.
         var photosSealed = true
-        if let owner = UserDefaults.standard.string(forKey: Self.lastUserKey),
-           owner != Self.deletedOwner {
-            photosSealed = encryptUnownedPhotos(for: owner)
+        if let owner = UserDefaults.standard.string(forKey: Self.lastUserKey) {
+            photosSealed = owner == Self.deletedOwner
+                ? deleteUnownedPhotos()
+                : encryptUnownedPhotos(for: owner)
         }
 
         // A different account on this device must never inherit or upload the
@@ -163,6 +164,22 @@ final class HistorySyncService {
         }
         moved.forEach { PhotoMemoryService.delete($0.plain) }
         return allSealed
+    }
+
+    // Photos taken signed out after this device's account was deleted.
+    // Returns false when the fetch or the save failed; nothing is deleted then.
+    private func deleteUnownedPhotos() -> Bool {
+        guard let unowned = try? modelContext.fetch(FetchDescriptor<PhotoMemory>(
+            predicate: #Predicate { $0.ownerID == nil })) else { return false }
+        guard !unowned.isEmpty else { return true }
+        let files = unowned.map(\.filename)
+        unowned.forEach { modelContext.delete($0) }
+        guard modelContext.saveLogged() else {
+            modelContext.rollback()
+            return false
+        }
+        files.forEach { PhotoMemoryService.delete($0) }
+        return true
     }
 
     // Deletes the signed-out user's on-device data before another account's
