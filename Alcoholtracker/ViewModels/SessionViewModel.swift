@@ -1053,6 +1053,12 @@ final class SessionViewModel {
             .autoconnect()
             .sink { [weak self] _ in
                 guard let self else { return }
+                // Siri or Live Activity adds while the app is open land in the App
+                // Group queue too: import them here, not only on the next foreground.
+                if !SharedStateStore.readPendingDrinks().isEmpty {
+                    self.consumePendingWidgetDrinks()
+                    self.loadTodaysDrinks(force: true)
+                }
                 // While sober with no drinks the BAC stays 0 tick-to-tick, so the
                 // deferred curve / shared-session / Live-Activity burst would be pure
                 // waste. Drink changes still call recalculate() directly, so nothing

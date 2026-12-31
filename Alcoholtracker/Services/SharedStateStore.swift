@@ -1,4 +1,6 @@
+import AppIntents
 import Foundation
+import WidgetKit
 
 // MARK: - Shared data structures (used by main app, widget extension, Watch app, AppIntents)
 // TARGET MEMBERSHIP: Alcoholtracker, PromilleWidgetExtension, PromilleWatch
@@ -247,5 +249,38 @@ nonisolated enum SharedStateStore {
         let count = defaults.integer(forKey: pendingWaterKey)
         if count > 0 { defaults.removeObject(forKey: pendingWaterKey) }
         return count
+    }
+}
+
+// MARK: - Repeat last drink (Lock Screen widget, Live Activity, Siri)
+
+extension SharedStateStore {
+    /// Queues the most recent drink again, stamped now, for the app to import.
+    /// Returns its name, or nil when there is no drink to repeat yet.
+    // nonisolated like the enum: the widget's intents call it off the main actor.
+    @discardableResult
+    nonisolated static func repeatLastDrink() -> String? {
+        guard let last = readSession().drinks.last else { return nil }
+        appendPendingDrink(PendingWidgetDrink(
+            id: UUID(), name: last.name, volume: last.volume, abv: last.abv,
+            calories: last.calories, iconName: last.iconName,
+            categoryRaw: last.categoryRaw, timestamp: Date()))
+        WidgetCenter.shared.reloadAllTimelines()
+        return last.name
+    }
+}
+
+/// "Letzten Drink nochmal": Lock Screen widget button, and Siri / Shortcuts /
+/// Action button in the app. Lives in this file because it is compiled into
+/// both targets, so the app can offer it as an App Shortcut.
+struct AddLastDrinkIntent: AppIntent {
+    static var title: LocalizedStringResource = "Letzten Drink nochmal"
+    static var description = IntentDescription("Letzten Drink erneut hinzufügen")
+
+    func perform() async throws -> some IntentResult & ProvidesDialog {
+        guard let name = SharedStateStore.repeatLastDrink() else {
+            return .result(dialog: "Noch kein Drink zum Wiederholen.")
+        }
+        return .result(dialog: "\(name) eingetragen.")
     }
 }

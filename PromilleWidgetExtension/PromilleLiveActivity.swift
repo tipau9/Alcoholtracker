@@ -22,11 +22,14 @@ struct AddWaterGlassIntent: LiveActivityIntent {
     }
 }
 
+// The Live Activity's drink button repeats your last drink (not everyone drinks
+// beer); a 0,5 l beer only when there is none yet.
 struct AddQuickBeerIntent: LiveActivityIntent {
-    static var title: LocalizedStringResource = "Bier hinzufügen"
-    static var description = IntentDescription("Ein Bier (0,5 l) hinzufügen")
+    static var title: LocalizedStringResource = "Drink nochmal"
+    static var description = IntentDescription("Letzten Drink erneut hinzufügen, sonst ein Bier (0,5 l)")
 
     func perform() async throws -> some IntentResult {
+        if SharedStateStore.repeatLastDrink() != nil { return .result() }
         let pending = PendingWidgetDrink(
             id: UUID(),
             name: "Bier (0,5 l)",
@@ -115,7 +118,7 @@ struct LALockScreenView: View {
                 .buttonStyle(.plain)
 
                 Button(intent: AddQuickBeerIntent()) {
-                    LAQuickAddLabel(icon: "mug.fill", text: "+ Bier")
+                    LAQuickAddLabel(icon: "arrow.counterclockwise", text: "+ \(laRepeatName)")
                 }
                 .buttonStyle(.plain)
             }
@@ -124,6 +127,12 @@ struct LALockScreenView: View {
             .padding(.bottom, 12)
         }
     }
+}
+
+// Name of the drink the button repeats, without the size suffix ("Bier (0,5 l)").
+private var laRepeatName: String {
+    guard let last = SharedStateStore.readSession().drinks.last else { return "Bier" }
+    return last.name.components(separatedBy: " (").first ?? last.name
 }
 
 private struct LAQuickAddLabel: View {
@@ -136,6 +145,8 @@ private struct LAQuickAddLabel: View {
                 .font(.system(size: 12, weight: .medium))
             Text(text)
                 .font(.system(size: 13, weight: .semibold))
+                .lineLimit(1)
+                .minimumScaleFactor(0.75)
         }
         .foregroundStyle(Color(red: 0.788, green: 0.502, blue: 0.184))
         .frame(maxWidth: .infinity)

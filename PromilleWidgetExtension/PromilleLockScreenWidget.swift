@@ -3,34 +3,6 @@ import Foundation
 import SwiftUI
 import WidgetKit
 
-// MARK: - AddLastDrinkIntent (B6)
-// Writes a pending drink to the App Group so the main app can persist it.
-// TARGET MEMBERSHIP: PromilleWidgetExtension
-
-struct AddLastDrinkIntent: AppIntent {
-    static var title: LocalizedStringResource = "Letzten Drink nochmal"
-    static var description = IntentDescription("Letzten Drink erneut hinzufügen")
-
-    func perform() async throws -> some IntentResult {
-        let session = SharedStateStore.readSession()
-        guard let last = session.drinks.last else { return .result() }
-
-        let pending = PendingWidgetDrink(
-            id: UUID(),
-            name: last.name,
-            volume: last.volume,
-            abv: last.abv,
-            calories: last.calories,
-            iconName: last.iconName,
-            categoryRaw: last.categoryRaw,
-            timestamp: Date()
-        )
-        SharedStateStore.appendPendingDrink(pending)
-        WidgetCenter.shared.reloadAllTimelines()
-        return .result()
-    }
-}
-
 // MARK: - Lock Screen Widget View (accessoryRectangular)
 
 private struct PromilleLockScreenWidgetView: View {

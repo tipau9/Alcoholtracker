@@ -116,5 +116,15 @@ struct PromilleShortcuts: AppShortcutsProvider {
             shortTitle: "Vorausschau",
             systemImageName: "clock.arrow.2.circlepath"
         )
+        AppShortcut(
+            intent: AddLastDrinkIntent(),
+            phrases: [
+                "Noch einen in \(.applicationName)",
+                "Letzten Drink nochmal in \(.applicationName)",
+                "Nochmal das Gleiche in \(.applicationName)"
+            ],
+            shortTitle: "Drink nochmal",
+            systemImageName: "arrow.counterclockwise"
+        )
     }
 }

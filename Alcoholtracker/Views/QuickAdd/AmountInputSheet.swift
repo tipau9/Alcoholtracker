@@ -227,6 +227,9 @@ struct AmountInputSheet: View {
                         // Drinking duration ("verzögerter Start" / sipping)
                         VStack(alignment: .leading, spacing: 10) {
                             SectionLabel(text: "START")
+                            // One tap for the usual "forgot to log it" cases; the wheel
+                            // below stays for an exact time.
+                            StartTimeChipRow(startTime: $startTime)
                             DatePicker("", selection: $startTime, displayedComponents: [.hourAndMinute])
                                 .datePickerStyle(.wheel)
                                 .labelsHidden()
@@ -354,5 +357,44 @@ private struct AISServingSizeCell: View {
         }
         .buttonStyle(.plain)
         .contentShape(Rectangle())
+    }
+}
+
+// MARK: - Start time chips
+
+private struct StartTimeChipRow: View {
+    @Binding var startTime: Date
+
+    private let options: [(String, Int)] = [
+        ("Jetzt", 0), ("vor 15 min", 15), ("vor 30 min", 30), ("vor 1 Std", 60),
+    ]
+
+    var body: some View {
+        let minutesAgo = Int((Date().timeIntervalSince(startTime) / 60).rounded())
+        HStack(spacing: 8) {
+            ForEach(options, id: \.1) { option in
+                let isSelected = minutesAgo == option.1
+                Button {
+                    startTime = Date().addingTimeInterval(-Double(option.1) * 60)
+                } label: {
+                    Text(option.0)
+                        .font(.appCaption)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                        .foregroundStyle(isSelected ? Color.appBackground : Color.appTextDim)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 9)
+                        .background(isSelected ? Color.appAccent : Color.appCard)
+                        .clipShape(RoundedRectangle(cornerRadius: 10))
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 10)
+                                .strokeBorder(isSelected ? Color.appAccent : Color.appBorder, lineWidth: 0.5)
+                        )
+                }
+                .buttonStyle(.pressable)
+                .sensoryFeedback(.selection, trigger: isSelected)
+                .animation(.appSnappy, value: isSelected)
+            }
+        }
     }
 }
