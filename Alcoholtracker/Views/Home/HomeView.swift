@@ -65,6 +65,8 @@ struct HomeView: View {
     // Meals move the absorption curve just like drinks do, so a meal deleted or
     // edited in the history tab has to re-trigger the session reload below.
     @Query private var recentMeals: [MealEvent]
+    // Only for the "Schnell hinzufügen" strip (favourites of the last 30 days).
+    @Query private var monthDrinks: [Drink]
     @Query private var allNotes: [DayNote]
     @Environment(\.modelContext) private var context
     @Environment(\.scenePhase) private var scenePhase
@@ -73,6 +75,8 @@ struct HomeView: View {
         let cutoff = Calendar.current.date(byAdding: .day, value: -3, to: Date()) ?? .distantPast
         _recentDrinks = Query(filter: #Predicate { $0.timestamp >= cutoff }, sort: \.timestamp)
         _recentMeals = Query(filter: #Predicate { $0.timestamp >= cutoff }, sort: \.timestamp)
+        let monthCutoff = Calendar.current.date(byAdding: .day, value: -30, to: Date()) ?? .distantPast
+        _monthDrinks = Query(filter: #Predicate { $0.timestamp >= monthCutoff }, sort: \.timestamp)
     }
     @Environment(SupabaseService.self) private var supabase
     @Environment(AchievementService.self) private var achievements
@@ -123,7 +127,11 @@ struct HomeView: View {
         crewMembers.filter { !$0.isHome && $0.careScore >= 40 }
     }
 
-    private var topFavourites: [DrinkTemplate] { Array(allTemplates.prefix(4)) }
+    // Same source as the add sheet's Favoriten (last 30 days), so a new user sees
+    // no strip instead of four random catalog drinks.
+    private var topFavourites: [DrinkTemplate] {
+        DrinkTemplate.favourites(from: allTemplates, drinks: monthDrinks, limit: 4)
+    }
 
     // MARK: Morning mood prompt
 
@@ -214,11 +222,6 @@ struct HomeView: View {
                     profile: profile,
                     showAddDrink: $showAddDrink,
                     onExit: {
-                        if profile?.largeText == true {
-                            profile?.largeText = false
-                            AppTheme.shared.sync(from: profile)
-                            context.saveLogged()
-                        }
                         withAnimation(.appSpring) { drunkModeDismissed = true }
                     }
                 )
@@ -344,14 +347,14 @@ struct HomeView: View {
         .sheet(isPresented: $showAddDrink, onDismiss: releaseSaveFailure) {
             QuickAddSheet(
                 profile: profile,
-                lastBottleLevels: session.lastBottleLevels,
                 onAdd: { drink in
                     if session.addDrink(drink) { pingCity(drink) }
                     holdSaveFailure()
                 },
-                onBottleDrink: { template, size, start, current in
+                onBottleDrink: { template, size, start, current, startTime in
                     if session.addBottleDrink(template: template, bottleSize: size,
-                                              startLevel: start, currentLevel: current),
+                                              startLevel: start, currentLevel: current,
+                                              timestamp: startTime),
                        let latest = session.drinks.max(by: { $0.timestamp < $1.timestamp }) {
                         pingCity(latest)
                     }

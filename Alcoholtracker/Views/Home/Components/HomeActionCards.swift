@@ -99,7 +99,7 @@ struct MealActionCard: View {
             .padding(15)
             .homeCard(16)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.pressable)
         .sheet(isPresented: $showSheet) { MealLoggingSheet(session: session) }
     }
 }
@@ -178,7 +178,7 @@ struct BreathalyzerCard: View {
                     .foregroundStyle(Color.statusOrange)
                     .frame(width: 28)
                 VStack(alignment: .leading, spacing: 3) {
-                    Text("Breathalyser-Messung")
+                    Text("Atemalkohol-Messung")
                         .font(.appBodyBold)
                         .foregroundStyle(Color.appText)
                     if let reading = session.latestBreathalyzerReading {
@@ -199,7 +199,7 @@ struct BreathalyzerCard: View {
             .padding(15)
             .homeCard(16)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.pressable)
         .sheet(isPresented: $showSheet) { BreathalyzerLoggingSheet(session: session) }
     }
 }
@@ -210,9 +210,16 @@ struct BreathalyzerLoggingSheet: View {
     @State private var valueText = ""
     @State private var note = ""
     @State private var timestamp = Date()
+    // Many breathalysers show mg/l (Atemalkohol). Remembered per device.
+    @AppStorage("breathalyzerUnitMgL") private var unitMgL = false
 
-    private var value: Double? {
+    private var typed: Double? {
         Double(valueText.replacingOccurrences(of: ",", with: "."))
+    }
+
+    // Stored and compared in ‰. German conversion: 0,25 mg/l Atemalkohol = 0,5 ‰.
+    private var value: Double? {
+        typed.map { unitMgL ? $0 * 2 : $0 }
     }
 
     private var estimateRange: String {
@@ -223,11 +230,19 @@ struct BreathalyzerLoggingSheet: View {
         NavigationStack {
             Form {
                 Section("Gemessener Wert") {
+                    Picker("Einheit", selection: $unitMgL) {
+                        Text("‰ (Blut)").tag(false)
+                        Text("mg/l (Atem)").tag(true)
+                    }
+                    .pickerStyle(.segmented)
                     HStack {
                         TextField("0,00", text: $valueText)
                             .keyboardType(.decimalPad)
                             .font(.system(.title2, design: .rounded, weight: .bold))
-                        Text("‰").foregroundStyle(Color.appTextDim)
+                        Text(unitMgL ? "mg/l" : "‰").foregroundStyle(Color.appTextDim)
+                    }
+                    if unitMgL, let value {
+                        LabeledContent("Entspricht etwa", value: value.permilleString)
                     }
                     DatePicker("Gemessen um", selection: $timestamp, in: ...Date(), displayedComponents: [.date, .hourAndMinute])
                     TextField("Notiz oder Gerät, optional", text: $note)
@@ -250,7 +265,7 @@ struct BreathalyzerLoggingSheet: View {
                     }
                 }
             }
-            .navigationTitle("Breathalyser")
+            .navigationTitle("Atemalkohol")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Abbrechen") { dismiss() } }

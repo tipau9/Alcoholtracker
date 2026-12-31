@@ -4,7 +4,7 @@ import SwiftUI
 //
 // BAC display numbers use fixed artistic sizes (they must stay large regardless
 // of text scale). All other tokens map to semantic Dynamic Type styles so the
-// system can scale them properly when largeText / Dynamic Type is active.
+// system can scale them properly when Dynamic Type is active.
 
 extension Font {
     enum promille {
@@ -60,25 +60,6 @@ extension Font {
     static let appMicro       = Font.caption2
 }
 
-// MARK: - Large-text modifier
-//
-// Apply at root (ContentView/MainTabView). Off, the app follows the iOS text
-// size (Settings > Display), capped at xxxLarge where fixed-size cards still
-// fit; it used to pin .large and ignore the system setting. On, it forces the
-// accessibility range.
-
-struct LargeTextEnvironment: ViewModifier {
-    let enabled: Bool
-
-    func body(content: Content) -> some View {
-        if enabled {
-            content.dynamicTypeSize(.accessibility2)
-        } else {
-            content.dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-        }
-    }
-}
-
 // MARK: - Scaled fixed-size text
 //
 // Small text that used .font(.system(size:)) kept its size at every text
@@ -104,12 +85,6 @@ private struct ScaledSystemFont: ViewModifier {
 extension View {
     func scaledFont(size: CGFloat, weight: Font.Weight = .regular, design: Font.Design = .default) -> some View {
         modifier(ScaledSystemFont(size: size, weight: weight, design: design))
-    }
-}
-
-extension View {
-    func largeTextIfNeeded(_ enabled: Bool) -> some View {
-        modifier(LargeTextEnvironment(enabled: enabled))
     }
 }
 

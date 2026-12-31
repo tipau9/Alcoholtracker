@@ -1,7 +1,7 @@
 import SwiftUI
 
 // MARK: - DrinkEditSheet
-// Tap any logged drink in the history to edit its volume and time, or delete it.
+// Tap any logged drink in the history to edit its volume, start and duration, or delete it.
 
 struct DrinkEditSheet: View {
 
@@ -15,6 +15,7 @@ struct DrinkEditSheet: View {
     @State private var timestamp: Date
     @State private var durationMinutes: Double
     @State private var showDeleteConfirm = false
+    @FocusState private var volumeFocused: Bool
 
     init(
         drink: Drink,
@@ -119,18 +120,26 @@ struct DrinkEditSheet: View {
                 .padding(.bottom, 20)
 
                 ScrollView(showsIndicators: false) {
-                    VStack(spacing: 16) {
+                    // Same order as the add sheet: amount, start, duration.
+                    VStack(spacing: 20) {
                         VStack(alignment: .leading, spacing: 8) {
                             SectionLabel(text: "MENGE")
                             HStack(spacing: 8) {
                                 TextField("ml", text: $volumeText)
                                     .keyboardType(.numberPad)
+                                    .focused($volumeFocused)
                                     .font(.appBody)
                                     .foregroundStyle(Color.appText)
                                     .autocorrectionDisabled()
                                 Text("ml")
                                     .font(.appBodyBold)
                                     .foregroundStyle(Color.appTextDim)
+                                // The number pad has no return key.
+                                if volumeFocused {
+                                    Button("Fertig") { volumeFocused = false }
+                                        .font(.appCaptionBold)
+                                        .foregroundStyle(Color.appAccent)
+                                }
                             }
                             .padding(.horizontal, 14)
                             .padding(.vertical, 12)
@@ -146,62 +155,22 @@ struct DrinkEditSheet: View {
                             DESDrinkMixInfo(drink: drink)
                         }
 
+                        // Anchored on the logged time, so 23:50 for a drink logged at
+                        // 00:10 moves it back before midnight.
+                        StartTimePicker(startTime: $timestamp, anchor: drink.timestamp)
+
                         VStack(alignment: .leading, spacing: 8) {
                             SectionLabel(text: "TRINKDAUER")
                             DurationChipRow(
                                 durationMinutes: $durationMinutes,
                                 estimatedMinutes: autoDurationMinutes
                             )
-                            Text("Start \(timestamp.formatted(.dateTime.hour(.twoDigits(amPM: .omitted)).minute())) · fertig ca. \(estimatedEndTime.formatted(.dateTime.hour(.twoDigits(amPM: .omitted)).minute()))")
+                            Text("Fertig ca. \(estimatedEndTime.formatted(.dateTime.hour(.twoDigits(amPM: .omitted)).minute()))")
                                 .font(.appMicro)
                                 .foregroundStyle(Color.appTextMuted)
                             Text("Aufnahme ca. bis \(absorptionEndTime.formatted(.dateTime.hour(.twoDigits(amPM: .omitted)).minute()))")
                                 .font(.appMicro)
                                 .foregroundStyle(Color.appTextMuted)
-                        }
-
-                        VStack(alignment: .leading, spacing: 8) {
-                            SectionLabel(text: "UHRZEIT")
-                            DatePicker("", selection: $timestamp, in: Date.distantPast...Date(), displayedComponents: [.hourAndMinute])
-                                .datePickerStyle(.wheel)
-                                .labelsHidden()
-                                .frame(maxWidth: .infinity)
-                                .background(Color.appCard)
-                                .clipShape(RoundedRectangle(cornerRadius: 12))
-                                .overlay(
-                                    RoundedRectangle(cornerRadius: 12)
-                                        .strokeBorder(Color.appBorder, lineWidth: 0.5)
-                                )
-                        }
-
-                        if let bac = bacContribution {
-                            HStack(spacing: 12) {
-                                Image(systemName: "gauge.with.dots.needle.33percent")
-                                    .font(.system(size: 16, weight: .medium))
-                                    .foregroundStyle(Color.appAccent)
-                                    .frame(width: 32, height: 32)
-                                    .background(Color.appAccent.opacity(0.10))
-                                    .clipShape(RoundedRectangle(cornerRadius: 9))
-                                Text("Geschätzte Wirkung")
-                                    .font(.appCaption)
-                                    .foregroundStyle(Color.appTextDim)
-                                Spacer()
-                                Text(bac.signedPermilleString)
-                                    .font(.appCaptionBold)
-                                    .foregroundStyle(Color.statusOrange)
-                            }
-                            .padding(14)
-                            .background(Color.appCard)
-                            .clipShape(RoundedRectangle(cornerRadius: 12))
-                            .overlay(
-                                RoundedRectangle(cornerRadius: 12)
-                                    .strokeBorder(Color.appBorder, lineWidth: 0.5)
-                            )
-                        }
-
-                        PrimaryButton(title: "Speichern", icon: "checkmark", isDisabled: !isValid) {
-                            onSave(volume, timestamp, durationMinutes)
-                            dismiss()
                         }
 
                         Button { showDeleteConfirm = true } label: {
@@ -224,7 +193,40 @@ struct DrinkEditSheet: View {
                         .buttonStyle(.plain)
                     }
                     .padding(.horizontal, 20)
-                    .padding(.bottom, 32)
+                    .padding(.bottom, 24)
+                }
+                .scrollDismissesKeyboard(.interactively)
+                // Always reachable, like "Hinzufügen" in the add sheet; rides above
+                // the keyboard while typing.
+                .safeAreaInset(edge: .bottom) {
+                    VStack(spacing: 10) {
+                        if let bac = bacContribution {
+                            HStack(spacing: 8) {
+                                Image(systemName: "gauge.with.dots.needle.33percent")
+                                    .font(.system(size: 14, weight: .medium))
+                                    .foregroundStyle(Color.appAccent)
+                                Text("Zum Peak")
+                                    .font(.appCaption)
+                                    .foregroundStyle(Color.appTextDim)
+                                Spacer()
+                                Text(bac.signedPermilleString)
+                                    .font(.appCaptionBold)
+                                    .foregroundStyle(Color.statusOrange)
+                                    .contentTransition(.numericText())
+                            }
+                        }
+                        PrimaryButton(title: "Speichern", icon: "checkmark", isDisabled: !isValid) {
+                            onSave(volume, timestamp, durationMinutes)
+                            dismiss()
+                        }
+                    }
+                    .padding(.horizontal, 20)
+                    .padding(.top, 12)
+                    .padding(.bottom, 8)
+                    .background(Color.appBackground)
+                    .overlay(alignment: .top) {
+                        Divider().background(Color.appBorder)
+                    }
                 }
             }
         }

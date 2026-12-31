@@ -23,4 +23,20 @@ extension Calendar {
         let day = logicalDay(for: timestamp)
         return date(bySettingHour: 6, minute: 0, second: 0, of: day) ?? day
     }
+
+    /// A time-only wheel knows the clock time, not the date. This puts the
+    /// picked clock time on the date where it falls inside
+    /// [anchor - back, anchor + ahead) and never later than `now`: 23:50 picked
+    /// at 00:30 is last night, not 23 hours ahead.
+    func placing(timeOf picked: Date, near anchor: Date,
+                 back: TimeInterval, ahead: TimeInterval, now: Date) -> Date {
+        let hm = dateComponents([.hour, .minute], from: picked)
+        guard var placed = date(bySettingHour: hm.hour ?? 0, minute: hm.minute ?? 0,
+                                second: 0, of: anchor) else { return min(picked, now) }
+        while placed >= anchor.addingTimeInterval(ahead),
+              let earlier = date(byAdding: .day, value: -1, to: placed) { placed = earlier }
+        while placed < anchor.addingTimeInterval(-back),
+              let later = date(byAdding: .day, value: 1, to: placed) { placed = later }
+        return min(placed, now)
+    }
 }

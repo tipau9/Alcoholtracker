@@ -221,7 +221,7 @@ final class HistoryViewModel {
                 let peakBAC = BACProjectionInput(
                     drinks: dayDrinks,
                     profile: profile,
-                    stomachStatus: profile.defaultStomachStatus,
+                    stomachStatus: StomachLog.status(forDay: note.dayStart, fallback: profile.defaultStomachStatus),
                     conservative: profile.conservativeForApp,
                     vomitTimes: []
                 ).peakBAC()

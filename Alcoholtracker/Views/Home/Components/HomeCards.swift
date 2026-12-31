@@ -148,7 +148,9 @@ struct MilestoneCard: View {
     let profile: UserProfile?
 
     private var isProbation: Bool { profile?.isProbationaryDriver ?? false }
-    private var target: Double { isProbation ? (profile?.tipsyThreshold ?? 0.01) : 0.5 }
+    // The legal limit the label names, not the adjustable warning threshold. In
+    // Probezeit the same epsilon as UserProfile.mayDrive absorbs a residual 0,00x.
+    private var target: Double { isProbation ? 0.005 : 0.5 }
 
     var body: some View {
         // Re-evaluates every minute so the countdown and target time stay fresh
@@ -248,8 +250,12 @@ struct DayStatsCard: View {
 
     private func refreshMax() {
         let now = Date()
+        // Tonight, not the calendar day: from the logical day's 06:00 start, or
+        // earlier when the session still carries last night's drinks.
+        let from = min(Calendar.current.logicalDayStart(for: now),
+                       session.drinks.map(\.timestamp).min() ?? now)
         let peak = session.bacCurve24h
-            .filter { $0.date <= now && Calendar.current.isDateInToday($0.date) }
+            .filter { $0.date <= now && $0.date >= from }
             .map(\.bac)
             .max() ?? 0
         maxToday = max(peak, session.currentBAC)

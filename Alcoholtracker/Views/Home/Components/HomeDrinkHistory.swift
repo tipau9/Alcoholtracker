@@ -23,7 +23,8 @@ struct DrinkHistorySection: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                SectionLabel(text: "HEUTE")
+                // "HEUTE" is the day stats card above.
+                SectionLabel(text: "EINGETRAGEN")
                 Spacer()
                 // Water and soft drinks are listed but not counted as drinks.
                 let count = session.drinks.filter { $0.abv > 0 }.count

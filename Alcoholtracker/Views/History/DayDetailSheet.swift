@@ -82,7 +82,7 @@ struct DayDetailSheet: View {
             BACProjectionInput(
                 drinks: dayDrinks,
                 profile: $0,
-                stomachStatus: $0.defaultStomachStatus,
+                stomachStatus: StomachLog.status(forDay: date, fallback: $0.defaultStomachStatus),
                 conservative: $0.conservativeForApp,
                 vomitTimes: dayVomitTimes,
                 mealEvents: dayMeals.map(\.value)

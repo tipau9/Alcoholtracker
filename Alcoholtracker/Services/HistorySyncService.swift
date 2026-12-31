@@ -229,6 +229,7 @@ final class HistorySyncService {
             return false
         }
         WaterLog.clear()
+        StomachLog.clear()
         HangoverLog.clear()
         AchievementCatalog.totalJamsCreated = 0
         // The old account's widget snapshot, curve and Lock Screen / Live

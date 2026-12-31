@@ -22,7 +22,7 @@ struct SipTemplatePicker: View {
             Color.appBackground.ignoresSafeArea()
             VStack(spacing: 0) {
                 HStack {
-                    Text("Schluck-Zahler starten")
+                    Text("Schluck-Zähler starten")
                         .font(.appBodyBold)
                         .foregroundStyle(Color.appText)
                     Spacer()

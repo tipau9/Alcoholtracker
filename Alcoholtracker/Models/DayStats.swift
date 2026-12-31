@@ -26,7 +26,7 @@ struct DayStats: Identifiable {
         BACProjectionInput(
             drinks: drinks,
             profile: profile,
-            stomachStatus: profile.defaultStomachStatus,
+            stomachStatus: StomachLog.status(forDay: date, fallback: profile.defaultStomachStatus),
             conservative: profile.conservativeForApp,
             vomitTimes: vomitTimes,
             mealEvents: meals

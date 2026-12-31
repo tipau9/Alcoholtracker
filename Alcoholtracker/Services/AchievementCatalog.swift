@@ -324,11 +324,11 @@ enum AchievementCatalog {
 
         // No profile, no body data: no estimate rather than a made-up 70 kg person.
         guard let p = profile else { return 0 }
-        return grouped.values.map { dayDrinks in
+        return grouped.map { day, dayDrinks in
             BACProjectionInput(
                 drinks: dayDrinks,
                 profile: p,
-                stomachStatus: p.defaultStomachStatus,
+                stomachStatus: StomachLog.status(forDay: day, fallback: p.defaultStomachStatus),
                 conservative: p.conservativeForApp,
                 vomitTimes: []
             ).peakBAC()

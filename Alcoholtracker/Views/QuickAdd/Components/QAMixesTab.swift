@@ -47,13 +47,9 @@ struct QAMixesTab: View {
 
     @State private var communityMixes: [CommunityMixRow] = []
     @State private var loading = true
+    @State private var loadFailed = false
     @State private var adoptedIDs: Set<UUID> = []
-    @State private var upvotedIDs: Set<UUID> = []
-    @State private var hiddenIDs: Set<UUID> = []
-
-    private var visibleCommunity: [CommunityMixRow] {
-        communityMixes.filter { !hiddenIDs.contains($0.id) }
-    }
+    @State private var mixToDelete: CustomMix?
 
     var body: some View {
         ScrollView(showsIndicators: false) {
@@ -68,9 +64,7 @@ struct QAMixesTab: View {
                                 QAMySavedMixRow(mix: mix) {
                                     onAdd(mix.asDrink())
                                 } onDelete: {
-                                    context.delete(mix)
-                                    context.saveLogged()
-                                    UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+                                    mixToDelete = mix
                                 }
                                 if i < savedMixes.count - 1 {
                                     Divider()
@@ -95,7 +89,23 @@ struct QAMixesTab: View {
                     if loading {
                         HStack { Spacer(); ProgressView().tint(Color.appAccent); Spacer() }
                             .padding(.vertical, 32)
-                    } else if visibleCommunity.isEmpty {
+                    } else if loadFailed {
+                        VStack(spacing: 10) {
+                            Image(systemName: "wifi.slash")
+                                .font(.system(size: 28, weight: .light))
+                                .foregroundStyle(Color.appTextMuted)
+                            Text("Community-Mische konnten nicht geladen werden. Bist du online?")
+                                .font(.appCaption)
+                                .foregroundStyle(Color.appTextDim)
+                                .multilineTextAlignment(.center)
+                            Button("Nochmal versuchen") { Task { await load() } }
+                                .font(.appCaptionBold)
+                                .foregroundStyle(Color.appAccent)
+                        }
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 32)
+                        .padding(.horizontal, 24)
+                    } else if communityMixes.isEmpty {
                         VStack(spacing: 10) {
                             Image(systemName: "wineglass")
                                 .font(.system(size: 32, weight: .ultraLight))
@@ -109,17 +119,11 @@ struct QAMixesTab: View {
                         .padding(.vertical, 32)
                     } else {
                         VStack(spacing: 10) {
-                            ForEach(visibleCommunity) { row in
+                            ForEach(communityMixes) { row in
                                 QACommunityMixRow(
                                     row: row,
-                                    isAdopted: adoptedIDs.contains(row.id),
-                                    isUpvoted: upvotedIDs.contains(row.id),
-                                    onAdopt: { adoptMix(row) },
-                                    onUpvote: { toggleUpvote(row.id) },
-                                    onDownvote: {
-                                        hiddenIDs.insert(row.id)
-                                        UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                                    }
+                                    isAdopted: adoptedIDs.contains(row.id) || isSaved(row.name),
+                                    onAdopt: { adoptMix(row) }
                                 )
                             }
                         }
@@ -131,13 +135,38 @@ struct QAMixesTab: View {
                 Color.clear.frame(height: 40)
             }
         }
-        .task {
-            communityMixes = (try? await supabase.fetchCommunityMixes()) ?? []
-            loading = false
+        .task { await load() }
+        .confirmationDialog(
+            "Mix löschen?",
+            isPresented: Binding(get: { mixToDelete != nil }, set: { if !$0 { mixToDelete = nil } }),
+            titleVisibility: .visible,
+            presenting: mixToDelete
+        ) { mix in
+            Button("Löschen", role: .destructive) { delete(mix) }
+            Button("Abbrechen", role: .cancel) {}
+        } message: { mix in
+            Text("\(mix.name) verschwindet aus deinen Mischen und aus der Suche.")
         }
     }
 
+    private func load() async {
+        loading = true
+        do {
+            communityMixes = try await supabase.fetchCommunityMixes()
+            loadFailed = false
+        } catch {
+            loadFailed = true
+        }
+        loading = false
+    }
+
+    // Saved under the same name already: adopting it again would only duplicate it.
+    private func isSaved(_ name: String) -> Bool {
+        savedMixes.contains { $0.name.caseInsensitiveCompare(name) == .orderedSame }
+    }
+
     private func adoptMix(_ row: CommunityMixRow) {
+        guard !isSaved(row.name) else { return }
         let mix = CustomMix(name: row.name, ingredients: row.ingredients)
         context.insert(mix)
         context.insert(mix.asTemplate())
@@ -146,13 +175,21 @@ struct QAMixesTab: View {
         UINotificationFeedbackGenerator().notificationOccurred(.success)
     }
 
-    private func toggleUpvote(_ id: UUID) {
-        if upvotedIDs.contains(id) {
-            upvotedIDs.remove(id)
-        } else {
-            upvotedIDs.insert(id)
-            UIImpactFeedbackGenerator(style: .light).impactOccurred()
+    // A mix also lives on as the DrinkTemplate asTemplate() made for search and
+    // favourites; it goes with the mix.
+    private func delete(_ mix: CustomMix) {
+        let name = mix.name
+        let volume = mix.totalVolume
+        let descriptor = FetchDescriptor<DrinkTemplate>(
+            predicate: #Predicate { $0.isCustom == true && $0.name == name }
+        )
+        let templates = (try? context.fetch(descriptor)) ?? []
+        for template in templates where template.category == .cocktail && abs(template.volume - volume) < 0.5 {
+            context.delete(template)
         }
+        context.delete(mix)
+        context.saveLogged()
+        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
     }
 }
 
@@ -189,6 +226,7 @@ struct QAMySavedMixRow: View {
                     .frame(width: 30, height: 30)
             }
             .buttonStyle(.pressable)
+            .accessibilityLabel("\(mix.name) löschen")
 
             Button(action: onDrink) {
                 Image(systemName: "plus.circle")
@@ -196,19 +234,19 @@ struct QAMySavedMixRow: View {
                     .foregroundStyle(Color.appAccent)
             }
             .buttonStyle(.pressable)
+            .accessibilityLabel("\(mix.name) hinzufügen")
         }
         .padding(.vertical, 11)
         .contentShape(Rectangle())
+        // The whole row adds, like a drink row; the two buttons keep their own taps.
+        .onTapGesture(perform: onDrink)
     }
 }
 
 struct QACommunityMixRow: View {
     let row: CommunityMixRow
     let isAdopted: Bool
-    let isUpvoted: Bool
     let onAdopt: () -> Void
-    let onUpvote: () -> Void
-    let onDownvote: () -> Void
 
     var body: some View {
         HStack(spacing: 12) {
@@ -231,26 +269,11 @@ struct QACommunityMixRow: View {
 
             Spacer()
 
-            Button(action: onDownvote) {
-                Image(systemName: "hand.thumbsdown")
-                    .font(.system(size: 14, weight: .medium))
-                    .foregroundStyle(Color.appTextDim)
-                    .frame(width: 28, height: 28)
-            }
-            .buttonStyle(.pressable)
-
-            Button(action: onUpvote) {
-                Image(systemName: isUpvoted ? "hand.thumbsup.fill" : "hand.thumbsup")
-                    .font(.system(size: 14, weight: .medium))
-                    .foregroundStyle(isUpvoted ? Color.appAccent : Color.appTextDim)
-                    .frame(width: 28, height: 28)
-            }
-            .buttonStyle(.pressable)
-
             if isAdopted {
                 Image(systemName: "checkmark.circle.fill")
                     .font(.system(size: 20))
                     .foregroundStyle(Color.statusGreen)
+                    .accessibilityLabel("Übernommen")
             } else {
                 Button(action: onAdopt) {
                     Text("Übernehmen")

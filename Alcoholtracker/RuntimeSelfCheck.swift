@@ -181,6 +181,31 @@ enum RuntimeSelfCheck {
         checkInt("widgets_eventsOffSticks",
                  !eventsProfile.activeWidgets.contains(.sessionEvents) && eventsProfile.activeWidgetsRaw == "water" ? 1 : 0, 1)
 
+        // 7d) Time-only wheel: the picked clock time lands on the right date.
+        //     Add sheet at 00:30: 23:50 is last night (40 min ago), 01:00 snaps
+        //     back to now. Edit sheet: a drink logged at 00:10 moved to 23:50 goes
+        //     20 min back, not 23 h ahead.
+        let wheelCal = Calendar.current
+        func march14(_ h: Int, _ m: Int) -> Date {
+            wheelCal.date(from: DateComponents(year: 2026, month: 3, day: 14, hour: h, minute: m)) ?? .distantPast
+        }
+        let wheelNow = march14(0, 30)
+        let addLastNight = wheelCal.placing(timeOf: march14(23, 50), near: wheelNow,
+                                            back: 23 * 3600, ahead: 3600, now: wheelNow)
+        check("wheel_afterMidnightLastNight", addLastNight.timeIntervalSince(wheelNow) / 60, -40.5, -39.5)
+        let addSnap = wheelCal.placing(timeOf: march14(1, 0), near: wheelNow,
+                                       back: 23 * 3600, ahead: 3600, now: wheelNow)
+        check("wheel_overshootSnapsToNow", addSnap.timeIntervalSince(wheelNow), -1, 1)
+        let logged = march14(0, 10)
+        let editBack = wheelCal.placing(timeOf: march14(23, 50), near: logged,
+                                        back: 12 * 3600, ahead: 12 * 3600, now: wheelNow)
+        check("wheel_editBeforeMidnight", editBack.timeIntervalSince(logged) / 60, -20.5, -19.5)
+
+        // 7e) Bottle mode starts on the drink's own package, else the usual bottle.
+        checkInt("bottle_beerDefault", Int(DrinkCategory.beer.defaultBottleSize(nominal: 200)), 500)
+        checkInt("bottle_beerOwnPackage", Int(DrinkCategory.beer.defaultBottleSize(nominal: 330)), 330)
+        checkInt("bottle_wineDefault", Int(DrinkCategory.wine.defaultBottleSize(nominal: 150)), 750)
+
         // 8) Sobriety projection. Query from just after the absorption window, when
         //    BAC is near its peak: at the drink timestamp itself BAC is still ~0
         //    (nothing absorbed yet), so a from-timestamp query correctly returns 0.

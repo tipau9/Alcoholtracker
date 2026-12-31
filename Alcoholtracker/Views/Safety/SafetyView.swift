@@ -64,7 +64,11 @@ struct SafetyView: View {
         return projectionInput.currentBAC(at: now)
     }
 
-    private var stomachStatus: StomachStatus { profile?.defaultStomachStatus ?? .light }
+    // Tonight's Home pick, else the Settings default (same as Home's curve).
+    private var stomachStatus: StomachStatus {
+        StomachLog.status(forNightOf: todaysDrinks.map(\.timestamp).min() ?? Date(),
+                          fallback: profile?.defaultStomachStatus ?? .light)
+    }
     private var projectionInput: BACProjectionInput? {
         guard let p = profile else { return nil }
         return BACProjectionInput(

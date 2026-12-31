@@ -25,6 +25,11 @@ struct HydrationWidget: View {
     private var mixerBonus: Double { HydrationCalculator.sessionMixerWaterContribution(drinks: drinks) }
 
     private var loggedML: Double  { Double(loggedGlasses) * WaterLog.glassML }
+    // Water logged as a drink (Drink hinzufügen) lives in the drink list, not
+    // in the glass counter; named here so the two ways do not look unrelated.
+    private var waterDrinkML: Double {
+        drinks.filter { $0.category == .water }.reduce(0) { $0 + $1.volume }
+    }
     private var net: Double       { HydrationCalculator.sessionNetHydration(drinks: drinks) + loggedML - extraSweatML }
     private var dynamicTargetML: Int {
         HydrationCalculator.dynamicWaterTargetMl(
@@ -48,7 +53,7 @@ struct HydrationWidget: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            SectionLabel(text: "Hydration")
+            SectionLabel(text: "Wasserhaushalt")
 
             if drinks.isEmpty {
                 emptyState
@@ -62,6 +67,9 @@ struct HydrationWidget: View {
             }
         }
         .onAppear { loggedGlasses = WaterLog.glassesToday() }
+        .onReceive(NotificationCenter.default.publisher(for: WaterLog.didChange)) { _ in
+            loggedGlasses = WaterLog.glassesToday()
+        }
         .padding(16)
         .background(Color.appCard)
         .clipShape(RoundedRectangle(cornerRadius: 20))
@@ -158,10 +166,11 @@ struct HydrationWidget: View {
                 .clipShape(RoundedRectangle(cornerRadius: 8))
 
             VStack(alignment: .leading, spacing: 1) {
-                Text("Wasser geloggt")
+                Text("Wasser getrunken")
                     .font(.appBody)
                     .foregroundStyle(Color.appText)
-                Text("\(loggedGlasses) \(loggedGlasses == 1 ? "Glas" : "Gläser") (\(Int(loggedML)) ml)")
+                Text("\(loggedGlasses) \(loggedGlasses == 1 ? "Glas" : "Gläser") (\(Int(loggedML)) ml)"
+                     + (waterDrinkML > 0 ? ", dazu \(Int(waterDrinkML)) ml in der Drink-Liste" : ""))
                     .font(.appMicro)
                     .foregroundStyle(Color.appTextMuted)
                     .contentTransition(.numericText())

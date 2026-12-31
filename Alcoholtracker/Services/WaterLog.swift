@@ -11,6 +11,10 @@ enum WaterLog {
 
     static let glassML = 250.0
 
+    /// Posted on every change, so cards on screen pick up glasses added from the
+    /// widget, Lock Screen or another card without waiting for onAppear.
+    static let didChange = Notification.Name("WaterLog.didChange")
+
     nonisolated private static let storageKey = "waterLog_v1"
 
     // nonisolated: HangoverLog reads it from a notification action off the main actor.
@@ -50,12 +54,14 @@ enum WaterLog {
         var s = storage
         s[todayKey, default: 0] += 1
         storage = s
+        NotificationCenter.default.post(name: didChange, object: nil)
     }
 
     static func removeGlassToday() {
         var s = storage
         s[todayKey] = max(0, (s[todayKey] ?? 0) - 1)
         storage = s
+        NotificationCenter.default.post(name: didChange, object: nil)
     }
 
     // MARK: Account backup
@@ -73,6 +79,7 @@ enum WaterLog {
             s[day] = max(s[day] ?? 0, glasses)
         }
         storage = s
+        NotificationCenter.default.post(name: didChange, object: nil)
     }
 
     /// Wipes the local water log (used when a different account signs in).

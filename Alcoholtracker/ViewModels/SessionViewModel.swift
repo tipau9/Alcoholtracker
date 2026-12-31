@@ -31,18 +31,17 @@ final class SessionViewModel {
     // Worst-case model applied app-wide (home BAC, curves, badges) when the user
     // enabled "Konservativ in ganzer App". The safety screens have their own gate.
     private var conservative: Bool { profile?.conservativeForApp ?? false }
+    // The Home chips set the stomach for this session's night only (StomachLog);
+    // the Settings default stays untouched, so the next night and past nights
+    // keep their own value.
     var stomachStatus: StomachStatus = .light {
         didSet {
             guard !isConfiguring, stomachStatus != oldValue else { return }
-            profile?.defaultStomachStatus = stomachStatus
-            modelContext?.saveLogged()
+            StomachLog.set(stomachStatus, forDay: Calendar.current.logicalDay(
+                for: drinks.map(\.timestamp).min() ?? Date()))
             recalculate()
         }
     }
-
-    // MARK: Bottle mode state (in-memory, not persisted)
-
-    var lastBottleLevels: [UUID: Double] = [:]  // templateID -> last currentLevel
 
     // MARK: HealthKit BAC throttle (in-memory)
 
@@ -470,7 +469,8 @@ final class SessionViewModel {
     // MARK: Bottle mode
 
     @discardableResult
-    func addBottleDrink(template: DrinkTemplate, bottleSize: Double, startLevel: Double, currentLevel: Double) -> Bool {
+    func addBottleDrink(template: DrinkTemplate, bottleSize: Double, startLevel: Double,
+                        currentLevel: Double, timestamp: Date = Date()) -> Bool {
         let consumedML = (startLevel - currentLevel) * bottleSize
         guard consumedML > 0 else { return false }
         let scaledCalories = template.volume > 0
@@ -483,12 +483,12 @@ final class SessionViewModel {
             calories: scaledCalories,
             iconName: template.iconName,
             category: template.category,
-            timestamp: Date(),
+            timestamp: timestamp,
             templateID: template.id
         )
         // Only a saved drink moves the bottle level, so a lost one is offered again.
         guard addDrink(drink) else { return false }
-        lastBottleLevels[template.id] = currentLevel
+        BottleMemory.save(level: currentLevel, size: bottleSize, for: template.id)
         return true
     }
 
@@ -522,6 +522,8 @@ final class SessionViewModel {
         let scaledCalories = template.volume > 0
             ? Int(Double(template.calories) / template.volume * ml)
             : 0
+        // Timestamp is the drink's start: the counter's start, not the moment
+        // "Fertig" is tapped (the measured duration below runs from there).
         let drink = Drink(
             name: "\(template.name) (\(sipCount) Schlucke)",
             volume: ml,
@@ -529,7 +531,7 @@ final class SessionViewModel {
             calories: scaledCalories,
             iconName: template.iconName,
             category: template.category,
-            timestamp: Date(),
+            timestamp: sipCounterStartTime ?? Date(),
             templateID: template.id
         )
         // Use the measured drinking duration if available
@@ -595,10 +597,13 @@ final class SessionViewModel {
         let mealsBefore6AM = recentMealEvents
             .filter { $0.timestamp <= logicalStart }
             .map(\.value)
+        // These drinks belong to the night before 06:00.
+        let previousNightStomach = StomachLog.status(
+            forNightOf: logicalStart.addingTimeInterval(-60), fallback: p.defaultStomachStatus)
         let bacAt6AM = BACProjectionInput(
             drinks: drinksBefore6AM,
             profile: p,
-            stomachStatus: p.defaultStomachStatus,
+            stomachStatus: previousNightStomach,
             conservative: p.conservativeForApp,
             vomitTimes: vomitTimesBefore6AM,
             mealEvents: mealsBefore6AM
@@ -611,7 +616,7 @@ final class SessionViewModel {
         let residualNow = BACProjectionInput(
             drinks: drinksBefore6AM,
             profile: p,
-            stomachStatus: p.defaultStomachStatus,
+            stomachStatus: previousNightStomach,
             conservative: p.conservativeForApp,
             vomitTimes: vomitTimesBefore6AM,
             mealEvents: mealsBefore6AM
@@ -633,7 +638,7 @@ final class SessionViewModel {
                 let bacBefore = BACProjectionInput(
                     drinks: pastDrinks,
                     profile: p,
-                    stomachStatus: p.defaultStomachStatus,
+                    stomachStatus: previousNightStomach,
                     conservative: p.conservativeForApp,
                     vomitTimes: vomitTimesBeforeDrink,
                     mealEvents: mealsBeforeDrink
@@ -655,6 +660,15 @@ final class SessionViewModel {
         // which already recalculated and rescheduled. Skip the expensive BAC recompute +
         // notification reschedule only when every BAC-relevant input is unchanged;
         // an in-place SwiftData edit retains object identity but changes this key.
+        // The night the session belongs to decides the stomach: its Home pick,
+        // else the Settings default. Set before the key so a new night recomputes.
+        let nightStomach = StomachLog.status(
+            forNightOf: sessionDrinks.first?.timestamp ?? now, fallback: p.defaultStomachStatus)
+        if nightStomach != stomachStatus {
+            isConfiguring = true
+            stomachStatus = nightStomach
+            isConfiguring = false
+        }
         let sessionKey = BACProjectionInput(
             drinks: sessionDrinks,
             profile: p,

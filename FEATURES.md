@@ -21,6 +21,8 @@ German; the German label is given in quotes where it helps.
 - **Stomach fill level** ("Magenfüllstand": empty / light / full) drives two effects:
   a resorption-deficit `peakFactor` (0.90 / 0.81 / 0.68) and a gastric-emptying
   absorption window (45 / 75 / 120 min). Fuller stomach -> lower, later peak.
+  The Home chips set it for one night only (`StomachLog`, per logical day); nights
+  without a pick, past ones included, use the default from Settings.
 - **User-adjustable elimination rate** (default 0.15 ‰/h) and a **tolerance mode**
   that lifts the floor to ≥ 0.20 ‰/h (`effectiveEliminationRate`).
 - **"Konservativ rechnen" (Worst-Case) mode** (`UserProfile.conservativeSafety`):
@@ -71,12 +73,20 @@ German; the German label is given in quotes where it helps.
 - **Quick-Add sheet** with a 299-template starter catalogue across 10 categories,
   category filter chips, real-time search, and a 30-day favourites row.
 - **Amount input** with ~45 serving-size presets per category and a live BAC
-  contribution preview.
-- **Bottle mode** for tracking a shared/large bottle over time.
+  contribution preview. Start time via "Jetzt / vor 15 min / ..." chips or a wheel
+  (`StartTimePicker`); a wheel time after midnight, e.g. 23:50 at 00:30, lands on
+  last night. The edit sheet uses the same layout, anchored on the logged time.
+- **Bottle mode** for tracking a shared/large bottle over time: starts on the drink's
+  own bottle size and remembers size and level per drink across launches
+  (`BottleMemory`), with a start time for the first glass.
 - **Quick Mix**: pick a spirit + a mixer (55-entry mixer database, 8 categories) with a
   ratio slider (Leicht 10% / Standard 25% / Stark 33% / Doppelt 50%); blended ABV,
-  Promille, calories and water contribution are computed live.
+  Promille, calories and water contribution are computed live. Own total amount,
+  start time, and it opens on the last mix.
 - **Mix Creator** ("Eigener Cocktail") for fully custom multi-ingredient drinks.
+  "Speichern" keeps the mix without logging it; saving and sharing store one copy.
+  Community mixes can be adopted once (no votes); deleting a mix also removes it
+  from search.
 - **Barcode scanner** -> community DB -> Open Food Facts -> manual entry fallback.
   The product is confirmed with its package size, then the amount sheet logs what is
   drunk; a product known on this device skips straight to the amount sheet.
@@ -150,7 +160,8 @@ German; the German label is given in quotes where it helps.
 - **Achievement system** with a rules catalogue (`AchievementCatalog`) and unlock state
   mirrored to Supabase.
 - **Theming**: user-chosen accent colour, status skins, dark-only design.
-- **Accessibility**: Dynamic Type / large text, high-contrast mode, reduced motion.
+- **Accessibility**: Dynamic Type (capped at xxxLarge), high-contrast mode, reduced
+  motion; the Promille value reads as one VoiceOver phrase with its trend.
 - **Drunk mode** (auto-simplified UI).
 
 ## System integration

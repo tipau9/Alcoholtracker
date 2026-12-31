@@ -10,9 +10,8 @@ enum QATab { case drinks, mixes }
 struct QuickAddSheet: View {
 
     let profile: UserProfile?
-    let lastBottleLevels: [UUID: Double]
     let onAdd: (Drink) -> Void
-    let onBottleDrink: ((DrinkTemplate, Double, Double, Double) -> Void)?   // template, size, start, current
+    let onBottleDrink: ((DrinkTemplate, Double, Double, Double, Date) -> Void)?   // template, size, start, current, start time
     let onStartSipCounter: ((DrinkTemplate) -> Void)?
 
     @Environment(\.dismiss) private var dismiss
@@ -50,13 +49,11 @@ struct QuickAddSheet: View {
 
     init(
         profile: UserProfile?,
-        lastBottleLevels: [UUID: Double] = [:],
         onAdd: @escaping (Drink) -> Void,
-        onBottleDrink: ((DrinkTemplate, Double, Double, Double) -> Void)? = nil,
+        onBottleDrink: ((DrinkTemplate, Double, Double, Double, Date) -> Void)? = nil,
         onStartSipCounter: ((DrinkTemplate) -> Void)? = nil
     ) {
         self.profile = profile
-        self.lastBottleLevels = lastBottleLevels
         self.onAdd = onAdd
         self.onBottleDrink = onBottleDrink
         self.onStartSipCounter = onStartSipCounter
@@ -72,15 +69,7 @@ struct QuickAddSheet: View {
     }
 
     private var favourites: [DrinkTemplate] {
-        var counts: [UUID: Int] = [:]
-        for d in recentDrinks {
-            guard let tid = d.templateID else { continue }
-            counts[tid, default: 0] += 1
-        }
-        let sorted = allTemplates
-            .filter { counts[$0.id] != nil }
-            .sorted { (counts[$0.id] ?? 0) > (counts[$1.id] ?? 0) }
-        return Array(sorted.prefix(6))
+        DrinkTemplate.favourites(from: allTemplates, drinks: recentDrinks, limit: 6)
     }
 
     // PERF: capped at 50, uses debouncedQuery so we don't recompute on every keystroke.
@@ -100,7 +89,7 @@ struct QuickAddSheet: View {
         return Array((Array(byName.prefix(50)) + byCategory.prefix(50)).prefix(50))
     }
 
-    private static func searchKey(_ text: String) -> String {
+    static func searchKey(_ text: String) -> String {
         text.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: germanLocale)
             .replacingOccurrences(of: "ß", with: "ss")
     }
@@ -277,10 +266,9 @@ struct QuickAddSheet: View {
             BottleModeSheet(
                 profile: profile,
                 allTemplates: allTemplates,
-                lastBottleLevels: lastBottleLevels,
-                onAdd: { template, size, start, current in
+                onAdd: { template, size, start, current, startTime in
                     if let cb = onBottleDrink {
-                        cb(template, size, start, current)
+                        cb(template, size, start, current, startTime)
                     } else {
                         // Fallback: create drink directly when no session callback provided
                         let ml = (start - current) * size
@@ -289,8 +277,10 @@ struct QuickAddSheet: View {
                             ? Int(Double(template.calories) / template.volume * ml) : 0
                         let d = Drink(name: template.name, volume: ml, abv: template.abv,
                                       calories: cal, iconName: template.iconName,
-                                      category: template.category, templateID: template.id)
+                                      category: template.category, timestamp: startTime,
+                                      templateID: template.id)
                         template.usageCount += 1
+                        BottleMemory.save(level: current, size: size, for: template.id)
                         onAdd(d)
                     }
                     dismiss()

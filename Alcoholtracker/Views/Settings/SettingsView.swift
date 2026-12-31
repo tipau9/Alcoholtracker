@@ -182,7 +182,8 @@ struct SettingsView: View {
                                         await NotificationService.reschedule(
                                             drinks: recent,
                                             profile: p,
-                                            stomachStatus: p.defaultStomachStatus
+                                            stomachStatus: StomachLog.status(
+                                                forNightOf: Date(), fallback: p.defaultStomachStatus)
                                         )
                                     } else {
                                         notifyEnabled = false

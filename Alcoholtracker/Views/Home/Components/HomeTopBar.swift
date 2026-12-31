@@ -14,15 +14,15 @@ struct HomeTopBar: View {
     let onEdit: () -> Void
 
     var body: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: 4) {
             SectionLabel(text: "AKTUELL")
             Spacer()
-            circleButton(icon: "arrow.counterclockwise", action: onReset)
-            circleButton(icon: "slider.horizontal.3", action: onEdit)
+            circleButton(icon: "arrow.counterclockwise", label: "Heutige Drinks zurücksetzen", action: onReset)
+            circleButton(icon: "slider.horizontal.3", label: "Widgets anpassen", action: onEdit)
         }
     }
 
-    private func circleButton(icon: String, action: @escaping () -> Void) -> some View {
+    private func circleButton(icon: String, label: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: icon)
                 .font(.system(size: 14, weight: .medium))
@@ -31,8 +31,12 @@ struct HomeTopBar: View {
                 .background(Color.appCard)
                 .clipShape(Circle())
                 .overlay(Circle().strokeBorder(Color.appBorder, lineWidth: 0.5))
+                // 44 pt touch target around the 34 pt circle.
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .accessibilityLabel(label)
     }
 }
 
@@ -49,6 +53,17 @@ struct CrewAlertBanner: View {
     }
 
     var body: some View {
+        // The chevron promises a destination: the Freunde tab.
+        Button {
+            NotificationCenter.default.post(name: .openMainTab, object: "crew")
+        } label: {
+            bannerContent
+        }
+        .buttonStyle(.pressable)
+        .accessibilityHint("Öffnet Freunde")
+    }
+
+    private var bannerContent: some View {
         HStack(spacing: 12) {
             Image(systemName: "person.crop.circle.badge.exclamationmark")
                 .font(.system(size: 18, weight: .semibold))

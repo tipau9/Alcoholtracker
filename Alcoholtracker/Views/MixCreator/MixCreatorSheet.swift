@@ -3,8 +3,9 @@ import SwiftData
 
 // MARK: - MixCreatorSheet
 // Compose a cocktail mix from individual ingredients with live BAC preview.
-// "Sofort trinken" adds a one-off Drink; "Speichern" also persists a CustomMix
-// and DrinkTemplate so it appears in QuickAdd next time.
+// "Sofort trinken" logs the mix as a drink; "Speichern" keeps it as a CustomMix
+// plus DrinkTemplate for next time, without logging it. Saving and sharing store
+// one local copy, however often they are tapped.
 
 struct MixCreatorSheet: View {
 
@@ -20,6 +21,9 @@ struct MixCreatorSheet: View {
     @State private var showAddForm = false
     @State private var showCommunity = false
     @State private var shareConfirm = false
+    @State private var startTime = Date()
+    // The local copy made by Speichern or Teilen; cleared when the recipe changes.
+    @State private var savedMix: CustomMix?
 
     @Environment(\.bacSession) private var bacSession
 
@@ -82,6 +86,7 @@ struct MixCreatorSheet: View {
                                 profile: profile,
                                 totalBAC: totalBACContribution
                             )
+                            StartTimePicker(startTime: $startTime)
                         }
                     }
                     .padding(.horizontal, 20)
@@ -93,18 +98,14 @@ struct MixCreatorSheet: View {
                         if isReadyToAdd {
                             MCActionBar(
                                 isReadyToSave: isReadyToSave,
+                                isSaved: savedMix != nil,
                                 onDrink: {
-                                    let mix = buildMix()
-                                    onAdd(mix.asDrink())
+                                    onAdd((savedMix ?? buildMix()).asDrink(timestamp: startTime))
                                     dismiss()
                                 },
                                 onSave: {
-                                    let mix = buildMix()
-                                    context.insert(mix)
-                                    context.insert(mix.asTemplate())
-                                    context.saveLogged()
-                                    onAdd(mix.asDrink())
-                                    dismiss()
+                                    saveOnce()
+                                    UINotificationFeedbackGenerator().notificationOccurred(.success)
                                 },
                                 onShare: { shareMix() }
                             )
@@ -117,6 +118,9 @@ struct MixCreatorSheet: View {
         }
         .presentationDetents([.large])
         .presentationDragIndicator(.hidden)
+        // A changed recipe is a different mix: the next save stores it anew.
+        .onChange(of: ingredients) { _, _ in savedMix = nil }
+        .onChange(of: mixName) { _, _ in savedMix = nil }
         .sheet(isPresented: $showCommunity) {
             CommunityMixesSheet { row in
                 // Import an approved community mix into the user's own mixes.
@@ -133,12 +137,20 @@ struct MixCreatorSheet: View {
         }
     }
 
-    private func shareMix() {
+    @discardableResult
+    private func saveOnce() -> CustomMix {
+        if let savedMix { return savedMix }
         let mix = buildMix()
-        // Save locally too so the user keeps their own copy.
         context.insert(mix)
         context.insert(mix.asTemplate())
         context.saveLogged()
+        savedMix = mix
+        return mix
+    }
+
+    private func shareMix() {
+        // Save locally too so the user keeps their own copy (once).
+        let mix = saveOnce()
         let ings = mix.ingredients
         let vol = mix.totalVolume
         let abv = mix.totalAbv
@@ -504,6 +516,7 @@ private struct MCPreviewRow: View {
 
 private struct MCActionBar: View {
     let isReadyToSave: Bool
+    let isSaved: Bool
     let onDrink: () -> Void
     let onSave: () -> Void
     let onShare: () -> Void
@@ -543,9 +556,9 @@ private struct MCActionBar: View {
             .buttonStyle(.plain)
 
             PrimaryButton(
-                title: "Speichern",
-                icon: "square.and.arrow.down",
-                isDisabled: !isReadyToSave,
+                title: isSaved ? "Gespeichert" : "Speichern",
+                icon: isSaved ? "checkmark" : "square.and.arrow.down",
+                isDisabled: !isReadyToSave || isSaved,
                 action: onSave
             )
         }

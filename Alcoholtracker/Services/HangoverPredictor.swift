@@ -186,7 +186,8 @@ enum HangoverPredictor {
         let curve = BACProjectionInput(
             drinks: alcoholic,
             profile: profile,
-            stomachStatus: stomachStatus ?? profile.defaultStomachStatus,
+            stomachStatus: stomachStatus
+                ?? StomachLog.status(forNightOf: firstDrink, fallback: profile.defaultStomachStatus),
             // Danger classification should use the same worst-case peak the Safety
             // tab shows, not the app-wide realistic one, so the Kater/Lebensgefahr
             // tier is never systematically below what the user sees under Sicherheit.

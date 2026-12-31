@@ -13,6 +13,8 @@ struct HomeWidgetGrid: View {
     let active: [WidgetType]
     // Heat-driven sweat loss (ml) added to the water deficit (Wetter-Korrelation).
     var extraSweatML: Double = 0
+    // WaterLog lives in UserDefaults, which SwiftUI does not observe.
+    @State private var waterTick = 0
 
     // Label reflects the user's actual legal limit (0,0 ‰ in der Probezeit).
     private var limitLabel: String {
@@ -33,6 +35,7 @@ struct HomeWidgetGrid: View {
         // Exact compensation: grosses the deficit up for ADH pass-through, credits
         // water already logged today, and adds warm-weather sweat loss, so the tile
         // reflects what is still needed rather than the raw shortfall.
+        _ = waterTick // re-read when a glass is logged anywhere
         let loggedML = Double(WaterLog.glassesToday()) * WaterLog.glassML
         let glasses = HydrationCalculator.compensationGlasses(
             for: session.drinks, extraNetML: loggedML - extraSweatML)
@@ -94,6 +97,7 @@ struct HomeWidgetGrid: View {
                 )
             }
         }
+        .onReceive(NotificationCenter.default.publisher(for: WaterLog.didChange)) { _ in waterTick += 1 }
     }
 }
 

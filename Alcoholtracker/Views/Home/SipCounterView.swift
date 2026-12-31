@@ -31,7 +31,7 @@ struct SipCounterView: View {
     private var header: some View {
         HStack {
             VStack(alignment: .leading, spacing: 2) {
-                Text("Schluck-Zahler")
+                Text("Schluck-Zähler")
                     .font(.appBodyBold)
                     .foregroundStyle(Color.appText)
                 if let drink = session.activeSipDrink {

@@ -22,12 +22,30 @@ enum ServingSizeMemory {
         storage[templateID.uuidString]
     }
 
-    /// Persists the chosen volume so it becomes the default next time.
-    static func save(volume: Double, for templateID: UUID) {
+    // Preset name next to the volume: Pint and Flasche are both 500 ml, the
+    // volume alone cannot tell which one was tapped.
+    private static let presetKey = "servingSizePresetMemory_v1"
+
+    private static var presetStorage: [String: String] {
+        get { UserDefaults.standard.dictionary(forKey: presetKey) as? [String: String] ?? [:] }
+        set { UserDefaults.standard.set(newValue, forKey: presetKey) }
+    }
+
+    /// Name of the preset chosen last time, nil for a custom amount.
+    static func presetName(for templateID: UUID) -> String? {
+        presetStorage[templateID.uuidString]
+    }
+
+    /// Persists the chosen volume (and preset, if one was tapped) so it becomes
+    /// the default next time.
+    static func save(volume: Double, presetName: String? = nil, for templateID: UUID) {
         guard volume > 0 else { return }
         var s = storage
         s[templateID.uuidString] = volume
         storage = s
+        var names = presetStorage
+        names[templateID.uuidString] = presetName
+        presetStorage = names
     }
 
     /// Where the amount sheet starts, what the add list shows and what one tap
@@ -44,5 +62,31 @@ enum ServingSizeMemory {
         default:                 return template.volume
         }
         return template.volume > 2 * serving ? serving : template.volume
+    }
+}
+
+// MARK: - BottleMemory
+//
+// Bottle mode remembers, per drink, how full the bottle was left and how big it
+// is, so the next pour starts where the last one ended, also after a relaunch.
+enum BottleMemory {
+
+    private static let storageKey = "bottleMemory_v1"
+
+    // templateID -> [level 0...1, bottle size ml]
+    private static var storage: [String: [Double]] {
+        get { UserDefaults.standard.dictionary(forKey: storageKey) as? [String: [Double]] ?? [:] }
+        set { UserDefaults.standard.set(newValue, forKey: storageKey) }
+    }
+
+    static func last(for templateID: UUID) -> (level: Double, size: Double)? {
+        guard let v = storage[templateID.uuidString], v.count == 2 else { return nil }
+        return (v[0], v[1])
+    }
+
+    static func save(level: Double, size: Double, for templateID: UUID) {
+        var s = storage
+        s[templateID.uuidString] = [level, size]
+        storage = s
     }
 }

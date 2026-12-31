@@ -87,7 +87,7 @@ struct PersonalInsights {
             let peak = BACProjectionInput(
                 drinks: dayDrinks,
                 profile: profile,
-                stomachStatus: profile.defaultStomachStatus,
+                stomachStatus: StomachLog.status(forDay: day, fallback: profile.defaultStomachStatus),
                 conservative: profile.conservativeForApp,
                 vomitTimes: []
             ).peakBAC()

@@ -19,6 +19,15 @@ enum BACTrend: Equatable {
         }
     }
 
+    // VoiceOver word for the arrow next to the number.
+    var spokenName: String {
+        switch self {
+        case .rising:  return "steigend"
+        case .stable:  return "gleichbleibend"
+        case .falling: return "sinkend"
+        }
+    }
+
     var tintColor: Color {
         switch self {
         case .rising:  return Color.statusOrange
@@ -43,6 +52,10 @@ struct BACDisplaySection: View {
     @State private var glowPulse = false
 
     private var shouldPulse: Bool { !reducedMotion && bac > 0.01 }
+
+    private var spokenValue: String {
+        bac > 0.01 ? "\(bac.bacFormatted) Promille, \(trend.spokenName)" : "\(bac.bacFormatted) Promille"
+    }
 
     private var glowScale: CGFloat {
         if reducedMotion { return 1.0 }
@@ -104,6 +117,9 @@ struct BACDisplaySection: View {
                         .foregroundStyle(Color.appTextDim)
                         .offset(y: -4)
                 }
+                // One phrase instead of number, "‰" and arrow read separately.
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(spokenValue)
             }
 
             StatusPill(status: status, skin: skin)
@@ -227,7 +243,7 @@ struct BACCurveChartView: View {
                     .foregroundStyle(Color.statusOrange.opacity(0.55))
                     .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 4]))
                     .annotation(position: .top, alignment: .trailing) {
-                        Text(String(format: "%.1f‰", locale: germanLocale, warningThreshold))
+                        Text(warningThreshold.permilleString)
                             .font(.appMicro)
                             .foregroundStyle(Color.statusOrange)
                     }

@@ -12,7 +12,6 @@ final class AppTheme {
 
     var highContrast: Bool  = false
     var reducedMotion: Bool = false
-    var largeText: Bool     = false
 
     // FIX FEATURE10: dynamic accent color driven by user preference
     var accentColorHex: String = "C9802F" {
@@ -31,7 +30,6 @@ final class AppTheme {
         guard let p = profile else { return }
         highContrast   = p.highContrast
         reducedMotion  = p.reducedMotion
-        largeText      = p.largeText
         accentColorHex = p.accentColorHex
     }
 }

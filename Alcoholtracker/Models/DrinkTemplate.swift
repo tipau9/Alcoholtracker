@@ -82,6 +82,18 @@ enum DrinkCategory: String, Codable, CaseIterable {
         }
     }
 
+    /// Where bottle mode starts: the drink's own package when it is one of
+    /// the listed sizes (a 0,33 l beer), else the usual bottle of the category.
+    func defaultBottleSize(nominal: Double) -> Double {
+        let sizes = commonBottleSizes.map(\.volumeML)
+        if let own = sizes.first(where: { abs($0 - nominal) < 1 }) { return own }
+        switch self {
+        case .spirits, .liqueur:            return 700
+        case .wine, .sparkling, .fortified: return 750
+        default:                            return 500
+        }
+    }
+
     // Scales stomachStatus.absorptionMinutes. CO2 accelerates gastric emptying;
     // shots reach peak faster due to small volume and rapid transit.
     var absorptionModifier: Double {
@@ -245,5 +257,24 @@ final class DrinkTemplate {
         self.iconName = iconName ?? category.symbolName
         self.isCustom = isCustom
         self.usageCount = 0
+    }
+}
+
+// MARK: - Favourites
+
+extension DrinkTemplate {
+    /// The templates logged most often in `drinks` (the caller's window, 30 days),
+    /// most first. One rule for Home's "Schnell hinzufügen" and the add sheet's
+    /// Favoriten, so both show the same drinks.
+    static func favourites(from templates: [DrinkTemplate], drinks: [Drink], limit: Int) -> [DrinkTemplate] {
+        var counts: [UUID: Int] = [:]
+        for d in drinks {
+            guard let tid = d.templateID else { continue }
+            counts[tid, default: 0] += 1
+        }
+        let sorted = templates
+            .filter { counts[$0.id] != nil }
+            .sorted { (counts[$0.id] ?? 0) > (counts[$1.id] ?? 0) }
+        return Array(sorted.prefix(limit))
     }
 }

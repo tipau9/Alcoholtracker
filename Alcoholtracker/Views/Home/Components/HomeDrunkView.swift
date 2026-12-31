@@ -76,7 +76,8 @@ struct DrunkHomeView: View {
                         DrunkQuickButton(
                             icon: "list.bullet",
                             title: "Drinks",
-                            badge: "\(session.drinks.count)",
+                            // Alcoholic only, like every other drink count in the app.
+                            badge: "\(session.drinks.filter { $0.abv > 0 }.count)",
                             color: Color.appAccent
                         ) { activePanel = .drinks }
 
@@ -161,6 +162,9 @@ struct DrunkHomeView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .onAppear { waterGlasses = WaterLog.glassesToday() }
+        .onReceive(NotificationCenter.default.publisher(for: WaterLog.didChange)) { _ in
+            waterGlasses = WaterLog.glassesToday()
+        }
         .sheet(item: $activePanel, onDismiss: releaseSaveFailure) { panel in
             switch panel {
             case .drinks:
@@ -290,6 +294,14 @@ struct DrunkDrinksPanel: View {
 
     @State private var editingDrink: Drink?
 
+    // Same wording as the Home list header: water and soft drinks are listed
+    // but not counted as drinks.
+    private var drinkCountText: String {
+        let count = session.drinks.filter { $0.abv > 0 }.count
+        let soft = session.drinks.count - count
+        return "\(count) Drink\(count == 1 ? "" : "s")\(soft > 0 ? ", \(soft) alkoholfrei" : "")"
+    }
+
     var body: some View {
         ZStack {
             Color.appBackground.ignoresSafeArea()
@@ -298,7 +310,7 @@ struct DrunkDrinksPanel: View {
                     DrunkPanelHeader(
                         icon: "list.bullet",
                         title: "Deine Getränke",
-                        subtitle: "\(session.drinks.count) heute eingetragen"
+                        subtitle: drinkCountText
                     )
 
                     if session.drinks.isEmpty {

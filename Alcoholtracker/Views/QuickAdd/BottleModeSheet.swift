@@ -9,8 +9,7 @@ struct BottleModeSheet: View {
 
     let profile: UserProfile?
     let allTemplates: [DrinkTemplate]
-    let lastBottleLevels: [UUID: Double]
-    let onAdd: (DrinkTemplate, Double, Double, Double) -> Void  // template, bottleSize, startLevel, currentLevel
+    let onAdd: (DrinkTemplate, Double, Double, Double, Date) -> Void  // template, bottleSize, startLevel, currentLevel, start
 
     @Environment(\.dismiss) private var dismiss
     @State private var selectedTemplate: DrinkTemplate? = nil
@@ -21,9 +20,8 @@ struct BottleModeSheet: View {
             BottleLevelView(
                 template: template,
                 profile: profile,
-                savedLevel: lastBottleLevels[template.id],
-                onAdd: { size, start, current in
-                    onAdd(template, size, start, current)
+                onAdd: { size, start, current, startTime in
+                    onAdd(template, size, start, current, startTime)
                     dismiss()
                 },
                 onBack: { selectedTemplate = nil }
@@ -199,34 +197,36 @@ private struct BottleLevelView: View {
 
     let template: DrinkTemplate
     let profile: UserProfile?
-    let onAdd: (Double, Double, Double) -> Void  // bottleSize, startLevel, currentLevel
+    let onAdd: (Double, Double, Double, Date) -> Void  // bottleSize, startLevel, currentLevel, start
     let onBack: () -> Void
 
     @State private var bottleSize: Double
     @State private var startLevel: Double
     @State private var currentLevel: Double
+    @State private var startTime = Date()
 
-    init(template: DrinkTemplate, profile: UserProfile?, savedLevel: Double?, onAdd: @escaping (Double, Double, Double) -> Void, onBack: @escaping () -> Void) {
+    init(template: DrinkTemplate, profile: UserProfile?, onAdd: @escaping (Double, Double, Double, Date) -> Void, onBack: @escaping () -> Void) {
         self.template = template
         self.profile = profile
         self.onAdd = onAdd
         self.onBack = onBack
-        let sizes = template.category.commonBottleSizes
-        let defaultSize = sizes.first(where: { $0.volumeML == 700 })?.volumeML
-            ?? sizes.first?.volumeML ?? 700
-        _bottleSize = State(initialValue: defaultSize)
-        let savedL = savedLevel ?? 1.0
-        _startLevel = State(initialValue: savedL)
-        _currentLevel = State(initialValue: savedL)
+        // Same bottle as last time, at the level it was left (survives a relaunch);
+        // an emptied bottle means a fresh, full one.
+        let memory = BottleMemory.last(for: template.id)
+        _bottleSize = State(initialValue: memory?.size
+            ?? template.category.defaultBottleSize(nominal: template.volume))
+        let level = (memory?.level).flatMap { $0 > 0.01 ? $0 : nil } ?? 1.0
+        _startLevel = State(initialValue: level)
+        _currentLevel = State(initialValue: level)
     }
 
     private var consumedML: Double { max(0, (startLevel - currentLevel) * bottleSize) }
     @Environment(\.bacSession) private var bacSession
 
-    // How much the poured amount raises the session's peak (raw Widmark ignored
-    // the stomach, absorption and every other drink of the session).
-    private var promilleContrib: Double {
-        bacSession?.peakRise(volume: consumedML, abv: template.abv, category: template.category) ?? 0
+    // Peak after the poured amount or how much it adds (setting), like every
+    // other add sheet.
+    private var promillePreview: Double {
+        bacSession?.preview(volume: consumedML, abv: template.abv, category: template.category) ?? 0
     }
 
     var body: some View {
@@ -273,11 +273,11 @@ private struct BottleLevelView: View {
                         .frame(maxWidth: .infinity)
                         Rectangle().fill(Color.appBorder).frame(width: 0.5, height: 40)
                         VStack(spacing: 2) {
-                            Text("+\(promilleContrib.deFormatted(2)) ‰")
+                            Text(BACProjectionInput.previewText(promillePreview))
                                 .font(.system(size: 30, weight: .light, design: .serif))
                                 .foregroundStyle(Color.appAccent)
                                 .monospacedDigit()
-                            Text("Promille")
+                            Text(BACProjectionInput.previewLabel)
                                 .font(.appMicro)
                                 .foregroundStyle(Color.appTextMuted)
                         }
@@ -289,7 +289,7 @@ private struct BottleLevelView: View {
                     .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(Color.appBorder, lineWidth: 0.5))
 
                     Button {
-                        if consumedML > 0 { onAdd(bottleSize, startLevel, currentLevel) }
+                        if consumedML > 0 { onAdd(bottleSize, startLevel, currentLevel, startTime) }
                     } label: {
                         Text(consumedML > 0 ? "Hinzufügen" : "Pegelstand einstellen")
                             .font(.appBodyBold)
@@ -418,6 +418,9 @@ private struct BottleLevelView: View {
                         .background(Color.appCard)
                         .clipShape(RoundedRectangle(cornerRadius: 16))
                         .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(Color.appBorder, lineWidth: 0.5))
+
+                        // A bottle often goes over hours: when the first glass was poured.
+                        StartTimePicker(startTime: $startTime)
                     }
                     .padding(16)
                 }

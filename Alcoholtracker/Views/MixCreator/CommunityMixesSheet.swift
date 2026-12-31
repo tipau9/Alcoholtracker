@@ -1,4 +1,5 @@
 import SwiftUI
+import SwiftData
 import UIKit
 
 // MARK: - CommunityMixesSheet
@@ -15,6 +16,13 @@ struct CommunityMixesSheet: View {
     @State private var rows: [CommunityMixRow] = []
     @State private var loading = true
     @State private var importedIDs: Set<UUID> = []
+    // A mix saved under the same name already counts as imported (no duplicates).
+    @Query private var savedMixes: [CustomMix]
+
+    private func isImported(_ row: CommunityMixRow) -> Bool {
+        importedIDs.contains(row.id)
+            || savedMixes.contains { $0.name.caseInsensitiveCompare(row.name) == .orderedSame }
+    }
 
     var body: some View {
         ZStack {
@@ -97,7 +105,7 @@ struct CommunityMixesSheet: View {
 
             Spacer()
 
-            if importedIDs.contains(row.id) {
+            if isImported(row) {
                 Image(systemName: "checkmark.circle.fill")
                     .font(.system(size: 20))
                     .foregroundStyle(Color.statusGreen)

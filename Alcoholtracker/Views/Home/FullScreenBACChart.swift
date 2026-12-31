@@ -48,7 +48,7 @@ struct FullScreenBACChart: View {
     private var header: some View {
         HStack {
             VStack(alignment: .leading, spacing: 2) {
-                Text("BAC-Verlauf")
+                Text("Promille-Verlauf")
                     .font(.system(size: 26, weight: .light, design: .serif))
                     .foregroundStyle(Color.appText)
                 Text("24-Stunden-Ansicht")
@@ -60,7 +60,10 @@ struct FullScreenBACChart: View {
                 Image(systemName: "xmark.circle.fill")
                     .font(.system(size: 26))
                     .foregroundStyle(Color.appTextDim)
+                    .frame(width: 44, height: 44)
+                    .contentShape(Rectangle())
             }
+            .accessibilityLabel("Schließen")
         }
         .padding(.horizontal, 20)
         .padding(.top, 20)
@@ -196,18 +199,18 @@ struct FullScreenBACChart: View {
         HStack(spacing: 20) {
             HStack(spacing: 5) {
                 Circle().fill(Color.appAccent).frame(width: 7, height: 7)
-                Text("Verlauf").font(.system(size: 11)).foregroundStyle(Color.appTextDim)
+                Text("Verlauf").font(.appMicro).foregroundStyle(Color.appTextDim)
             }
             if drivingLimit > 0 {
                 HStack(spacing: 5) {
                     Circle().fill(Color.statusRed).frame(width: 7, height: 7)
                     Text("\(String(format: "%.1f", locale: germanLocale, drivingLimit)) Promille")
-                        .scaledFont(size: 11).foregroundStyle(Color.appTextDim)
+                        .font(.appMicro).foregroundStyle(Color.appTextDim)
                 }
             }
             HStack(spacing: 5) {
                 Rectangle().fill(Color.appTextDim.opacity(0.5)).frame(width: 14, height: 1)
-                Text("Jetzt").font(.system(size: 11)).foregroundStyle(Color.appTextDim)
+                Text("Jetzt").font(.appMicro).foregroundStyle(Color.appTextDim)
             }
             Spacer()
         }

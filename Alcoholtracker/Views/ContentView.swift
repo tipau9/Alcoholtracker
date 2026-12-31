@@ -24,13 +24,17 @@ struct ContentView: View {
         )
         .onChange(of: profile?.highContrast)    { _, _ in AppTheme.shared.sync(from: profile) }
         .onChange(of: profile?.reducedMotion)  { _, _ in AppTheme.shared.sync(from: profile) }
-        .onChange(of: profile?.largeText)      { _, _ in AppTheme.shared.sync(from: profile) }
         .onChange(of: profile?.accentColorHex) { _, _ in AppTheme.shared.sync(from: profile) }
         .onAppear { AppTheme.shared.sync(from: profile) }
     }
 }
 
 // MARK: - MainTabView
+
+extension Notification.Name {
+    /// Switches the main tab bar; the object is the tab tag ("crew", ...).
+    static let openMainTab = Notification.Name("openMainTab")
+}
 
 struct MainTabView: View {
     @SceneStorage("mainTabSelection") private var selectedTab = "home"
@@ -67,6 +71,9 @@ struct MainTabView: View {
         .tint(Color.appAccent)
         .preferredColorScheme(.dark)
         .sensoryFeedback(.selection, trigger: selectedTab)
+        .onReceive(NotificationCenter.default.publisher(for: .openMainTab)) { note in
+            if let tab = note.object as? String { selectedTab = tab }
+        }
         .task {
             try? await supabase.refreshAdminStatus()
         }
@@ -86,13 +93,16 @@ struct MainTabView: View {
 private struct AccessibilityModifier: ViewModifier {
     let profile: UserProfile?
 
-    private var largeText:     Bool { profile?.largeText     ?? false }
     private var highContrast:  Bool { profile?.highContrast  ?? false }
     private var reducedMotion: Bool { profile?.reducedMotion ?? false }
 
     func body(content: Content) -> some View {
         content
-            .largeTextIfNeeded(largeText)
+            // The app follows the iOS text size (Settings > Display), capped at
+            // xxxLarge where the fixed-size cards still fit. (The old in-app
+            // "Große Schrift" switch is gone; UserProfile.largeText stays only
+            // so backups keep decoding.)
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
             .contrast(highContrast ? 1.6 : 1.0)
             .transaction { tx in
                 if reducedMotion { tx.disablesAnimations = true }

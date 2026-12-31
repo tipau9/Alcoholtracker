@@ -33,7 +33,8 @@ struct ForecastView: View {
         BACProjectionInput(
             drinks: drinks,
             profile: profile,
-            stomachStatus: profile.defaultStomachStatus,
+            stomachStatus: StomachLog.status(forNightOf: drinks.map(\.timestamp).min() ?? Date(),
+                                             fallback: profile.defaultStomachStatus),
             conservative: profile.conservativeForSafety,
             vomitTimes: vomitTimes,
             mealEvents: mealEvents

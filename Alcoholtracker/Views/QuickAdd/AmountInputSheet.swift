@@ -48,12 +48,19 @@ struct AmountInputSheet: View {
         self._volume = State(initialValue: clamped)
         self._volumeText = State(initialValue: "\(Int(clamped))")
 
-        // Use the already-created presets array so UUIDs match
-        let initial = self.presets.first { abs($0.volumeML - clamped) < 0.5 }
+        // Use the already-created presets array so UUIDs match; the remembered
+        // preset name wins when several presets share the volume.
+        let rememberedName = ServingSizeMemory.presetName(for: template.id)
+        let sameVolume = self.presets.filter { abs($0.volumeML - clamped) < 0.5 }
+        let initial = sameVolume.first { $0.name == rememberedName } ?? sameVolume.first
         self._selectedPresetID = State(initialValue: initial?.id)
     }
 
     private var isValid: Bool { volume > 0 }
+
+    private var selectedPreset: ServingSize? {
+        selectedPresetID.flatMap { id in presets.first { $0.id == id } }
+    }
 
     @Environment(\.bacSession) private var bacSession
 
@@ -184,7 +191,12 @@ struct AmountInputSheet: View {
                                         }
                                         guard let typed = Double(filtered), typed > 0 else { return }
                                         volume = typed
-                                        selectedPresetID = presets.first { abs($0.volumeML - typed) < 0.5 }?.id
+                                        // Several presets share a volume (Pint and Flasche are
+                                        // both 500 ml): keep the tapped one instead of jumping
+                                        // to the first match.
+                                        if selectedPreset.map({ abs($0.volumeML - typed) < 0.5 }) != true {
+                                            selectedPresetID = presets.first { abs($0.volumeML - typed) < 0.5 }?.id
+                                        }
                                     }
                                 Text("ml")
                                     .scaledFont(size: 16, weight: .regular)
@@ -213,8 +225,7 @@ struct AmountInputSheet: View {
                                 .sensoryFeedback(.selection, trigger: Int(volume / 10))
                                 .onChange(of: volume) { _, newValue in
                                     volumeText = "\(Int(newValue.rounded()))"
-                                    if let id = selectedPresetID,
-                                       let preset = presets.first(where: { $0.id == id }),
+                                    if let preset = selectedPreset,
                                        abs(preset.volumeML - newValue) > 5 {
                                         selectedPresetID = nil
                                     }
@@ -231,23 +242,7 @@ struct AmountInputSheet: View {
                             }
                         }
 
-                        // Drinking duration ("verzögerter Start" / sipping)
-                        VStack(alignment: .leading, spacing: 10) {
-                            SectionLabel(text: "START")
-                            // One tap for the usual "forgot to log it" cases; the wheel
-                            // below stays for an exact time.
-                            StartTimeChipRow(startTime: $startTime)
-                            DatePicker("", selection: $startTime, displayedComponents: [.hourAndMinute])
-                                .datePickerStyle(.wheel)
-                                .labelsHidden()
-                                .frame(maxWidth: .infinity)
-                                .background(Color.appCard)
-                                .clipShape(RoundedRectangle(cornerRadius: 12))
-                                .overlay(
-                                    RoundedRectangle(cornerRadius: 12)
-                                        .strokeBorder(Color.appBorder, lineWidth: 0.5)
-                                )
-                        }
+                        StartTimePicker(startTime: $startTime)
 
                         VStack(alignment: .leading, spacing: 10) {
                             SectionLabel(text: "TRINKDAUER")
@@ -294,7 +289,7 @@ struct AmountInputSheet: View {
                             isDisabled: !isValid
                         ) {
                             // Remember this size for next time (auto-selected then).
-                            ServingSizeMemory.save(volume: volume, for: template.id)
+                            ServingSizeMemory.save(volume: volume, presetName: selectedPreset?.name, for: template.id)
                             let drink = Drink.from(template: template, volume: volume, timestamp: startTime)
                             drink.drinkDurationMinutes = durationMinutes
                             onAdd(drink)
@@ -364,44 +359,5 @@ private struct AISServingSizeCell: View {
         }
         .buttonStyle(.plain)
         .contentShape(Rectangle())
-    }
-}
-
-// MARK: - Start time chips
-
-private struct StartTimeChipRow: View {
-    @Binding var startTime: Date
-
-    private let options: [(String, Int)] = [
-        ("Jetzt", 0), ("vor 15 min", 15), ("vor 30 min", 30), ("vor 1 Std", 60),
-    ]
-
-    var body: some View {
-        let minutesAgo = Int((Date().timeIntervalSince(startTime) / 60).rounded())
-        HStack(spacing: 8) {
-            ForEach(options, id: \.1) { option in
-                let isSelected = minutesAgo == option.1
-                Button {
-                    startTime = Date().addingTimeInterval(-Double(option.1) * 60)
-                } label: {
-                    Text(option.0)
-                        .font(.appCaption)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.8)
-                        .foregroundStyle(isSelected ? Color.appBackground : Color.appTextDim)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 9)
-                        .background(isSelected ? Color.appAccent : Color.appCard)
-                        .clipShape(RoundedRectangle(cornerRadius: 10))
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 10)
-                                .strokeBorder(isSelected ? Color.appAccent : Color.appBorder, lineWidth: 0.5)
-                        )
-                }
-                .buttonStyle(.pressable)
-                .accessibilityAddTraits(isSelected ? .isSelected : [])
-                .animation(.appSnappy, value: isSelected)
-            }
-        }
     }
 }

@@ -26,6 +26,9 @@ struct QuickMixSheet: View {
     @State private var mixerCategory: MixerCategory? = nil
     @State private var spiritSearch: String = ""
     @FocusState private var spiritSearchFocused: Bool
+    @State private var customVolumeText = ""
+    @FocusState private var customVolumeFocused: Bool
+    @State private var startTime = Date()
 
     // MARK: Derived
 
@@ -37,8 +40,9 @@ struct QuickMixSheet: View {
             $0.category == .spirits || $0.category == .liqueur || $0.category == .shot
         }
         guard !spiritSearch.trimmingCharacters(in: .whitespaces).isEmpty else { return base }
-        let q = spiritSearch.lowercased()
-        return base.filter { $0.name.lowercased().contains(q) }
+        // Same matching as the main search: "jager" finds "Jägermeister".
+        let q = QuickAddSheet.searchKey(spiritSearch)
+        return base.filter { QuickAddSheet.searchKey($0.name).contains(q) }
     }
 
     private var visibleMixers: [Mixer] {
@@ -106,6 +110,7 @@ struct QuickMixSheet: View {
                     spiritSection
                     ratioVolumeSection
                     mixerSection
+                    StartTimePicker(startTime: $startTime)
                 }
                 .padding(.horizontal, 20)
                 .padding(.top, 20)
@@ -142,6 +147,8 @@ struct QuickMixSheet: View {
         .background(Color.appBackground)
         .presentationDetents([.large])
         .presentationDragIndicator(.hidden)
+        .scrollDismissesKeyboard(.interactively)
+        .task { restoreLastMix() }
         .confirmationDialog("Mix wirklich teilen?", isPresented: $showShareConfirmation, titleVisibility: .visible) {
             Button("Teilen") { shareMix() }
             Button("Abbrechen", role: .cancel) {}
@@ -314,8 +321,13 @@ struct QuickMixSheet: View {
                             QMSChip(
                                 label: "\(Int(vol)) ml",
                                 isSelected: totalVolumeMl == vol
-                            ) { totalVolumeMl = vol }
+                            ) {
+                                totalVolumeMl = vol
+                                customVolumeText = ""
+                                customVolumeFocused = false
+                            }
                         }
+                        customVolumeField
                     }
                     .padding(.horizontal, 1)
                 }
@@ -383,12 +395,81 @@ struct QuickMixSheet: View {
                 calories: spiritCals + mixerCals,
                 iconName: spirit.iconName,
                 category: .mixed,
+                timestamp: startTime,
                 mixerVolume: mixerVol,
                 mixerWaterContent: mixer.waterContentPercent
             )
 
+            saveLastMix(spirit: spirit, mixer: mixer)
             onAdd(drink)
             dismiss()
+        }
+    }
+
+    // MARK: Custom volume
+
+    private var isCustomVolume: Bool { !volumePresets.contains(totalVolumeMl) }
+
+    private var customVolumeField: some View {
+        HStack(spacing: 4) {
+            TextField("Eigene", text: $customVolumeText)
+                .keyboardType(.numberPad)
+                .focused($customVolumeFocused)
+                .font(.appCaptionBold)
+                .foregroundStyle(Color.appText)
+                .frame(width: 52)
+                .onChange(of: customVolumeText) { _, new in
+                    let digits = new.filter(\.isNumber)
+                    if digits != new { customVolumeText = digits; return }
+                    if let v = Double(digits), v >= 20 { totalVolumeMl = min(v, 2000) }
+                }
+            Text("ml")
+                .font(.appCaption)
+                .foregroundStyle(Color.appTextDim)
+            // The number pad has no return key.
+            if customVolumeFocused {
+                Button("Fertig") { customVolumeFocused = false }
+                    .font(.appCaptionBold)
+                    .foregroundStyle(Color.appAccent)
+                    .padding(.leading, 4)
+            }
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 8)
+        .background(isCustomVolume ? Color.appAccent.opacity(0.15) : Color.appCard)
+        .clipShape(Capsule())
+        .overlay(Capsule().strokeBorder(isCustomVolume ? Color.appAccent : Color.appBorder, lineWidth: 0.5))
+        .contentShape(Capsule())
+        .onTapGesture { customVolumeFocused = true }
+    }
+
+    // MARK: Last mix
+
+    // Opens on the mix logged last time; one tap on "Hinzufügen" repeats it.
+    private static let lastMixKey = "quickMix.last_v1"
+
+    private func saveLastMix(spirit: DrinkTemplate, mixer: Mixer) {
+        UserDefaults.standard.set([
+            "spirit": spirit.id.uuidString,
+            "mixer": mixer.id,
+            "fraction": spiritFraction,
+            "volume": totalVolumeMl,
+        ] as [String: Any], forKey: Self.lastMixKey)
+    }
+
+    private func restoreLastMix() {
+        guard selectedSpirit == nil,
+              let last = UserDefaults.standard.dictionary(forKey: Self.lastMixKey) else { return }
+        if let id = last["spirit"] as? String {
+            selectedSpirit = allTemplates.first { $0.id.uuidString == id }
+        }
+        if let mixerID = last["mixer"] as? String {
+            selectedMixer = MixerDatabase.all.first { $0.id == mixerID }
+        }
+        if let fraction = last["fraction"] as? Double { spiritFraction = fraction }
+        if let volume = last["volume"] as? Double, volume > 0 {
+            totalVolumeMl = volume
+            if !volumePresets.contains(volume) { customVolumeText = "\(Int(volume))" }
         }
     }
 }
@@ -543,77 +624,6 @@ private struct QMSMixerRow: View {
             )
         }
         .buttonStyle(.plain)
-    }
-}
-
-// MARK: - Stat badge
-
-private struct QMSStat: View {
-    let icon: String
-    let label: String
-    let value: String
-    let unit: String
-    let color: Color
-
-    var body: some View {
-        HStack(spacing: 10) {
-            Image(systemName: icon)
-                .font(.system(size: 14))
-                .foregroundStyle(color)
-
-            VStack(alignment: .leading, spacing: 2) {
-                Text(label)
-                    .font(.appMicro)
-                    .foregroundStyle(Color.appTextMuted)
-                HStack(alignment: .firstTextBaseline, spacing: 3) {
-                    Text(value)
-                        .font(.appCaptionBold)
-                        .foregroundStyle(color)
-                        .contentTransition(.numericText())
-                    Text(unit)
-                        .font(.appMicro)
-                        .foregroundStyle(color.opacity(0.7))
-                }
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(14)
-        .background(color.opacity(0.08))
-        .clipShape(RoundedRectangle(cornerRadius: 14))
-        .overlay(
-            RoundedRectangle(cornerRadius: 14)
-                .strokeBorder(color.opacity(0.2), lineWidth: 0.5)
-        )
-    }
-}
-
-// MARK: - Metric row (secondary stats bar)
-
-private struct QMSMetricRow: View {
-    let label: String
-    let value: String
-
-    var body: some View {
-        VStack(spacing: 3) {
-            Text(label.uppercased())
-                .font(.appMicro)
-                .foregroundStyle(Color.appTextMuted)
-                .tracking(0.5)
-            Text(value)
-                .font(.appCaptionBold)
-                .foregroundStyle(Color.appText)
-                .contentTransition(.numericText())
-        }
-        .frame(maxWidth: .infinity)
-    }
-}
-
-private struct QMSMetricDivider: View {
-    var body: some View {
-        Rectangle()
-            .fill(Color.appBorder)
-            .frame(width: 0.5)
-            .padding(.vertical, 6)
     }
 }
 
