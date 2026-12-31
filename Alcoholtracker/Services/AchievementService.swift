@@ -96,8 +96,8 @@ final class AchievementService {
         publishIfNeeded(didUnlock: true)
     }
 
-    /// Account switch (and the debug menu): forget every unlock; the next
-    /// evaluate() rebuilds them from the new account's data and publishes once.
+    /// Account switch (and the debug menu): forget every unlock; evaluate()
+    /// rebuilds them from the new account's data and publishes on that unlock.
     func reset() {
         unlockedIDs = []
         newlyUnlocked = []

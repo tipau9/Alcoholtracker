@@ -124,6 +124,12 @@ final class HistorySyncService {
         } catch {
             // Transient (network/server); retried next time.
         }
+        // Aborted because another account signed in meanwhile: its own sync
+        // (AuthGate's merge) was dropped by the isSyncing guard, so run it now
+        // rather than leaving the purge and restore for the next launch.
+        if let current = supabase.session?.userId, current != userId {
+            Task { await sync(merge: true) }
+        }
     }
 
     // Photos taken signed out, or before photos were encrypted, are plain

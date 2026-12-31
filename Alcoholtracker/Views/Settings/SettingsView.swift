@@ -426,7 +426,7 @@ struct SettingsView: View {
         }
         Button("Abbrechen", role: .cancel) {}
     } message: {
-        Text("Diese Aktion kann nicht rückgängig gemacht werden. Alle deine Online-Daten und deine Fotos auf diesem Gerät werden unwiderruflich gelöscht.")
+        Text("Diese Aktion kann nicht rückgängig gemacht werden. Alle deine Online-Daten und deine Fotos auf diesem Gerät werden unwiderruflich gelöscht. Weitere Einträge auf diesem Gerät werden bei der nächsten Anmeldung entfernt.")
     }
     .alert("Konto nicht gelöscht", isPresented: $showDeleteAccountFailed) {
         Button("OK", role: .cancel) {}
@@ -499,11 +499,10 @@ struct SettingsView: View {
         let theirs = PhotoMemory.visible(
             (try? context.fetch(FetchDescriptor<PhotoMemory>())) ?? [], userId: userId)
         theirs.forEach { context.delete($0) }
-        if context.saveLogged() {
-            theirs.forEach { PhotoMemoryService.delete($0.filename) }
-        } else {
-            context.rollback()
-        }
+        if !context.saveLogged() { context.rollback() }
+        // The files go even if the rows could not be removed: the photos are
+        // to be deleted, and a row without its file shows nothing.
+        theirs.forEach { PhotoMemoryService.delete($0.filename) }
         PhotoKeychain.deleteKey(for: userId)
         HistorySyncService.accountDeleted(userId)
     }
