@@ -448,6 +448,11 @@ struct QuickMixSheet: View {
     // Opens on the mix logged last time; one tap on "Hinzufügen" repeats it.
     private static let lastMixKey = "quickMix.last_v1"
 
+    /// Account switch: the old account's last mix.
+    static func clearLastMix() {
+        UserDefaults.standard.removeObject(forKey: lastMixKey)
+    }
+
     private func saveLastMix(spirit: DrinkTemplate, mixer: Mixer) {
         UserDefaults.standard.set([
             "spirit": spirit.id.uuidString,

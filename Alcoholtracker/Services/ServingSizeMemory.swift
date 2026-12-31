@@ -48,6 +48,12 @@ enum ServingSizeMemory {
         presetStorage = names
     }
 
+    /// Account switch: the old account's remembered sizes.
+    static func clear() {
+        UserDefaults.standard.removeObject(forKey: storageKey)
+        UserDefaults.standard.removeObject(forKey: presetKey)
+    }
+
     /// Where the amount sheet starts, what the add list shows and what one tap
     /// on a Home favourite logs: the remembered size, else the template's
     /// nominal volume. A bottle of spirits or wine (e.g. a scanned 0,7 l vodka)
@@ -88,5 +94,9 @@ enum BottleMemory {
         var s = storage
         s[templateID.uuidString] = [level, size]
         storage = s
+    }
+
+    static func clear() {
+        UserDefaults.standard.removeObject(forKey: storageKey)
     }
 }

@@ -231,6 +231,9 @@ final class HistorySyncService {
         WaterLog.clear()
         StomachLog.clear()
         HangoverLog.clear()
+        ServingSizeMemory.clear()
+        BottleMemory.clear()
+        QuickMixSheet.clearLastMix()
         AchievementCatalog.totalJamsCreated = 0
         // The old account's widget snapshot, curve and Lock Screen / Live
         // Activity entries live in the App Group, not SwiftData: drop them all so
