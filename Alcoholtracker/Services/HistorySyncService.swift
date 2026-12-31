@@ -242,7 +242,7 @@ final class HistorySyncService {
     }
 
     private static let didInitialSyncKey = "history.didInitialSync"
-    private static let lastUserKey = "history.lastSyncedUserId"
+    nonisolated private static let lastUserKey = "history.lastSyncedUserId"
     private static let deletedOwner = "deleted-account"
 
     /// The signed-in account was deleted. Its remaining local data stays
@@ -263,7 +263,8 @@ final class HistorySyncService {
     /// before the first sync and while an account-switch purge is pending.
     /// Writes derived from local data (BAC publish, offline queue, achievements)
     /// must check it so the previous account's data never reaches this one.
-    static func ownsLocalData(_ userId: String) -> Bool {
+    // nonisolated: PhotoMemory.visible (a @Model type, not main-actor) calls it.
+    nonisolated static func ownsLocalData(_ userId: String) -> Bool {
         UserDefaults.standard.string(forKey: lastUserKey) == userId
     }
     private static let pendingProfileRestoreKey = "history.pendingProfileRestore"
