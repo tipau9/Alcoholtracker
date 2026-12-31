@@ -187,7 +187,7 @@ struct FullScreenBACChart: View {
                             .onEnded { _ in selectedPoint = nil }
                     )
                     // One tick per 15 min of curve while scrubbing, whatever the point density.
-                    .sensoryFeedback(.selection, trigger: selectedPoint.map { Int($0.date.timeIntervalSince1970 / 900) })
+                    .sensoryFeedback(.selection, trigger: selectedPoint.map { Int($0.date.timeIntervalSince1970 / 900) }) { _, new in new != nil }
             }
         }
     }
