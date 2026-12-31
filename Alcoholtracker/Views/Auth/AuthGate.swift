@@ -257,13 +257,13 @@ struct AuthGate: View {
             Task { await historySync.sync(merge: true) }
             dismiss()
         } catch SupabaseError.emailConfirmationRequired {
-            withAnimation {
+            withAnimation(.appSpring) {
                 confirmationSent = true
                 mode = .signIn
                 password = ""
             }
         } catch {
-            withAnimation { errorMessage = error.localizedDescription }
+            withAnimation(.appSpring) { errorMessage = error.localizedDescription }
         }
         isLoading = false
     }

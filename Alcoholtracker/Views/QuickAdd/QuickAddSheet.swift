@@ -219,9 +219,9 @@ struct QuickAddSheet: View {
                             let shouldHide = value < -40
                             let shouldShow = value > -10
                             if shouldHide && showBottomBar {
-                                withAnimation(.appSpring) { showBottomBar = false }
+                                showBottomBar = false
                             } else if shouldShow && !showBottomBar {
-                                withAnimation(.appSpring) { showBottomBar = true }
+                                showBottomBar = true
                             }
                         }
 

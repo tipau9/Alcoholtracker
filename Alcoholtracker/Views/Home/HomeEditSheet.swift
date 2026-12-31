@@ -93,7 +93,7 @@ struct HomeEditSheet: View {
                 Text(warningThreshold.permilleString)
                     .font(.appCaptionBold)
                     .foregroundStyle(Color.appAccent)
-                    .animation(.easeInOut(duration: 0.15), value: warningThreshold)
+                    .animation(.appSnappy, value: warningThreshold)
             }
             Slider(value: $warningThreshold, in: 0.2...1.5, step: 0.05)
                 .tint(Color.appAccent)

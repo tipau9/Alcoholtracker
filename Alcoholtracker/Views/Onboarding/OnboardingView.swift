@@ -135,14 +135,27 @@ struct OnboardingView: View {
 
     private func advance() {
         guard page < pageCount - 1, canLeave(page) else { return }
-        forward = true
-        withAnimation(.appSpring) { page += 1 }
+        turnPage(forward: true)
     }
 
     private func goBack() {
         guard page > 0 else { return }
-        forward = false
-        withAnimation(.appSpring) { page -= 1 }
+        turnPage(forward: false)
+    }
+
+    // The leaving page slides out with the transition of its last render. After
+    // a change of direction it must render once with the new direction before
+    // the page switches, or both pages slide the same way.
+    private func turnPage(forward newForward: Bool) {
+        let step = newForward ? 1 : -1
+        guard newForward != forward else {
+            withAnimation(.appSpring) { page += step }
+            return
+        }
+        forward = newForward
+        DispatchQueue.main.async {
+            withAnimation(.appSpring) { page += step }
+        }
     }
 
     // MARK: Finish
@@ -226,7 +239,7 @@ private struct ONWelcomePage: View {
                         .foregroundStyle(Color.appTextDim)
                 }
             }
-            .onAppear { pulsing = true }
+            .onAppear { pulsing = !AppTheme.shared.reducedMotion }
 
             Spacer()
 
@@ -284,7 +297,7 @@ private struct ONWeightPage: View {
                     .font(.appSerifValue)
                     .foregroundStyle(Color.appText)
                     .contentTransition(.numericText())
-                    .animation(.snappy(duration: 0.2), value: displayValue)
+                    .animation(.appSnappy, value: displayValue)
                 Text(unit.rawValue)
                     .font(.appTitle)
                     .foregroundStyle(Color.appTextDim)

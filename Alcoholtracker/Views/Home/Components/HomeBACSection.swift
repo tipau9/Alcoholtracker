@@ -281,7 +281,7 @@ struct BACCurveChartView: View {
             }
             .onAppear {
                 guard chartReveal < 1 else { return }
-                withAnimation(.easeOut(duration: 0.8)) { chartReveal = 1 }
+                withAnimation(AppTheme.shared.reducedMotion ? nil : .easeOut(duration: 0.8)) { chartReveal = 1 }
             }
         }
         .padding(16)

@@ -106,6 +106,7 @@ private struct AchievementCard: View {
     var onDelete: (() -> Void)? = nil
 
     @State private var popped = false
+    private static let poppedKey = "achievements.poppedIDs"
 
     private var accentColor: Color {
         switch achievement.accent {
@@ -164,7 +165,12 @@ private struct AchievementCard: View {
         .opacity(isUnlocked ? 1.0 : 0.5)
         .scaleEffect(popped ? 1.02 : 1.0)
         .onAppear {
+            // LazyVGrid re-runs onAppear on every scroll and tab switch, so
+            // remember which badges already had their moment.
             guard isUnlocked else { return }
+            var seen = Set(UserDefaults.standard.stringArray(forKey: Self.poppedKey) ?? [])
+            guard seen.insert(achievement.id).inserted else { return }
+            UserDefaults.standard.set(Array(seen), forKey: Self.poppedKey)
             Task {
                 withAnimation(.appGentle) { popped = true }
                 try? await Task.sleep(for: .milliseconds(400))

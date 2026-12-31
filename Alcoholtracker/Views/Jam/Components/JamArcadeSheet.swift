@@ -57,7 +57,14 @@ struct JamArcadeSheet: View {
     let onRestart: () -> Void
     let onClose: () -> Void
 
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    private var reduceMotion: Bool { AppTheme.shared.reducedMotion }
+
+    // Pulse only while held. A one-shot curve on release replaces the endless
+    // pulse; keying repeatForever on both directions kept it pulsing after release.
+    private var holdAnimation: Animation {
+        guard pressStartedAt != nil, !reduceMotion else { return .appSnappy }
+        return .easeInOut(duration: 0.6).repeatForever(autoreverses: true)
+    }
     @State private var phase: Phase = .waiting
     @State private var pressStartedAt: Date?
     @State private var ownResultText: String?
@@ -172,7 +179,7 @@ struct JamArcadeSheet: View {
                 .overlay(Image(systemName: pressStartedAt == nil ? "hand.tap.fill" : "hourglass")
                     .font(.system(size: 45, weight: .black)).foregroundStyle(Color.appBackground))
                 .scaleEffect(pressStartedAt == nil || reduceMotion ? 1 : 1.08)
-                .animation(.easeInOut(duration: 0.6).repeatForever(autoreverses: true), value: pressStartedAt != nil)
+                .animation(holdAnimation, value: pressStartedAt != nil)
                 .gesture(DragGesture(minimumDistance: 0)
                     .onChanged { _ in
                         guard phase == .ready, pressStartedAt == nil else { return }

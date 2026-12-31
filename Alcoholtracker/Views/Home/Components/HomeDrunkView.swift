@@ -113,7 +113,7 @@ struct DrunkHomeView: View {
                     // Hydration and logging remain the two largest direct actions.
                     Button {
                         WaterLog.addGlassToday()
-                        withAnimation(.easeInOut(duration: 0.2)) { waterGlasses = WaterLog.glassesToday() }
+                        withAnimation(.appSnappy) { waterGlasses = WaterLog.glassesToday() }
                         UIImpactFeedbackGenerator(style: .medium).impactOccurred()
                     } label: {
                         HStack(spacing: 12) {

@@ -201,7 +201,7 @@ struct DetailedHomeView: View {
             .onPreferenceChange(QAScrollOffsetPreferenceKey.self) { y in
                 // y starts near 0 and goes negative as the content scrolls up.
                 let t = min(max(-y / 150, 0), 1)
-                withAnimation(.easeOut(duration: 0.12)) { heroCollapse = t }
+                if t != heroCollapse { heroCollapse = t } // unanimated: it tracks the finger
             }
 
             FABButton(title: "Drink hinzufügen") { showAddDrink = true }
@@ -357,11 +357,11 @@ struct DetailedHomeView: View {
 
     private func enterWidgetEdit() {
         sectionOrder = resolvedSectionOrder()
-        withAnimation(.snappy(duration: 0.3)) { widgetEditMode = true }
+        withAnimation(.appSpring) { widgetEditMode = true }
     }
 
     private func exitWidgetEdit() {
-        withAnimation(.snappy(duration: 0.3)) { widgetEditMode = false }
+        withAnimation(.appSpring) { widgetEditMode = false }
         persistWidgetOrder()
     }
 

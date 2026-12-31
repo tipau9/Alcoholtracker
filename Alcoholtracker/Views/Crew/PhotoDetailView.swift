@@ -104,7 +104,7 @@ struct PhotoDetailView: View {
                             .onEnded { _ in
                                 lastScale = scale
                                 if scale < 1.05 {
-                                    withAnimation(.spring(response: 0.3)) {
+                                    withAnimation(.appSnappy) {
                                         scale = 1.0
                                         lastScale = 1.0
                                         panOffset = .zero

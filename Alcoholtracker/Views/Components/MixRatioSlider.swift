@@ -30,7 +30,7 @@ struct MixRatioSlider: View {
                     RoundedRectangle(cornerRadius: 10)
                         .fill(Color.appAccent)
                         .frame(width: max(thumbX, 0))
-                        .animation(.interactiveSpring(response: 0.25), value: spiritFraction)
+                        .animation(.appSnappy, value: spiritFraction)
 
                     // Divider thumb
                     Circle()
@@ -38,7 +38,7 @@ struct MixRatioSlider: View {
                         .frame(width: 26, height: 26)
                         .shadow(color: .black.opacity(0.35), radius: 4, x: 0, y: 2)
                         .offset(x: thumbX - 13)
-                        .animation(.interactiveSpring(response: 0.25), value: spiritFraction)
+                        .animation(.appSnappy, value: spiritFraction)
                 }
                 .frame(height: 40)
                 .contentShape(Rectangle())
@@ -83,7 +83,7 @@ struct MixRatioSlider: View {
                         .overlay(Circle().strokeBorder(Color.appBorder, lineWidth: 1))
                 }
             }
-            .animation(.easeOut(duration: 0.15), value: spiritFraction)
+            .animation(.appSnappy, value: spiritFraction)
 
             HStack(spacing: 8) {
                 ForEach(ratioPresets, id: \.ratio) { preset in
@@ -115,7 +115,7 @@ private struct RatioPresetButton: View {
 
     var body: some View {
         Button {
-            withAnimation(.spring(response: 0.3)) { current = ratio }
+            withAnimation(.appSnappy) { current = ratio }
         } label: {
             Text(label)
                 .scaledFont(size: 11, weight: .medium)

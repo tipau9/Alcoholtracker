@@ -95,7 +95,6 @@ private struct AccessibilityModifier: ViewModifier {
 
     private var largeText:     Bool { profile?.largeText     ?? false }
     private var highContrast:  Bool { profile?.highContrast  ?? false }
-    private var reducedMotion: Bool { profile?.reducedMotion ?? false }
 
     func body(content: Content) -> some View {
         content
@@ -106,8 +105,13 @@ private struct AccessibilityModifier: ViewModifier {
                 ? DynamicTypeSize.accessibility2...DynamicTypeSize.accessibility2
                 : DynamicTypeSize.xSmall...DynamicTypeSize.xxxLarge)
             .contrast(highContrast ? 1.6 : 1.0)
+            // Also drops explicit withAnimation curves, which disablesAnimations
+            // alone leaves running.
             .transaction { tx in
-                if reducedMotion { tx.disablesAnimations = true }
+                if AppTheme.shared.reducedMotion {
+                    tx.disablesAnimations = true
+                    tx.animation = nil
+                }
             }
             .background(highContrast ? Color.black : Color.promille.background)
     }

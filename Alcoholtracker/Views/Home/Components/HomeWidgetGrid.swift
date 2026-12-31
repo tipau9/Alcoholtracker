@@ -182,7 +182,7 @@ struct FlyUpPlusOne: View {
                 animating = false
                 Task { @MainActor in
                     try? await Task.sleep(nanoseconds: 30_000_000)
-                    withAnimation(.easeOut(duration: 0.7)) { animating = true }
+                    withAnimation(AppTheme.shared.reducedMotion ? nil : .easeOut(duration: 0.7)) { animating = true }
                 }
             }
     }

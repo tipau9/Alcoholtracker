@@ -7,7 +7,7 @@ struct RoundRouletteSheet: View {
     let onReroll: () -> Void
     let onClose: () -> Void
 
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    private var reduceMotion: Bool { AppTheme.shared.reducedMotion }
 
     @State private var spinStart: Date?
     @State private var spinParams: RouletteSpinParams?
@@ -60,11 +60,22 @@ struct RoundRouletteSheet: View {
 
     // The wheel and ball are pure functions of elapsed time, driven frame by
     // frame so the ball follows a continuous ballistic path instead of a
-    // pre-baked keyframe animation. The timeline pauses once the spin is over.
+    // pre-baked keyframe animation. After the spin only the winner glow
+    // moves: 30 fps is plenty for it, and with reduced motion the glow holds
+    // still and the timeline pauses.
+    private var glowInterval: Double? { finished ? 1.0 / 30.0 : nil }
+    private var timelinePaused: Bool { spinStart == nil || (finished && reduceMotion) }
+
+    private func winnerGlow(at date: Date) -> Double {
+        guard finished else { return 0 }
+        if reduceMotion { return 1 }
+        return 0.5 + 0.5 * sin(date.timeIntervalSinceReferenceDate * 3.0)
+    }
+
     private var wheel: some View {
-        TimelineView(.animation(paused: spinStart == nil)) { timeline in
+        TimelineView(.animation(minimumInterval: glowInterval, paused: timelinePaused)) { timeline in
             let state = currentState(at: timeline.date)
-            let glow = finished ? 0.5 + 0.5 * sin(timeline.date.timeIntervalSinceReferenceDate * 3.0) : 0.0
+            let glow = winnerGlow(at: timeline.date)
             FlatRouletteWheel(
                 names: payload.participants,
                 rotation: state.wheelAngle,
@@ -226,7 +237,7 @@ struct RoundRouletteSheet: View {
         guard !Task.isCancelled else { return }
 
         UINotificationFeedbackGenerator().notificationOccurred(.success)
-        withAnimation(.spring(response: 0.5, dampingFraction: 0.72)) {
+        withAnimation(.appSpring) {
             finished = true
             revealScale = 1
         }

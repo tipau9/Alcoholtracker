@@ -711,7 +711,7 @@ private struct DDSDrinkRow: View {
                                 AppAudio.playClick()
                                 onDelete()
                             }
-                            withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) { offset = 0 }
+                            withAnimation(.appSnappy) { offset = 0 }
                         }
                 )
         }

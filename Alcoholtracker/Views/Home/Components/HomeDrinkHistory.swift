@@ -47,7 +47,7 @@ struct DrinkHistorySection: View {
 
             if session.drinks.count > 4 {
                 Button {
-                    withAnimation(.snappy(duration: 0.28)) {
+                    withAnimation(.appSpring) {
                         showsAllDrinks.toggle()
                     }
                 } label: {
@@ -195,7 +195,7 @@ struct DrinkRowView: View {
                                 AppAudio.playClick()
                                 onDelete()
                             }
-                            withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) { offset = 0 }
+                            withAnimation(.appSnappy) { offset = 0 }
                         }
                 )
         }

@@ -43,7 +43,7 @@ struct SwipeToDeleteRow<Content: View>: View {
                             let proposed = prevOffset + value.translation.width
                             let shouldOpen = proposed < -40
                             prevOffset = shouldOpen ? -80 : 0
-                            withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
+                            withAnimation(.appSnappy) {
                                 offset = prevOffset
                             }
                         }

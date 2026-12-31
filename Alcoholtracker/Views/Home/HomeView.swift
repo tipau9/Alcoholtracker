@@ -272,7 +272,6 @@ struct HomeView: View {
                         .padding(.bottom, 20)
                 }
                 .transition(.appToastBottom)
-                .animation(.appSpring, value: session.activeSipDrink != nil)
                 .zIndex(45)
             }
 
@@ -308,6 +307,7 @@ struct HomeView: View {
         }
         .animation(.appSpring, value: showUnlockToast)
         .animation(.appSpring, value: session.undoVersion)
+        .animation(.appSpring, value: session.activeSipDrink != nil)
         .task {
             if let p = profile {
                 session.healthKit = health
