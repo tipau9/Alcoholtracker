@@ -803,10 +803,10 @@ enum DrinkDatabase {
         DrinkTemplate(name: "Birra Moretti",                      category: .beer,      volume: 330, abv: 4.6,  calories: 131, iconName: "mug.fill"),
         DrinkTemplate(name: "San Miguel Especial",                category: .beer,      volume: 330, abv: 5.4,  calories: 153, iconName: "mug.fill"),
         DrinkTemplate(name: "Estrella Damm",                      category: .beer,      volume: 330, abv: 5.4,  calories: 153, iconName: "mug.fill"),
-        DrinkTemplate(name: "Tyskie Gronie",                      category: .beer,      volume: 500, abv: 5.5,  calories: 236, iconName: "mug.fill"),
+        DrinkTemplate(name: "Tyskie Gronie",                      category: .beer,      volume: 500, abv: 5.2,  calories: 223, iconName: "mug.fill"),
         DrinkTemplate(name: "Żywiec",                             category: .beer,      volume: 500, abv: 5.6,  calories: 241, iconName: "mug.fill"),
         DrinkTemplate(name: "Efes Pilsener",                      category: .beer,      volume: 330, abv: 5.0,  calories: 142, iconName: "mug.fill"),
-        DrinkTemplate(name: "Mythos",                             category: .beer,      volume: 330, abv: 5.0,  calories: 142, iconName: "mug.fill"),
+        DrinkTemplate(name: "Mythos",                             category: .beer,      volume: 330, abv: 4.7,  calories: 133, iconName: "mug.fill"),
         DrinkTemplate(name: "Stiegl Goldbräu",                    category: .beer,      volume: 500, abv: 5.0,  calories: 215, iconName: "mug.fill"),
         DrinkTemplate(name: "Gösser Märzen",                      category: .beer,      volume: 500, abv: 5.2,  calories: 223, iconName: "mug.fill"),
 
@@ -842,7 +842,7 @@ enum DrinkDatabase {
         // MARK: Rum (40 ml)
         DrinkTemplate(name: "Pott Rum 40%",                       category: .spirits,   volume: 40,  abv: 40.0, calories: 88,  iconName: "flame.fill"),
         DrinkTemplate(name: "Pott Rum 54%",                       category: .spirits,   volume: 40,  abv: 54.0, calories: 119, iconName: "flame.fill"),
-        DrinkTemplate(name: "Bumbu The Original",                 category: .spirits,   volume: 40,  abv: 40.0, calories: 88,  iconName: "flame.fill"),
+        DrinkTemplate(name: "Bumbu The Original",                 category: .spirits,   volume: 40,  abv: 35.0, calories: 77,  iconName: "flame.fill"),
         DrinkTemplate(name: "Sailor Jerry Spiced Rum",            category: .spirits,   volume: 40,  abv: 40.0, calories: 88,  iconName: "flame.fill"),
         DrinkTemplate(name: "Myers's Rum Original Dark",          category: .spirits,   volume: 40,  abv: 40.0, calories: 88,  iconName: "flame.fill"),
         DrinkTemplate(name: "Brugal Añejo",                       category: .spirits,   volume: 40,  abv: 38.0, calories: 83,  iconName: "flame.fill"),
