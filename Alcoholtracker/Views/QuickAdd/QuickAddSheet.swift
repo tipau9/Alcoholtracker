@@ -41,7 +41,8 @@ struct QuickAddSheet: View {
     // Handed from one sheet to the next in its onDismiss, so a sheet is never
     // presented while the previous one is still animating away.
     @State private var scannedBarcode: String? = nil
-    @State private var scannedTemplate: DrinkTemplate? = nil
+    @State private var pendingAmountTemplate: DrinkTemplate? = nil
+    @State private var customEntryName = ""
     @State private var activeTab: QATab = .drinks
 
     @Query(sort: [SortDescriptor(\CustomMix.createdAt, order: .reverse)])
@@ -82,14 +83,25 @@ struct QuickAddSheet: View {
         return Array(sorted.prefix(6))
     }
 
-    // PERF: capped at 50, uses debouncedQuery so we don't recompute on every keystroke
+    // PERF: capped at 50, uses debouncedQuery so we don't recompute on every keystroke.
+    // Case, accents and ß/ss do not matter ("weissbier" finds "Weißbier"); from
+    // three letters on the category counts too ("Bier" finds "Augustiner Helles").
     private var searchResults: [DrinkTemplate] {
         guard !debouncedQuery.isEmpty else { return [] }
-        let lower = debouncedQuery.lowercased()
+        let query = Self.searchKey(debouncedQuery)
+        let byCategory = query.count >= 3
         return Array(allTemplates
             .lazy
-            .filter { $0.name.localizedStandardContains(lower) }
+            .filter {
+                Self.searchKey($0.name).contains(query)
+                    || (byCategory && Self.searchKey($0.category.localizedName).contains(query))
+            }
             .prefix(50))
+    }
+
+    private static func searchKey(_ text: String) -> String {
+        text.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: germanLocale)
+            .replacingOccurrences(of: "ß", with: "ss")
     }
 
     var body: some View {
@@ -166,8 +178,7 @@ struct QuickAddSheet: View {
                                         QAFavouritesSection(
                                             templates: favourites,
                                             profile: profile,
-                                            onAdd: { amountTemplate = $0 },
-                                            onLongPress: { amountTemplate = $0 }
+                                            onAdd: { amountTemplate = $0 }
                                         )
                                         .padding(.horizontal, 16)
                                         .padding(.top, 20)
@@ -188,8 +199,7 @@ struct QuickAddSheet: View {
                                                     category: cat,
                                                     templates: items,
                                                     profile: profile,
-                                                    onAdd: { amountTemplate = $0 },
-                                                    onLongPress: { amountTemplate = $0 }
+                                                    onAdd: { amountTemplate = $0 }
                                                 )
                                                 .padding(.horizontal, 16)
                                                 .padding(.top, 20)
@@ -202,8 +212,10 @@ struct QuickAddSheet: View {
                                         query: debouncedQuery,
                                         profile: profile,
                                         onAdd: { amountTemplate = $0 },
-                                        onLongPress: { amountTemplate = $0 },
-                                        onCustom: { showCustomEntry = true }
+                                        onCustom: {
+                                            customEntryName = debouncedQuery
+                                            showCustomEntry = true
+                                        }
                                     )
                                     .padding(.horizontal, 16)
                                     .padding(.top, 16)
@@ -228,7 +240,10 @@ struct QuickAddSheet: View {
 
                         if showBottomBar {
                             QABottomBar(
-                                onCustomBrand:  { showCustomEntry = true },
+                                onCustomBrand:  {
+                                    customEntryName = ""
+                                    showCustomEntry = true
+                                },
                                 onQuickMix:     { showQuickMix = true },
                                 onMixCreator:   { showMixCreator = true },
                                 onBottleMode:   { showBottleMode = true },
@@ -300,12 +315,12 @@ struct QuickAddSheet: View {
                 dismiss()
             }
         }
-        .sheet(isPresented: $showCustomEntry) {
-            CustomBrandSheet(profile: profile) { name, volume, abv in
+        .sheet(isPresented: $showCustomEntry, onDismiss: presentPendingAmount) {
+            CustomBrandSheet(initialName: customEntryName) { name, volume, abv, category in
                 let cal = Int(volume * abv / 100.0 * 0.789 * 7.1)
                 let template = DrinkTemplate(
                     name: name,
-                    category: .other,
+                    category: category,
                     volume: volume,
                     abv: abv,
                     calories: cal,
@@ -313,7 +328,7 @@ struct QuickAddSheet: View {
                 )
                 context.insert(template)
                 context.saveLogged()
-                pick(template)
+                pendingAmountTemplate = template
             }
         }
         .sheet(item: $amountTemplate) { template in
@@ -334,13 +349,7 @@ struct QuickAddSheet: View {
         .sheet(isPresented: Binding(
             get: { barcodeCandidate != nil },
             set: { if !$0 { barcodeCandidate = nil } }
-        ), onDismiss: {
-            // Product confirmed: now how much of it is drunk.
-            if let template = scannedTemplate {
-                scannedTemplate = nil
-                amountTemplate = template
-            }
-        }) {
+        ), onDismiss: presentPendingAmount) {
             if let candidate = barcodeCandidate {
                 BarcodeCandidateSheet(candidate: candidate) { name, vol, abv, category in
                     let safeVolume = BarcodeService.sanitizedVolumeML(vol)
@@ -369,7 +378,7 @@ struct QuickAddSheet: View {
                             barcode:  capturedBarcode
                         )
                     }
-                    scannedTemplate = template
+                    pendingAmountTemplate = template
                     barcodeCandidate = nil
                 }
             }
@@ -384,10 +393,12 @@ struct QuickAddSheet: View {
         }
     }
 
-    private func pick(_ template: DrinkTemplate) {
-        let drink = Drink.from(template: template)
-        onAdd(drink)
-        dismiss()
+    // Product confirmed (barcode or own brand): now how much of it is drunk
+    // and since when. Runs in the product sheet's onDismiss.
+    private func presentPendingAmount() {
+        guard let template = pendingAmountTemplate else { return }
+        pendingAmountTemplate = nil
+        amountTemplate = template
     }
 
     private func localBarcodeTemplate(_ barcode: String) -> DrinkTemplate? {
@@ -459,7 +470,7 @@ struct QuickAddSheet: View {
     let profile = try? controller.container.mainContext.fetch(
         FetchDescriptor<UserProfile>()
     ).first
-    return CustomBrandSheet(profile: profile) { _, _, _ in }
+    return CustomBrandSheet(initialName: "") { _, _, _, _ in }
         .modelContainer(controller.container)
         .preferredColorScheme(.dark)
 }

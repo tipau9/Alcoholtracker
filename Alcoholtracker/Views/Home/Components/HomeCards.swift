@@ -141,15 +141,6 @@ struct WeeklyLimitCard: View {
     }
 }
 
-// MARK: - Section frame reporting (widget edit mode)
-
-struct SectionFramePreferenceKey: PreferenceKey {
-    static var defaultValue: [String: CGRect] = [:]
-    static func reduce(value: inout [String: CGRect], nextValue: () -> [String: CGRect]) {
-        value.merge(nextValue()) { _, new in new }
-    }
-}
-
 // MARK: - Milestone Card (Fahrbereit-Countdown)
 
 struct MilestoneCard: View {
@@ -231,7 +222,8 @@ struct DayStatsCard: View {
     private var todayDrinks: [Drink] {
         let cal = Calendar.current
         let today = cal.logicalDay(for: Date())
-        return session.drinks.filter { cal.logicalDay(for: $0.timestamp) == today }
+        // Alcoholic only: a water or soft drink is not a "Drink" here.
+        return session.drinks.filter { $0.abv > 0 && cal.logicalDay(for: $0.timestamp) == today }
     }
 
     var body: some View {
@@ -264,7 +256,7 @@ struct DayStatsCard: View {
     }
 
     private func sinceLastText(now: Date) -> String {
-        guard let last = session.drinks.map(\.timestamp).max() else { return "-" }
+        guard let last = session.drinks.filter({ $0.abv > 0 }).map(\.timestamp).max() else { return "-" }
         let minutes = max(0, Int(now.timeIntervalSince(last) / 60))
         if minutes < 60 { return "\(minutes) min" }
         return String(format: "%d:%02d h", minutes / 60, minutes % 60)

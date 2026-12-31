@@ -200,7 +200,6 @@ final class HistorySyncService {
                 p.conservativeSafety = fresh.conservativeSafety
                 p.conservativeEverywhere = fresh.conservativeEverywhere
                 p.homeSectionOrderRaw = fresh.homeSectionOrderRaw
-                p.hideSessionEvents = fresh.hideSessionEvents
             }
             for d in try modelContext.fetch(FetchDescriptor<Drink>()) { modelContext.delete(d) }
             for n in try modelContext.fetch(FetchDescriptor<DayNote>()) { modelContext.delete(n) }
@@ -504,6 +503,7 @@ final class HistorySyncService {
         p.emergencyContactPhone = b.emergencyContactPhone
         p.homeStyleRaw = b.homeStyleRaw
         p.activeWidgetsRaw = b.activeWidgetsRaw
+        p.hideSessionEvents = b.hideSessionEvents
         p.largeText = b.largeText
         p.highContrast = b.highContrast
         p.reducedMotion = b.reducedMotion
@@ -587,6 +587,8 @@ struct ProfileBackup: Codable {
     var emergencyContactPhone: String?
     var homeStyleRaw: String
     var activeWidgetsRaw: String
+    // Part of the widget choice (see UserProfile.activeWidgets); restored with it.
+    var hideSessionEvents: Bool
     var largeText: Bool
     var highContrast: Bool
     var reducedMotion: Bool
@@ -620,6 +622,7 @@ struct ProfileBackup: Codable {
         emergencyContactPhone = p.emergencyContactPhone
         homeStyleRaw = p.homeStyleRaw
         activeWidgetsRaw = p.activeWidgetsRaw
+        hideSessionEvents = p.hideSessionEvents
         largeText = p.largeText
         highContrast = p.highContrast
         reducedMotion = p.reducedMotion
@@ -661,6 +664,7 @@ struct ProfileBackup: Codable {
         emergencyContactPhone = (try? c.decodeIfPresent(String.self, forKey: .emergencyContactPhone)) ?? nil
         homeStyleRaw = d(.homeStyleRaw, "detailed")
         activeWidgetsRaw = d(.activeWidgetsRaw, "")
+        hideSessionEvents = d(.hideSessionEvents, false)
         largeText = d(.largeText, false)
         highContrast = d(.highContrast, false)
         reducedMotion = d(.reducedMotion, false)

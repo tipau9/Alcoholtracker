@@ -79,7 +79,7 @@ struct HomeWidgetGrid: View {
                 InfoWidget(
                     icon: "figure.walk",
                     label: "Drinks heute",
-                    value: "\(session.drinks.count)",
+                    value: "\(session.drinks.filter { $0.abv > 0 }.count)",
                     iconColor: Color.statusGreen
                 )
             }

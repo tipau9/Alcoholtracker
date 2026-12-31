@@ -84,9 +84,14 @@ struct QASearchBar: View {
 // "+x ‰" (how much the drink raises the session's BAC peak) or the peak after
 // it, per the setting. Hidden below 0,005 so water and the like show no badge.
 private func bacContribution(for template: DrinkTemplate, session: BACProjectionInput?) -> Double? {
-    guard let rise = session?.preview(volume: template.volume, abv: template.abv,
+    guard let rise = session?.preview(volume: ServingSizeMemory.startVolume(for: template), abv: template.abv,
                                        category: template.category), rise > 0.005 else { return nil }
     return rise
+}
+
+// The amount the add sheet starts at, so the list says what a tap will offer.
+private func servingLine(_ template: DrinkTemplate) -> String {
+    "\(Int(ServingSizeMemory.startVolume(for: template))) ml · \(String(format: "%.1f", locale: germanLocale, template.abv)) %"
 }
 
 // MARK: - Favourites Grid
@@ -96,7 +101,6 @@ struct QAFavouritesSection: View {
     let templates: [DrinkTemplate]
     let profile: UserProfile?
     let onAdd: (DrinkTemplate) -> Void
-    let onLongPress: (DrinkTemplate) -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -109,8 +113,7 @@ struct QAFavouritesSection: View {
                     QADrinkCard(
                         template: t,
                         contribution: bacContribution(for: t, session: bacSession),
-                        onAdd: { onAdd(t) },
-                        onLongPress: { onLongPress(t) }
+                        onAdd: { onAdd(t) }
                     )
                 }
             }
@@ -123,42 +126,43 @@ struct QADrinkCard: View {
     let template: DrinkTemplate
     let contribution: Double?
     let onAdd: () -> Void
-    let onLongPress: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            DrinkIconView(template: template, size: 22)
-                .font(.system(size: 22, weight: .medium))
-                .foregroundStyle(Color.appAccent)
-                .frame(width: 44, height: 44)
-                .background(Color.appAccent.opacity(0.12))
-                .clipShape(RoundedRectangle(cornerRadius: 12))
+        Button(action: onAdd) {
+            VStack(alignment: .leading, spacing: 10) {
+                DrinkIconView(template: template, size: 22)
+                    .font(.system(size: 22, weight: .medium))
+                    .foregroundStyle(Color.appAccent)
+                    .frame(width: 44, height: 44)
+                    .background(Color.appAccent.opacity(0.12))
+                    .clipShape(RoundedRectangle(cornerRadius: 12))
 
-            Text(template.name)
-                .font(.appBodyBold)
-                .foregroundStyle(Color.appText)
-                .lineLimit(2)
-                .fixedSize(horizontal: false, vertical: true)
+                Text(template.name)
+                    .font(.appBodyBold)
+                    .foregroundStyle(Color.appText)
+                    .lineLimit(2)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
 
-            Text("\(Int(template.volume)) ml · \(String(format: "%.1f", locale: germanLocale, template.abv)) %")
-                .font(.appMicro)
-                .foregroundStyle(Color.appTextDim)
+                Text(servingLine(template))
+                    .font(.appMicro)
+                    .foregroundStyle(Color.appTextDim)
 
-            if let c = contribution {
-                QABACBadge(contribution: c)
+                if let c = contribution {
+                    QABACBadge(contribution: c)
+                }
             }
+            .padding(14)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Color.appCard)
+            .clipShape(RoundedRectangle(cornerRadius: 16))
+            .overlay(
+                RoundedRectangle(cornerRadius: 16)
+                    .strokeBorder(Color.appBorder, lineWidth: 0.5)
+            )
+            .contentShape(RoundedRectangle(cornerRadius: 16))
         }
-        .padding(14)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.appCard)
-        .clipShape(RoundedRectangle(cornerRadius: 16))
-        .overlay(
-            RoundedRectangle(cornerRadius: 16)
-                .strokeBorder(Color.appBorder, lineWidth: 0.5)
-        )
-        .contentShape(RoundedRectangle(cornerRadius: 16))
-        .onTapGesture { onAdd() }
-        .onLongPressGesture(minimumDuration: 0.5, perform: { onLongPress() })
+        .buttonStyle(.pressable)
     }
 }
 
@@ -170,7 +174,6 @@ struct QACategorySection: View {
     let templates: [DrinkTemplate]
     let profile: UserProfile?
     let onAdd: (DrinkTemplate) -> Void
-    let onLongPress: (DrinkTemplate) -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -186,8 +189,7 @@ struct QACategorySection: View {
                     QADrinkRow(
                         template: t,
                         contribution: bacContribution(for: t, session: bacSession),
-                        onAdd: { onAdd(t) },
-                        onLongPress: { onLongPress(t) }
+                        onAdd: { onAdd(t) }
                     )
                     if idx < templates.count - 1 {
                         Divider()
@@ -211,41 +213,41 @@ struct QADrinkRow: View {
     let template: DrinkTemplate
     let contribution: Double?
     let onAdd: () -> Void
-    let onLongPress: () -> Void
 
     var body: some View {
-        HStack(spacing: 12) {
-            DrinkIconView(template: template, size: 15)
-                .font(.system(size: 15, weight: .medium))
-                .foregroundStyle(Color.appAccent)
-                .frame(width: 34, height: 34)
-                .background(Color.appAccent.opacity(0.10))
-                .clipShape(RoundedRectangle(cornerRadius: 10))
+        Button(action: onAdd) {
+            HStack(spacing: 12) {
+                DrinkIconView(template: template, size: 15)
+                    .font(.system(size: 15, weight: .medium))
+                    .foregroundStyle(Color.appAccent)
+                    .frame(width: 34, height: 34)
+                    .background(Color.appAccent.opacity(0.10))
+                    .clipShape(RoundedRectangle(cornerRadius: 10))
 
-            VStack(alignment: .leading, spacing: 2) {
-                Text(template.name)
-                    .font(.appBody)
-                    .foregroundStyle(Color.appText)
-                    .lineLimit(1)
-                Text("\(Int(template.volume)) ml · \(String(format: "%.1f", locale: germanLocale, template.abv)) %")
-                    .font(.appMicro)
-                    .foregroundStyle(Color.appTextDim)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(template.name)
+                        .font(.appBody)
+                        .foregroundStyle(Color.appText)
+                        .lineLimit(1)
+                    Text(servingLine(template))
+                        .font(.appMicro)
+                        .foregroundStyle(Color.appTextDim)
+                }
+
+                Spacer()
+
+                if let c = contribution {
+                    QABACBadge(contribution: c)
+                }
+
+                Image(systemName: "plus.circle")
+                    .font(.system(size: 18, weight: .light))
+                    .foregroundStyle(Color.appAccent)
             }
-
-            Spacer()
-
-            if let c = contribution {
-                QABACBadge(contribution: c)
-            }
-
-            Image(systemName: "plus.circle")
-                .font(.system(size: 18, weight: .light))
-                .foregroundStyle(Color.appAccent)
+            .padding(.vertical, 11)
+            .contentShape(Rectangle())
         }
-        .padding(.vertical, 11)
-        .contentShape(Rectangle())
-        .onTapGesture { onAdd() }
-        .onLongPressGesture(minimumDuration: 0.5, perform: { onLongPress() })
+        .buttonStyle(.pressable)
     }
 }
 
@@ -257,7 +259,6 @@ struct QASearchResults: View {
     let query: String
     let profile: UserProfile?
     let onAdd: (DrinkTemplate) -> Void
-    let onLongPress: (DrinkTemplate) -> Void
     let onCustom: () -> Void
 
     var body: some View {
@@ -285,8 +286,7 @@ struct QASearchResults: View {
                         QADrinkRow(
                             template: t,
                             contribution: bacContribution(for: t, session: bacSession),
-                            onAdd: { onAdd(t) },
-                            onLongPress: { onLongPress(t) }
+                            onAdd: { onAdd(t) }
                         )
                         if idx < templates.count - 1 {
                             Divider()

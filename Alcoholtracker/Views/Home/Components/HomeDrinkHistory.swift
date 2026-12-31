@@ -25,8 +25,10 @@ struct DrinkHistorySection: View {
             HStack {
                 SectionLabel(text: "HEUTE")
                 Spacer()
-                let count = session.drinks.count
-                Text("\(count) Drink\(count == 1 ? "" : "s")")
+                // Water and soft drinks are listed but not counted as drinks.
+                let count = session.drinks.filter { $0.abv > 0 }.count
+                let soft = session.drinks.count - count
+                Text("\(count) Drink\(count == 1 ? "" : "s")\(soft > 0 ? ", \(soft) alkoholfrei" : "")")
                     .font(.appCaption)
                     .foregroundStyle(Color.appTextDim)
             }

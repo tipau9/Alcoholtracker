@@ -105,10 +105,16 @@ struct DetailedHomeView: View {
         .task {
             bacTrend = computeBACTrend()
             sectionOrder = resolvedSectionOrder()
+            hideLoneHangoverTileOnce()
         }
         .onChange(of: session.currentBAC) { _, _ in bacTrend = computeBACTrend() }
         .onChange(of: profile?.homeSectionOrderRaw) { _, _ in
             if !widgetEditMode { sectionOrder = resolvedSectionOrder() }
+        }
+        // Saved on every move, so a reorder survives the app being killed in
+        // the background (onDisappear does not run then).
+        .onChange(of: sectionOrder) { _, _ in
+            if widgetEditMode { persistWidgetOrder() }
         }
         .onDisappear {
             persistWidgetEditIfNeeded()
@@ -220,7 +226,7 @@ struct DetailedHomeView: View {
     // hardcoded conditions).
     private func sectionHasContent(_ id: String) -> Bool {
         switch id {
-        case WidgetType.sessionEvents.rawValue: return !session.drinks.isEmpty
+        case WidgetType.sessionEvents.rawValue: return session.drinks.contains { $0.abv > 0 }
         case WidgetType.bacCurve.rawValue:     return session.bacCurve.count > 1
         case WidgetType.favStrip.rawValue:     return !favourites.isEmpty
         case WidgetType.drinkHistory.rawValue: return !session.drinks.isEmpty
@@ -293,10 +299,10 @@ struct DetailedHomeView: View {
             FavouritesStrip(
                 templates: favourites,
                 onAdd: { template in
-                    // Honor the user's remembered serving size for this drink.
+                    // Remembered size, else one serving (never a whole bottle).
                     let drink = Drink.from(
                         template: template,
-                        volume: ServingSizeMemory.volume(for: template.id))
+                        volume: ServingSizeMemory.startVolume(for: template))
                     if session.addDrink(drink) { pingCity(drink) }
                 },
                 onLongPress: onLongPressFavourite
@@ -333,6 +339,20 @@ struct DetailedHomeView: View {
             order.insert(id, at: position)
         }
         return order
+    }
+
+    /// The hangover tile used to show only inside the block of the four other
+    /// tiles. Whoever had switched those four off saw no tiles at all; now that
+    /// it is a tile of its own, it must not pop up alone after the update.
+    private func hideLoneHangoverTileOnce() {
+        let key = "home.hangoverTileStandalone_v1"
+        guard let profile, !UserDefaults.standard.bool(forKey: key) else { return }
+        UserDefaults.standard.set(true, forKey: key)
+        let active = profile.activeWidgets
+        let oldTiles: [WidgetType] = [.timeToLimit, .water, .calories, .drinkCount]
+        guard active.contains(.hangover), !active.contains(where: oldTiles.contains) else { return }
+        profile.activeWidgets = active.filter { $0 != .hangover }
+        modelContext.saveLogged()
     }
 
     private func enterWidgetEdit() {

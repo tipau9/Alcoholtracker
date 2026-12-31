@@ -44,3 +44,24 @@ customisable at all; full-size sections dragged without auto-scroll; swiping the
   of the whole package, unless a size for it is remembered.
 - Each sheet is presented from the previous one's onDismiss (no presentation
   while a dismissal is in progress).
+
+## 4. Follow-up batch (user: "fix das alles", bottom bar excluded)
+
+- One start amount everywhere (`ServingSizeMemory.startVolume`): remembered
+  size, else the nominal volume, except spirits/liqueur, wine/fortified and
+  sparkling bottles larger than two servings (start at 40 / 200 / 100 ml).
+  Used by the amount sheet, the add list (amount line and BAC badge) and a
+  tap on a Home favourite (how favourites are operated stays unchanged).
+- Amount sheet: "Hinzufügen" and the BAC preview pinned at the bottom (above
+  the keyboard while typing); "Fertig" next to the ml field while the number
+  pad is up; scrolling dismisses the keyboard.
+- Own brand: category selectable, "PACKUNG", "Weiter", then the amount sheet
+  like a scanned product; name prefilled from the search text.
+- Search ignores case, accents and ß/ss; from three letters it also matches
+  the category name.
+- Add list rows and favourite cards are buttons (press effect, haptic,
+  VoiceOver); the long press did the same as a tap and is gone.
+- Home counts only alcoholic drinks ("Drinks heute" tile, day stats incl.
+  "Letzter Drink", history header with "N alkoholfrei"); the event cards
+  appear with the first alcoholic drink.
+- The bottom bar of the add sheet stays as it is (user checked it).

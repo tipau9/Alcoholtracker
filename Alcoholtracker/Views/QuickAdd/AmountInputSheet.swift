@@ -1,8 +1,8 @@
 import SwiftUI
 
 // MARK: - AmountInputSheet
-// Long-press sheet for adjusting drink volume before adding.
-// Shows category-appropriate serving size presets above a continuous slider.
+// Chooses how much of a drink, when it started and how long it takes.
+// Category serving presets above a slider; "Hinzufügen" is pinned at the bottom.
 
 struct AmountInputSheet: View {
 
@@ -16,6 +16,7 @@ struct AmountInputSheet: View {
     @State private var selectedPresetID: UUID? = nil
     @State private var startTime = Date()
     @State private var durationMinutes: Double = 0
+    @FocusState private var volumeFocused: Bool
 
     private let presets: [ServingSize]
     private let sliderRange: ClosedRange<Double>
@@ -36,19 +37,8 @@ struct AmountInputSheet: View {
         case .cocktail, .other:              baseRange = 50...600
         }
 
-        // Start from the user's last chosen size for this drink (so "Dose", "Flasche
-        // 0,5 L", ... is remembered), falling back to the template's nominal volume.
-        // A bottle of spirits or wine (e.g. a scanned 0,7 l vodka) is a package,
-        // not a serving: it starts at one glass instead.
-        let serving: Double?
-        switch template.category {
-        case .spirits, .liqueur:       serving = 40
-        case .wine, .fortified:        serving = 200
-        case .sparkling:               serving = 100
-        default:                       serving = nil
-        }
-        let nominal = serving.map { template.volume > 2 * $0 ? $0 : template.volume } ?? template.volume
-        let preferred = ServingSizeMemory.volume(for: template.id) ?? nominal
+        // Remembered size, else one serving (see ServingSizeMemory.startVolume).
+        let preferred = ServingSizeMemory.startVolume(for: template)
         let largestPreset = self.presets.map(\.volumeML).max() ?? 0
         let upperBound = max(baseRange.upperBound, preferred, template.volume, largestPreset, 5000)
         let range = baseRange.lowerBound...upperBound
@@ -181,6 +171,7 @@ struct AmountInputSheet: View {
                             HStack(alignment: .lastTextBaseline, spacing: 4) {
                                 TextField("0", text: $volumeText)
                                     .keyboardType(.numberPad)
+                                    .focused($volumeFocused)
                                     .font(.system(size: 48, weight: .light, design: .serif))
                                     .foregroundStyle(Color.appText)
                                     .monospacedDigit()
@@ -200,7 +191,12 @@ struct AmountInputSheet: View {
                                     .foregroundStyle(Color.appTextDim)
                                     .padding(.bottom, 4)
                                 Spacer()
-                                if selectedPresetID == nil {
+                                // The number pad has no return key.
+                                if volumeFocused {
+                                    Button("Fertig") { volumeFocused = false }
+                                        .font(.appCaptionBold)
+                                        .foregroundStyle(Color.appAccent)
+                                } else if selectedPresetID == nil {
                                     Text("Eigene Menge")
                                         .scaledFont(size: 10, weight: .medium)
                                         .tracking(1)
@@ -267,15 +263,21 @@ struct AmountInputSheet: View {
                                 .foregroundStyle(Color.appTextMuted)
                         }
 
-                        // BAC preview
+                    }
+                    .padding(.horizontal, 20)
+                    .padding(.top, 16)
+                    .padding(.bottom, 24)
+                }
+                .scrollDismissesKeyboard(.interactively)
+                // Always reachable: pick a size, then add, without scrolling past
+                // the time wheel. Rides above the keyboard while typing.
+                .safeAreaInset(edge: .bottom) {
+                    VStack(spacing: 10) {
                         if let bac = bacContribution {
-                            HStack(spacing: 12) {
+                            HStack(spacing: 8) {
                                 Image(systemName: "gauge.with.dots.needle.33percent")
-                                    .font(.system(size: 16, weight: .medium))
+                                    .font(.system(size: 14, weight: .medium))
                                     .foregroundStyle(Color.appAccent)
-                                    .frame(width: 32, height: 32)
-                                    .background(Color.appAccent.opacity(0.10))
-                                    .clipShape(RoundedRectangle(cornerRadius: 9))
                                 Text(BACProjectionInput.previewLabel)
                                     .font(.appCaption)
                                     .foregroundStyle(Color.appTextDim)
@@ -285,15 +287,7 @@ struct AmountInputSheet: View {
                                     .foregroundStyle(Color.statusOrange)
                                     .contentTransition(.numericText())
                             }
-                            .padding(14)
-                            .background(Color.appCard)
-                            .clipShape(RoundedRectangle(cornerRadius: 12))
-                            .overlay(
-                                RoundedRectangle(cornerRadius: 12)
-                                    .strokeBorder(Color.appBorder, lineWidth: 0.5)
-                            )
                         }
-
                         PrimaryButton(
                             title: "Hinzufügen",
                             icon: "plus",
@@ -306,12 +300,14 @@ struct AmountInputSheet: View {
                             onAdd(drink)
                             dismiss()
                         }
-
-                        Color.clear.frame(height: 4)
                     }
                     .padding(.horizontal, 20)
-                    .padding(.top, 16)
-                    .padding(.bottom, 24)
+                    .padding(.top, 12)
+                    .padding(.bottom, 8)
+                    .background(Color.appBackground)
+                    .overlay(alignment: .top) {
+                        Divider().background(Color.appBorder)
+                    }
                 }
             }
         }

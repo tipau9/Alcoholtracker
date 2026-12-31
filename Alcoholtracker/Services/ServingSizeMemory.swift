@@ -29,4 +29,20 @@ enum ServingSizeMemory {
         s[templateID.uuidString] = volume
         storage = s
     }
+
+    /// Where the amount sheet starts, what the add list shows and what one tap
+    /// on a Home favourite logs: the remembered size, else the template's
+    /// nominal volume. A bottle of spirits or wine (e.g. a scanned 0,7 l vodka)
+    /// is a package, not a serving: it starts at one glass instead.
+    static func startVolume(for template: DrinkTemplate) -> Double {
+        if let remembered = volume(for: template.id) { return remembered }
+        let serving: Double
+        switch template.category {
+        case .spirits, .liqueur: serving = 40
+        case .wine, .fortified:  serving = 200
+        case .sparkling:         serving = 100
+        default:                 return template.volume
+        }
+        return template.volume > 2 * serving ? serving : template.volume
+    }
 }

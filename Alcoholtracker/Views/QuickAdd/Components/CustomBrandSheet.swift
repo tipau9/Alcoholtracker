@@ -1,21 +1,28 @@
 import SwiftUI
 import SwiftData
 
-// Split out of QuickAddSheet.swift unchanged; only `private` on the
-// top-level declarations other files need was dropped.
-
 // MARK: - Custom Brand Sheet
+//
+// A product that is in no list: name, category, package size and ABV. Like a
+// scanned product, how much is drunk (and since when) is chosen afterwards in
+// the amount sheet.
 
 struct CustomBrandSheet: View {
 
-    let profile: UserProfile?
-    let onSave: (String, Double, Double) -> Void
+    let onSave: (String, Double, Double, DrinkCategory) -> Void
 
     @Environment(\.dismiss) private var dismiss
 
-    @State private var name = ""
+    @State private var name: String
     @State private var volumeText = "330"
     @State private var abvText = "5,0"
+    @State private var category: DrinkCategory = .beer
+
+    /// `initialName`: the search text when "Als eigene Marke erfassen" was tapped.
+    init(initialName: String, onSave: @escaping (String, Double, Double, DrinkCategory) -> Void) {
+        self.onSave = onSave
+        _name = State(initialValue: initialName)
+    }
 
     private var volume: Double {
         Double(volumeText.replacingOccurrences(of: ",", with: ".")) ?? 0
@@ -26,13 +33,6 @@ struct CustomBrandSheet: View {
 
     private var isValid: Bool {
         !name.trimmingCharacters(in: .whitespaces).isEmpty && volume > 0 && abv > 0 && abv <= 96
-    }
-
-    @Environment(\.bacSession) private var bacSession
-
-    // Peak after this drink or how much it adds, per the setting.
-    private var bacPreview: Double? {
-        bacSession?.preview(volume: volume, abv: abv, category: .other)
     }
 
     var body: some View {
@@ -56,9 +56,11 @@ struct CustomBrandSheet: View {
                             isNumeric: false
                         )
 
+                        BCCategoryRow(category: $category)
+
                         HStack(spacing: 12) {
                             QAFormField(
-                                label: "MENGE",
+                                label: "PACKUNG",
                                 placeholder: "330",
                                 text: $volumeText,
                                 suffix: "ml",
@@ -73,18 +75,19 @@ struct CustomBrandSheet: View {
                             )
                         }
 
-                        if let bac = bacPreview {
-                            QABACPreviewRow(contribution: bac)
-                        }
+                        Text("Inhalt der ganzen Flasche oder Dose. Wie viel du trinkst, wählst du gleich danach.")
+                            .font(.appMicro)
+                            .foregroundStyle(Color.appTextMuted)
+                            .frame(maxWidth: .infinity, alignment: .leading)
 
                         PrimaryButton(
-                            title: "Hinzufügen",
-                            icon: "plus",
+                            title: "Weiter",
+                            icon: "arrow.right",
                             isDisabled: !isValid
                         ) {
                             onSave(
                                 name.trimmingCharacters(in: .whitespaces),
-                                volume, abv
+                                volume, abv, category
                             )
                             dismiss()
                         }
@@ -137,41 +140,7 @@ struct QAFormField: View {
     }
 }
 
-// MARK: - BAC Preview Row
-
-struct QABACPreviewRow: View {
-    let contribution: Double
-
-    var body: some View {
-        HStack(spacing: 12) {
-            Image(systemName: "gauge.with.dots.needle.33percent")
-                .font(.system(size: 16, weight: .medium))
-                .foregroundStyle(Color.appAccent)
-                .frame(width: 32, height: 32)
-                .background(Color.appAccent.opacity(0.10))
-                .clipShape(RoundedRectangle(cornerRadius: 9))
-
-            Text(BACProjectionInput.previewLabel)
-                .font(.appCaption)
-                .foregroundStyle(Color.appTextDim)
-
-            Spacer()
-
-            Text(BACProjectionInput.previewText(contribution))
-                .font(.appCaptionBold)
-                .foregroundStyle(Color.statusOrange)
-        }
-        .padding(14)
-        .background(Color.appCard)
-        .clipShape(RoundedRectangle(cornerRadius: 12))
-        .overlay(
-            RoundedRectangle(cornerRadius: 12)
-                .strokeBorder(Color.appBorder, lineWidth: 0.5)
-        )
-    }
-}
-
-// MARK: - Category picker row (barcode candidate)
+// MARK: - Category picker row (barcode candidate, own brand)
 
 struct BCCategoryRow: View {
     @Binding var category: DrinkCategory

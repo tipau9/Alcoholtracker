@@ -168,7 +168,8 @@ enum RuntimeSelfCheck {
         //     were drawn before (stomach + event cards on top, even above a
         //     tile block the user moved up), the rest keeps the user's order,
         //     unknown ids are dropped.
-        let merged = DetailedHomeView.mergedOrder(stored: ["grid", "bacCurve", "gone", "milestone"])
+        let merged = DetailedHomeView.mergedOrder(
+            stored: ["grid", "bacCurve", "gone", "milestone", "hydration", "dayStats", "favStrip", "drinkHistory", "safetyActions"])
         checkInt("homeOrder_newBeforeCurve",
                  Array(merged.prefix(4)) == ["stomachStatus", "sessionEvents", "grid", "bacCurve"] ? 1 : 0, 1)
         checkInt("homeOrder_complete",
