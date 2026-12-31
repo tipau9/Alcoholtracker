@@ -211,6 +211,19 @@ enum RuntimeSelfCheck {
         checkInt("bottle_knownPackage", Int(DrinkCategory.spirits.defaultBottleSize(nominal: 40, extra: [500])), 500)
         checkInt("bottle_portionIsNoBottle", Int(DrinkCategory.liqueur.defaultBottleSize(nominal: 20, extra: [20, 500])), 500)
 
+        // 7f) Templates store their search key and packages: search folds case,
+        //     accents and ß; a malformed package part is skipped, not guessed.
+        checkInt("tpl_searchKeyFolds", DrinkTemplate.searchKey("Weißbier Jäger") == "weissbier jager" ? 1 : 0, 1)
+        let pkgTemplate = DrinkTemplate(name: "Kölsch", category: .beer, volume: 440, abv: 4.8, calories: 0)
+        checkInt("tpl_initSetsKey", pkgTemplate.searchKey == "kolsch" ? 1 : 0, 1)
+        pkgTemplate.packagesRaw = DrinkTemplate.packagesRaw([("Dose", 440), ("Flasche", 330)])
+        checkInt("tpl_packagesRoundTrip", pkgTemplate.packageVolumes == [440, 330] ? 1 : 0, 1)
+        checkInt("tpl_packagesLabel", pkgTemplate.packages.first?.label == "Dose" ? 1 : 0, 1)
+        pkgTemplate.packagesRaw = "Dose:abc|:330|Flasche:500"
+        checkInt("tpl_packagesMalformed", pkgTemplate.packageVolumes == [500] ? 1 : 0, 1)
+        pkgTemplate.searchKey = ""
+        checkInt("tpl_matchKeyFallback", pkgTemplate.matchKey == "kolsch" ? 1 : 0, 1)
+
         // 8) Sobriety projection. Query from just after the absorption window, when
         //    BAC is near its peak: at the drink timestamp itself BAC is still ~0
         //    (nothing absorbed yet), so a from-timestamp query correctly returns 0.

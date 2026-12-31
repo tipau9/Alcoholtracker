@@ -68,7 +68,7 @@ struct AmountInputSheet: View {
         }
         // The packages the catalog knows for this drink (Guinness: 0,44 l can,
         // 0,33 l bottle), then its own volume, named after its icon.
-        var packages = DrinkDatabase.packageSizes[template.name] ?? []
+        var packages = template.packages
         if template.category.isPackageSize(template.volume) {
             packages.append((template.iconName == "cylinder.fill" ? "Dose" : "Flasche", template.volume))
         }

@@ -41,8 +41,8 @@ struct QuickMixSheet: View {
         }
         guard !spiritSearch.trimmingCharacters(in: .whitespaces).isEmpty else { return base }
         // Same matching as the main search: "jager" finds "Jägermeister".
-        let q = QuickAddSheet.searchKey(spiritSearch)
-        return base.filter { QuickAddSheet.searchKey($0.name).contains(q) }
+        let q = DrinkTemplate.searchKey(spiritSearch)
+        return base.filter { $0.matchKey.contains(q) }
     }
 
     private var visibleMixers: [Mixer] {

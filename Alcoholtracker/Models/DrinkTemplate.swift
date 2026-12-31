@@ -97,7 +97,7 @@ enum DrinkCategory: String, Codable, CaseIterable {
     }
 
     /// Bottle mode's sizes: the usual ones plus the drink's own package and the
-    /// ones it is known to be sold in (`extra`, from DrinkDatabase.packageSizes).
+    /// ones it is known to be sold in (`extra`, the template's packages).
     /// A 20 ml Underberg is a portion, not a bottle to pour from: sizes under
     /// 100 ml never become one (bottle mode would log a fraction of the drink).
     func bottleSizes(nominal: Double, extra: [Double] = []) -> [(label: String, volumeML: Double)] {
@@ -267,6 +267,11 @@ final class DrinkTemplate {
     var isCustom: Bool
     var usageCount: Int
     var barcode: String = "" // EAN/UPC barcode; empty = no barcode
+    // Folded name the search compares against (set in init; rows from before
+    // it existed are filled in by DrinkDatabase's seeding).
+    var searchKey: String = ""
+    // Packages the drink is sold in, "Dose:440|Flasche:330"; from the catalog.
+    var packagesRaw: String = ""
 
     var category: DrinkCategory {
         get { DrinkCategory(rawValue: categoryRaw) ?? .other }
@@ -291,7 +296,37 @@ final class DrinkTemplate {
         self.iconName = iconName ?? category.symbolName
         self.isCustom = isCustom
         self.usageCount = 0
+        self.searchKey = Self.searchKey(name)
     }
+}
+
+// MARK: - Search key and packages
+
+extension DrinkTemplate {
+    /// Case, accents and ß/ss do not matter: "weissbier" finds "Weißbier".
+    static func searchKey(_ text: String) -> String {
+        text.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: germanLocale)
+            .replacingOccurrences(of: "ß", with: "ss")
+    }
+
+    /// The stored key, or the name folded on the spot for a row seeding has
+    /// not reached yet.
+    var matchKey: String { searchKey.isEmpty ? Self.searchKey(name) : searchKey }
+
+    static func packagesRaw(_ packages: [(label: String, ml: Double)]) -> String {
+        packages.map { "\($0.label):\($0.ml)" }.joined(separator: "|")
+    }
+
+    /// Parsed `packagesRaw`; a part without a label or a number is skipped.
+    var packages: [(label: String, ml: Double)] {
+        packagesRaw.split(separator: "|").compactMap { part in
+            let fields = part.split(separator: ":", omittingEmptySubsequences: false)
+            guard fields.count == 2, !fields[0].isEmpty, let ml = Double(fields[1]) else { return nil }
+            return (String(fields[0]), ml)
+        }
+    }
+
+    var packageVolumes: [Double] { packages.map(\.ml) }
 }
 
 // MARK: - Favourites

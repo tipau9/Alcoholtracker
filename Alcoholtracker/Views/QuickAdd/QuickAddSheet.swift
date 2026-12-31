@@ -77,21 +77,16 @@ struct QuickAddSheet: View {
     // three letters on the category counts too ("Bier" finds "Augustiner Helles").
     private var searchResults: [DrinkTemplate] {
         guard !debouncedQuery.isEmpty else { return [] }
-        let query = Self.searchKey(debouncedQuery)
+        let query = DrinkTemplate.searchKey(debouncedQuery)
         // Name hits first: a category hit ("Bier" for every beer) must not push
         // "Frei-Bier Alkoholfrei" out of the 50.
-        let byName = allTemplates.lazy.filter { Self.searchKey($0.name).contains(query) }
+        let byName = allTemplates.lazy.filter { $0.matchKey.contains(query) }
         guard query.count >= 3 else { return Array(byName.prefix(50)) }
         let byCategory = allTemplates.lazy.filter {
-            !Self.searchKey($0.name).contains(query)
-                && Self.searchKey($0.category.localizedName).contains(query)
+            !$0.matchKey.contains(query)
+                && DrinkTemplate.searchKey($0.category.localizedName).contains(query)
         }
         return Array((Array(byName.prefix(50)) + byCategory.prefix(50)).prefix(50))
-    }
-
-    static func searchKey(_ text: String) -> String {
-        text.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: germanLocale)
-            .replacingOccurrences(of: "ß", with: "ss")
     }
 
     var body: some View {
