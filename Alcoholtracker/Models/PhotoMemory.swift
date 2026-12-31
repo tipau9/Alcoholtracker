@@ -12,7 +12,7 @@ final class PhotoMemory {
     var bacAtTime: Double?     // BAC (‰) at moment of capture; nil for non-jam photos
     /// Account (Supabase user id) whose key encrypts the file; nil = taken
     /// signed out or before encryption, a plain JPEG until it is adopted.
-    var ownerID: String?
+    var ownerID: String? = nil
 
     init(filename: String, caption: String? = nil, bacAtTime: Double? = nil, ownerID: String? = nil) {
         self.id = UUID()
