@@ -368,7 +368,7 @@ enum DrinkDatabase {
         DrinkTemplate(name: "Jack Daniel's Cola",           category: .mixed, volume: 330, abv: 10.0, calories: 220, iconName: "cylinder.fill"),
         DrinkTemplate(name: "Wodka Energy Dose",            category: .mixed, volume: 250, abv: 7.0,  calories: 150, iconName: "cylinder.fill"),
         DrinkTemplate(name: "Smirnoff Ice Cranberry",       category: .mixed, volume: 330, abv: 4.0,  calories: 165, iconName: "cylinder.fill"),
-        DrinkTemplate(name: "V+ Cola",                      category: .mixed, volume: 330, abv: 10.0, calories: 215, iconName: "cylinder.fill"),
+        DrinkTemplate(name: "V+ Cola",                      category: .mixed, volume: 330, abv: 5.0, calories: 215, iconName: "cylinder.fill"),
         DrinkTemplate(name: "Berentzen Mix",                category: .mixed, volume: 330, abv: 16.0, calories: 345, iconName: "cylinder.fill"),
         DrinkTemplate(name: "Tequila Sunrise Dose",         category: .mixed, volume: 330, abv: 5.5,  calories: 175, iconName: "cylinder.fill"),
         DrinkTemplate(name: "Schwarze Sau",                 category: .mixed, volume: 330, abv: 17.0, calories: 295, iconName: "cylinder.fill"),
@@ -513,14 +513,14 @@ enum DrinkDatabase {
         DrinkTemplate(name: "Paulaner Weißbier-Zitrone",        category: .mixed, volume: 500, abv: 2.5, calories: 250, iconName: "mug.fill"),
 
         // MARK: Biermischgetränke
-        DrinkTemplate(name: "Veltins V+ Lemon",                 category: .mixed, volume: 330, abv: 2.5, calories: 165, iconName: "cylinder.fill"),
-        DrinkTemplate(name: "Veltins V+ Curuba",                category: .mixed, volume: 330, abv: 2.5, calories: 165, iconName: "cylinder.fill"),
-        DrinkTemplate(name: "Veltins V+ Cola",                  category: .mixed, volume: 330, abv: 2.0, calories: 165, iconName: "cylinder.fill"),
-        DrinkTemplate(name: "Veltins V+ Energy",                category: .mixed, volume: 330, abv: 2.5, calories: 165, iconName: "cylinder.fill"),
-        DrinkTemplate(name: "Veltins V+ Apple",                 category: .mixed, volume: 330, abv: 2.0, calories: 165, iconName: "cylinder.fill"),
-        DrinkTemplate(name: "Veltins V+ Berry-X",               category: .mixed, volume: 330, abv: 2.5, calories: 165, iconName: "cylinder.fill"),
-        DrinkTemplate(name: "Veltins V+ Grapefruit",            category: .mixed, volume: 330, abv: 2.0, calories: 165, iconName: "cylinder.fill"),
-        DrinkTemplate(name: "Veltins V+ Sprizz",                category: .mixed, volume: 330, abv: 2.0, calories: 165, iconName: "cylinder.fill"),
+        DrinkTemplate(name: "Veltins V+ Lemon",                 category: .mixed, volume: 330, abv: 5.0, calories: 165, iconName: "cylinder.fill"),
+        DrinkTemplate(name: "Veltins V+ Curuba",                category: .mixed, volume: 330, abv: 5.0, calories: 165, iconName: "cylinder.fill"),
+        DrinkTemplate(name: "Veltins V+ Cola",                  category: .mixed, volume: 330, abv: 5.0, calories: 165, iconName: "cylinder.fill"),
+        DrinkTemplate(name: "Veltins V+ Energy",                category: .mixed, volume: 330, abv: 5.0, calories: 165, iconName: "cylinder.fill"),
+        DrinkTemplate(name: "Veltins V+ Apple",                 category: .mixed, volume: 330, abv: 5.0, calories: 165, iconName: "cylinder.fill"),
+        DrinkTemplate(name: "Veltins V+ Berry-X",               category: .mixed, volume: 330, abv: 5.0, calories: 165, iconName: "cylinder.fill"),
+        DrinkTemplate(name: "Veltins V+ Grapefruit",            category: .mixed, volume: 330, abv: 5.0, calories: 165, iconName: "cylinder.fill"),
+        DrinkTemplate(name: "Veltins V+ Sprizz",                category: .mixed, volume: 330, abv: 5.0, calories: 165, iconName: "cylinder.fill"),
         DrinkTemplate(name: "Karlsberg Mixery Bier+Cola+X",     category: .mixed, volume: 330, abv: 3.1, calories: 165, iconName: "cylinder.fill"),
         DrinkTemplate(name: "Karlsberg Mixery Bier+Cherry+X",   category: .mixed, volume: 330, abv: 3.1, calories: 165, iconName: "cylinder.fill"),
         DrinkTemplate(name: "Karlsberg Mixery Iced Lemon",      category: .mixed, volume: 330, abv: 5.0, calories: 142, iconName: "cylinder.fill"),
@@ -585,7 +585,7 @@ enum DrinkDatabase {
         DrinkTemplate(name: "Sierra Tequila Margarita Dose",    category: .mixed, volume: 330, abv: 10.0, calories: 214, iconName: "cylinder.fill"),
         DrinkTemplate(name: "Kleiner Feigling Coco Biscuit Dose", category: .mixed, volume: 250, abv: 10.0, calories: 162, iconName: "cylinder.fill"),
         DrinkTemplate(name: "Havana Club Cola Dose",            category: .mixed, volume: 330, abv: 10.0, calories: 214, iconName: "cylinder.fill"),
-        DrinkTemplate(name: "Malibu Pineapple Dose",            category: .mixed, volume: 330, abv: 10.0, calories: 214, iconName: "cylinder.fill"),
+        DrinkTemplate(name: "Malibu Pineapple Dose",            category: .mixed, volume: 250, abv: 10.0, calories: 162, iconName: "cylinder.fill"),
 
         // MARK: Aperitif (50 ml Serving, wineglass.fill)
         DrinkTemplate(name: "Aperol Aperitivo",                 category: .fortified, volume: 50, abv: 11.0, calories: 33,  iconName: "wineglass.fill"),
@@ -801,14 +801,24 @@ enum DrinkDatabase {
             context.insert(template)
         }
         // Values corrected in v7 (the 0,25 l Smirnoff Ice can has 10 %, not the
-        // 4 % of the 0,275 l bottle; Gordon's comes in 0,25 l, Guinness in
-        // 0,44 l cans). Fixed only where an entry still has the old value, so a
+        // 4 % of the 0,275 l bottle; Veltins V+ has 5 %; Gordon's and Malibu
+        // Pineapple come in 0,25 l, Guinness in 0,44 l cans). Fixed only where an entry still has the old value, so a
         // change of the user's own stays.
         let corrected: [String: (volume: Double, abv: Double)] = [
             "Smirnoff Ice Original": (250, 4.0),
             "Smirnoff Ice Tropical": (250, 4.0),
             "Gordon's Gin & Tonic":  (330, 10.0),
             "Guinness Draught":      (500, 4.2),
+            "Malibu Pineapple Dose": (330, 10.0),
+            "V+ Cola":               (330, 10.0),
+            "Veltins V+ Lemon":      (330, 2.5),
+            "Veltins V+ Curuba":     (330, 2.5),
+            "Veltins V+ Cola":       (330, 2.0),
+            "Veltins V+ Energy":     (330, 2.5),
+            "Veltins V+ Apple":      (330, 2.0),
+            "Veltins V+ Berry-X":    (330, 2.5),
+            "Veltins V+ Grapefruit": (330, 2.0),
+            "Veltins V+ Sprizz":     (330, 2.0),
         ]
         let current = Dictionary(uniqueKeysWithValues: defaults.map { ($0.name, $0) })
         for entry in existing where !entry.isCustom {
