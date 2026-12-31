@@ -581,14 +581,18 @@ enum RuntimeSelfCheck {
             checkInt("catalog_validEntries", invalid.count, 0)
             for d in invalid.prefix(5) { print("SELFCHECK INFO catalog_invalid \(d.name)") }
 
-            func catalogStore() -> ModelContext? {
-                (try? ModelContainer(for: DrinkTemplate.self,
-                                     configurations: ModelConfiguration(isStoredInMemoryOnly: true)))?.mainContext
+            // Returns the container, not its mainContext: a context does not keep
+            // its container alive, and inserting into an orphaned one killed the
+            // app before SUMMARY.
+            func catalogStore() -> ModelContainer? {
+                try? ModelContainer(for: DrinkTemplate.self,
+                                    configurations: ModelConfiguration(isStoredInMemoryOnly: true))
             }
             func rows(_ name: String, in ctx: ModelContext) -> [DrinkTemplate] {
                 (try? ctx.fetch(FetchDescriptor<DrinkTemplate>(predicate: #Predicate { $0.name == name }))) ?? []
             }
-            if let ctx = catalogStore() {
+            if let store = catalogStore() {
+                let ctx = store.mainContext
                 DrinkDatabase.run(catalog, in: ctx)
                 checkInt("catalog_seedInsertsAll", (try? ctx.fetchCount(FetchDescriptor<DrinkTemplate>())) ?? -1, drinks.count)
                 DrinkDatabase.run(catalog, in: ctx)
@@ -599,7 +603,8 @@ enum RuntimeSelfCheck {
                 let all = (try? ctx.fetch(FetchDescriptor<DrinkTemplate>())) ?? []
                 checkInt("catalog_searchKeys", all.filter { $0.searchKey != DrinkTemplate.searchKey($0.name) }.count, 0)
             }
-            if let ctx = catalogStore() {
+            if let store = catalogStore() {
+                let ctx = store.mainContext
                 // A custom drink named like a catalog one, an old row without a
                 // search key, and a v7-era Guinness (0,5 l) from the old catalog.
                 ctx.insert(DrinkTemplate(name: "Augustiner Helle", category: .beer, volume: 330,
