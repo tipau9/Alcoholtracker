@@ -8,12 +8,12 @@ import SwiftData
 
 enum DrinkDatabase {
 
-    private static let catalogVersion = 7
+    private static let catalogVersion = 8
     private static let versionKey     = "DrinkDatabaseVersion"
 
     static let defaults: [DrinkTemplate] = bier + wein + sektUndSchaumwein
         + spirituosen + likoere + shots + cocktails + mischgetraenke
-        + cider + likoerweine + neueDrinks + csvSortiment
+        + cider + likoerweine + neueDrinks + csvSortiment + markenErweiterung
 
     // MARK: Bier
 
@@ -778,6 +778,122 @@ enum DrinkDatabase {
         DrinkTemplate(name: "Wasser sprudelnd",             category: .other, volume: 500, abv: 0.0, calories: 0,   iconName: "drop.fill"),
         DrinkTemplate(name: "Orangensaft",                  category: .other, volume: 200, abv: 0.0, calories: 86,  iconName: "cup.and.saucer.fill"),
         DrinkTemplate(name: "Apfelsaft",                    category: .other, volume: 200, abv: 0.0, calories: 96,  iconName: "cup.and.saucer.fill"),
+    ]
+
+    // MARK: Marken-Erweiterung (v8)
+
+    private static let markenErweiterung: [DrinkTemplate] = [
+
+        // MARK: Bier (Deutschland)
+        DrinkTemplate(name: "Augustiner Alkoholfrei",             category: .other,     volume: 500, abv: 0.4,  calories: 115, iconName: "mug.fill"),
+        DrinkTemplate(name: "Augustiner Weißbier",                category: .beer,      volume: 500, abv: 5.4,  calories: 232, iconName: "mug.fill"),
+        DrinkTemplate(name: "Allgäuer Büble Edelbräu",            category: .beer,      volume: 500, abv: 5.5,  calories: 236, iconName: "mug.fill"),
+        DrinkTemplate(name: "Allgäuer Büble Bayrisch Hell",       category: .beer,      volume: 500, abv: 4.7,  calories: 202, iconName: "mug.fill"),
+        DrinkTemplate(name: "Berliner Pilsner",                   category: .beer,      volume: 500, abv: 5.0,  calories: 215, iconName: "mug.fill"),
+        DrinkTemplate(name: "Lübzer Pils",                        category: .beer,      volume: 500, abv: 4.9,  calories: 210, iconName: "mug.fill"),
+        DrinkTemplate(name: "Ur-Krostitzer Pilsner",              category: .beer,      volume: 500, abv: 4.9,  calories: 210, iconName: "mug.fill"),
+        DrinkTemplate(name: "Wernesgrüner Pils Legende",          category: .beer,      volume: 500, abv: 4.9,  calories: 210, iconName: "mug.fill"),
+        DrinkTemplate(name: "Freiberger Pils",                    category: .beer,      volume: 500, abv: 4.9,  calories: 210, iconName: "mug.fill"),
+        DrinkTemplate(name: "5,0 Original Pils",                  category: .beer,      volume: 500, abv: 5.0,  calories: 215, iconName: "cylinder.fill"),
+        DrinkTemplate(name: "Paderborner Pilsener",               category: .beer,      volume: 500, abv: 4.8,  calories: 206, iconName: "mug.fill"),
+        DrinkTemplate(name: "Alpirsbacher Klosterbräu Spezial",   category: .beer,      volume: 500, abv: 5.2,  calories: 223, iconName: "mug.fill"),
+
+        // MARK: Bier (International)
+        DrinkTemplate(name: "Peroni Nastro Azzurro",              category: .beer,      volume: 330, abv: 5.0,  calories: 142, iconName: "mug.fill"),
+        DrinkTemplate(name: "Birra Moretti",                      category: .beer,      volume: 330, abv: 4.6,  calories: 131, iconName: "mug.fill"),
+        DrinkTemplate(name: "San Miguel Especial",                category: .beer,      volume: 330, abv: 5.4,  calories: 153, iconName: "mug.fill"),
+        DrinkTemplate(name: "Estrella Damm",                      category: .beer,      volume: 330, abv: 5.4,  calories: 153, iconName: "mug.fill"),
+        DrinkTemplate(name: "Tyskie Gronie",                      category: .beer,      volume: 500, abv: 5.5,  calories: 236, iconName: "mug.fill"),
+        DrinkTemplate(name: "Żywiec",                             category: .beer,      volume: 500, abv: 5.6,  calories: 241, iconName: "mug.fill"),
+        DrinkTemplate(name: "Efes Pilsener",                      category: .beer,      volume: 330, abv: 5.0,  calories: 142, iconName: "mug.fill"),
+        DrinkTemplate(name: "Mythos",                             category: .beer,      volume: 330, abv: 5.0,  calories: 142, iconName: "mug.fill"),
+        DrinkTemplate(name: "Stiegl Goldbräu",                    category: .beer,      volume: 500, abv: 5.0,  calories: 215, iconName: "mug.fill"),
+        DrinkTemplate(name: "Gösser Märzen",                      category: .beer,      volume: 500, abv: 5.2,  calories: 223, iconName: "mug.fill"),
+
+        // MARK: Sekt, Champagner & Aperitif
+        DrinkTemplate(name: "Freixenet Carta Nevada",             category: .sparkling, volume: 100, abv: 11.5, calories: 80,  iconName: "wineglass.fill"),
+        DrinkTemplate(name: "Freixenet Cordon Negro",             category: .sparkling, volume: 100, abv: 11.5, calories: 80,  iconName: "wineglass.fill"),
+        DrinkTemplate(name: "Fürst von Metternich Riesling Sekt", category: .sparkling, volume: 100, abv: 12.5, calories: 87,  iconName: "wineglass.fill"),
+        DrinkTemplate(name: "Krimskoye Krimsekt",                 category: .sparkling, volume: 100, abv: 12.0, calories: 84,  iconName: "wineglass.fill"),
+        DrinkTemplate(name: "Moët & Chandon Impérial",            category: .sparkling, volume: 100, abv: 12.0, calories: 84,  iconName: "wineglass.fill"),
+        DrinkTemplate(name: "Veuve Clicquot Brut",                category: .sparkling, volume: 100, abv: 12.0, calories: 84,  iconName: "wineglass.fill"),
+        DrinkTemplate(name: "Ruinart Blanc de Blancs",            category: .sparkling, volume: 100, abv: 12.5, calories: 87,  iconName: "wineglass.fill"),
+        DrinkTemplate(name: "Dom Pérignon",                       category: .sparkling, volume: 100, abv: 12.5, calories: 87,  iconName: "wineglass.fill"),
+        DrinkTemplate(name: "Sarti Rosa",                         category: .fortified, volume: 50,  abv: 14.0, calories: 42,  iconName: "wineglass.fill"),
+        DrinkTemplate(name: "St-Germain",                         category: .liqueur,   volume: 20,  abv: 20.0, calories: 25,  iconName: "wineglass.fill"),
+        DrinkTemplate(name: "Italicus Rosolio di Bergamotto",     category: .liqueur,   volume: 50,  abv: 20.0, calories: 60,  iconName: "wineglass.fill"),
+        DrinkTemplate(name: "Belsazar Vermouth Red",              category: .fortified, volume: 75,  abv: 18.0, calories: 81,  iconName: "wineglass.fill"),
+
+        // MARK: Vodka (40 ml)
+        DrinkTemplate(name: "Moskovskaya Vodka",                  category: .spirits,   volume: 40,  abv: 40.0, calories: 88,  iconName: "flame.fill"),
+        DrinkTemplate(name: "Puschkin Vodka",                     category: .spirits,   volume: 40,  abv: 37.5, calories: 82,  iconName: "flame.fill"),
+        DrinkTemplate(name: "Jelzin Vodka",                       category: .spirits,   volume: 40,  abv: 37.5, calories: 82,  iconName: "flame.fill"),
+        DrinkTemplate(name: "Cîroc Vodka",                        category: .spirits,   volume: 40,  abv: 40.0, calories: 88,  iconName: "flame.fill"),
+        DrinkTemplate(name: "Ketel One Vodka",                    category: .spirits,   volume: 40,  abv: 40.0, calories: 88,  iconName: "flame.fill"),
+        DrinkTemplate(name: "Tito's Handmade Vodka",              category: .spirits,   volume: 40,  abv: 40.0, calories: 88,  iconName: "flame.fill"),
+
+        // MARK: Gin (40 ml)
+        DrinkTemplate(name: "Gin Mare",                           category: .spirits,   volume: 40,  abv: 42.7, calories: 94,  iconName: "flame.fill"),
+        DrinkTemplate(name: "Finsbury London Dry Gin",            category: .spirits,   volume: 40,  abv: 37.5, calories: 82,  iconName: "flame.fill"),
+        DrinkTemplate(name: "Needle Blackforest Gin",             category: .spirits,   volume: 40,  abv: 40.0, calories: 88,  iconName: "flame.fill"),
+        DrinkTemplate(name: "Siegfried Rheinland Dry Gin",        category: .spirits,   volume: 40,  abv: 41.0, calories: 90,  iconName: "flame.fill"),
+        DrinkTemplate(name: "Brockmans Gin",                      category: .spirits,   volume: 40,  abv: 40.0, calories: 88,  iconName: "flame.fill"),
+
+        // MARK: Rum (40 ml)
+        DrinkTemplate(name: "Pott Rum 40%",                       category: .spirits,   volume: 40,  abv: 40.0, calories: 88,  iconName: "flame.fill"),
+        DrinkTemplate(name: "Pott Rum 54%",                       category: .spirits,   volume: 40,  abv: 54.0, calories: 119, iconName: "flame.fill"),
+        DrinkTemplate(name: "Bumbu The Original",                 category: .spirits,   volume: 40,  abv: 40.0, calories: 88,  iconName: "flame.fill"),
+        DrinkTemplate(name: "Sailor Jerry Spiced Rum",            category: .spirits,   volume: 40,  abv: 40.0, calories: 88,  iconName: "flame.fill"),
+        DrinkTemplate(name: "Myers's Rum Original Dark",          category: .spirits,   volume: 40,  abv: 40.0, calories: 88,  iconName: "flame.fill"),
+        DrinkTemplate(name: "Brugal Añejo",                       category: .spirits,   volume: 40,  abv: 38.0, calories: 83,  iconName: "flame.fill"),
+        DrinkTemplate(name: "Mount Gay Eclipse",                  category: .spirits,   volume: 40,  abv: 40.0, calories: 88,  iconName: "flame.fill"),
+
+        // MARK: Whisky / Whiskey (40 ml)
+        DrinkTemplate(name: "Ballantine's Finest",                category: .spirits,   volume: 40,  abv: 40.0, calories: 88,  iconName: "flame.fill"),
+        DrinkTemplate(name: "Monkey Shoulder",                    category: .spirits,   volume: 40,  abv: 40.0, calories: 88,  iconName: "flame.fill"),
+        DrinkTemplate(name: "Bushmills Original",                 category: .spirits,   volume: 40,  abv: 40.0, calories: 88,  iconName: "flame.fill"),
+        DrinkTemplate(name: "Woodford Reserve",                   category: .spirits,   volume: 40,  abv: 43.2, calories: 95,  iconName: "flame.fill"),
+        DrinkTemplate(name: "Wild Turkey 101",                    category: .spirits,   volume: 40,  abv: 50.5, calories: 111, iconName: "flame.fill"),
+        DrinkTemplate(name: "Talisker 10 Years",                  category: .spirits,   volume: 40,  abv: 45.8, calories: 101, iconName: "flame.fill"),
+        DrinkTemplate(name: "Ardbeg 10 Years",                    category: .spirits,   volume: 40,  abv: 46.0, calories: 101, iconName: "flame.fill"),
+        DrinkTemplate(name: "Glenmorangie 10 Years",              category: .spirits,   volume: 40,  abv: 40.0, calories: 88,  iconName: "flame.fill"),
+
+        // MARK: Weinbrand / Aquavit / Korn / Ouzo (40 ml)
+        DrinkTemplate(name: "Metaxa 5 Sterne",                    category: .spirits,   volume: 40,  abv: 38.0, calories: 83,  iconName: "flame.fill"),
+        DrinkTemplate(name: "Metaxa 7 Sterne",                    category: .spirits,   volume: 40,  abv: 40.0, calories: 88,  iconName: "flame.fill"),
+        DrinkTemplate(name: "Linie Aquavit",                      category: .spirits,   volume: 40,  abv: 41.5, calories: 91,  iconName: "flame.fill"),
+        DrinkTemplate(name: "Malteserkreuz Aquavit",              category: .spirits,   volume: 40,  abv: 40.0, calories: 88,  iconName: "flame.fill"),
+        DrinkTemplate(name: "Bommerlunder",                       category: .spirits,   volume: 40,  abv: 38.0, calories: 83,  iconName: "flame.fill"),
+        DrinkTemplate(name: "Fürst Bismarck Korn",                category: .spirits,   volume: 40,  abv: 38.0, calories: 83,  iconName: "flame.fill"),
+        DrinkTemplate(name: "Doornkaat",                          category: .spirits,   volume: 40,  abv: 38.0, calories: 83,  iconName: "flame.fill"),
+        DrinkTemplate(name: "Ouzo Plomari",                       category: .spirits,   volume: 40,  abv: 40.0, calories: 88,  iconName: "flame.fill"),
+
+        // MARK: Liköre & Party-Shots
+        DrinkTemplate(name: "Verpoorten Original",                category: .liqueur,   volume: 40,  abv: 20.0, calories: 108, iconName: "wineglass.fill"),
+        DrinkTemplate(name: "XUXU Strawberry",                    category: .liqueur,   volume: 40,  abv: 15.0, calories: 72,  iconName: "wineglass.fill"),
+        DrinkTemplate(name: "Dooley's Original Toffee",           category: .liqueur,   volume: 40,  abv: 17.0, calories: 112, iconName: "wineglass.fill"),
+        DrinkTemplate(name: "Bärenjäger",                         category: .liqueur,   volume: 20,  abv: 35.0, calories: 43,  iconName: "wineglass.fill"),
+        DrinkTemplate(name: "Schierker Feuerstein",               category: .liqueur,   volume: 20,  abv: 35.0, calories: 43,  iconName: "wineglass.fill"),
+        DrinkTemplate(name: "Wurzelpeter",                        category: .liqueur,   volume: 20,  abv: 30.0, calories: 37,  iconName: "wineglass.fill"),
+        DrinkTemplate(name: "Molinari Sambuca Extra",             category: .liqueur,   volume: 20,  abv: 40.0, calories: 50,  iconName: "wineglass.fill"),
+        DrinkTemplate(name: "Amaro Montenegro",                   category: .liqueur,   volume: 40,  abv: 23.0, calories: 57,  iconName: "wineglass.fill"),
+        DrinkTemplate(name: "Kleiner Klopfer",                    category: .shot,      volume: 20,  abv: 16.0, calories: 36,  iconName: "flame.fill"),
+        DrinkTemplate(name: "Ficken Likör",                       category: .shot,      volume: 20,  abv: 15.0, calories: 35,  iconName: "flame.fill"),
+        DrinkTemplate(name: "Passoã",                             category: .liqueur,   volume: 40,  abv: 17.0, calories: 68,  iconName: "wineglass.fill"),
+        DrinkTemplate(name: "Midori",                             category: .liqueur,   volume: 40,  abv: 20.0, calories: 82,  iconName: "wineglass.fill"),
+        DrinkTemplate(name: "Chambord",                           category: .liqueur,   volume: 40,  abv: 16.5, calories: 84,  iconName: "wineglass.fill"),
+        DrinkTemplate(name: "Chartreuse Grün",                    category: .liqueur,   volume: 20,  abv: 55.0, calories: 68,  iconName: "wineglass.fill"),
+        DrinkTemplate(name: "Chartreuse Gelb",                    category: .liqueur,   volume: 20,  abv: 43.0, calories: 54,  iconName: "wineglass.fill"),
+
+        // MARK: Cider, Apfelwein & RTD
+        DrinkTemplate(name: "Bembel-With-Care Apfelwein Pur",     category: .cider,     volume: 500, abv: 6.0,  calories: 258, iconName: "cylinder.fill"),
+        DrinkTemplate(name: "Bembel-With-Care Apfelwein Cola",    category: .cider,     volume: 500, abv: 4.0,  calories: 215, iconName: "cylinder.fill"),
+        DrinkTemplate(name: "Bembel-With-Care Apfelwein Kirsche", category: .cider,     volume: 500, abv: 4.2,  calories: 225, iconName: "cylinder.fill"),
+        DrinkTemplate(name: "Possmann Frankfurter Apfelwein",     category: .cider,     volume: 500, abv: 5.5,  calories: 236, iconName: "mug.fill"),
+        DrinkTemplate(name: "Magners Original",                   category: .cider,     volume: 330, abv: 4.5,  calories: 148, iconName: "mug.fill"),
+        DrinkTemplate(name: "Shatler's Sex on the Beach",         category: .mixed,     volume: 250, abv: 10.1, calories: 164, iconName: "cylinder.fill"),
+        DrinkTemplate(name: "Shatler's Piña Colada",              category: .mixed,     volume: 250, abv: 10.1, calories: 164, iconName: "cylinder.fill"),
+        DrinkTemplate(name: "Shatler's Mai Tai",                  category: .mixed,     volume: 250, abv: 10.1, calories: 164, iconName: "cylinder.fill"),
     ]
 
     // MARK: Seeding

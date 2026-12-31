@@ -71,7 +71,7 @@ German; the German label is given in quotes where it helps.
 
 ## Drink logging ("Hinzufügen")
 
-- **Quick-Add sheet** with a 299-template starter catalogue across 10 categories,
+- **Quick-Add sheet** with a 682-template starter catalogue across 10 categories,
   category filter chips, real-time search, and a 30-day favourites row.
 - **Amount input** with ~45 serving-size presets per category (plus the drink's own
   bottle, e.g. Corona 0,355 l) and a live BAC contribution preview. Start time via "Jetzt / vor 15 min / ..." chips or a wheel
