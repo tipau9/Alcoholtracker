@@ -63,6 +63,10 @@ final class SessionViewModel {
     // pile-up of queued ticks does not each redo the heavy work.
     private var deferredRecalcTask: Task<Void, Never>?
 
+    // The newest change plans the notifications; an older one still under way
+    // is cancelled, or it could put its outdated time back.
+    private var notificationTask: Task<Void, Never>?
+
     // MARK: Undo state (in-memory)
 
     // Value snapshot so a deleted @Model drink can be recreated for undo.
@@ -1171,7 +1175,10 @@ final class SessionViewModel {
         let night = hangoverNight(forDay: day)
         if let night { HangoverLog.rememberNight(night, forDay: day) }
         let soberIn = hoursUntil(profile.tipsyThreshold)
-        Task {
+        notificationTask?.cancel()
+        notificationTask = Task {
+            // Cancelled before it started: its drinks may be deleted by now.
+            guard !Task.isCancelled else { return }
             await NotificationService.reschedule(
                 drinks: drinksSnapshot,
                 profile: profile,
@@ -1179,6 +1186,7 @@ final class SessionViewModel {
                 vomitTimes: vomitSnapshot,
                 mealEvents: mealSnapshot
             )
+            guard !Task.isCancelled else { return }
             await NotificationService.rescheduleMorningCheck(day: day, night: night, soberInHours: soberIn)
         }
     }

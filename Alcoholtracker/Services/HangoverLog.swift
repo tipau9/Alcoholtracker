@@ -71,6 +71,10 @@ nonisolated enum HangoverLog {
     private static let entriesKey = "hangoverLog_v1"
     private static let nightsKey = "hangoverNights_v1"
 
+    // Held from reading to writing back: an answer from the notification can
+    // arrive on another thread while a sync merges, and one would be lost.
+    private static let lock = NSLock()
+
     // MARK: Storage
 
     private static func load<T: Decodable>(_ key: String) -> [String: T] {
@@ -96,12 +100,13 @@ nonisolated enum HangoverLog {
     /// Remembers the forecast inputs of a night, so an answer from the
     /// notification (no database there) is learned from the same numbers.
     static func rememberNight(_ night: HangoverNight, forDay day: Date) {
-        var nights: [String: HangoverNight] = load(nightsKey)
-        nights[key(forDay: day)] = night
         // Only the last few nights can still be answered from a notification.
         let cutoff = key(forDay: Date().addingTimeInterval(-7 * 86400))
-        nights = nights.filter { $0.key >= cutoff }
-        store(nights, nightsKey)
+        lock.withLock {
+            var nights: [String: HangoverNight] = load(nightsKey)
+            nights[key(forDay: day)] = night
+            store(nights.filter { $0.key >= cutoff }, nightsKey)
+        }
     }
 
     static func night(forKey dayKey: String) -> HangoverNight? {
@@ -128,9 +133,11 @@ nonisolated enum HangoverLog {
                 drinksCount: n.drinksCount
             )
         }
-        var entries = allEntries
-        entries[dayKey] = Entry(feeling: feeling.rawValue, score: score)
-        store(entries, entriesKey)
+        lock.withLock {
+            var entries = allEntries
+            entries[dayKey] = Entry(feeling: feeling.rawValue, score: score)
+            store(entries, entriesKey)
+        }
 
         let id = morningCheckID(forKey: dayKey)
         let center = UNUserNotificationCenter.current()
@@ -148,14 +155,16 @@ nonisolated enum HangoverLog {
     /// is the newer one and wins.
     static func merge(_ restored: [String: Entry]) {
         guard !restored.isEmpty else { return }
-        var entries = allEntries
         var added: [String] = []
-        for (day, entry) in restored where entries[day] == nil {
-            entries[day] = entry
-            added.append(day)
+        lock.withLock {
+            var entries = allEntries
+            for (day, entry) in restored where entries[day] == nil {
+                entries[day] = entry
+                added.append(day)
+            }
+            if !added.isEmpty { store(entries, entriesKey) }
         }
         guard !added.isEmpty else { return }
-        store(entries, entriesKey)
         // Answered on another device: this one's question for those days goes.
         let ids = added.map(morningCheckID(forKey:))
         let center = UNUserNotificationCenter.current()
@@ -167,8 +176,10 @@ nonisolated enum HangoverLog {
     /// pending or on the lock screen, or the next account would answer (and
     /// back up) the previous one's night.
     static func clear() {
-        UserDefaults.standard.removeObject(forKey: entriesKey)
-        UserDefaults.standard.removeObject(forKey: nightsKey)
+        lock.withLock {
+            UserDefaults.standard.removeObject(forKey: entriesKey)
+            UserDefaults.standard.removeObject(forKey: nightsKey)
+        }
         let center = UNUserNotificationCenter.current()
         let prefix = morningCheckID(forKey: "")
         center.getPendingNotificationRequests { requests in

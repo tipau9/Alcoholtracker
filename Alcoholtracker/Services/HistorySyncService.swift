@@ -63,7 +63,9 @@ final class HistorySyncService {
         guard !isSyncing, let userId = supabase.session?.userId, supabase.isConfigured else { return }
         isSyncing = true
         syncingUserId = userId
-        defer { isSyncing = false; syncingUserId = nil }
+        // Most syncs run while the app is being closed, or are still running then.
+        let time = BackgroundTime("historySync")
+        defer { isSyncing = false; syncingUserId = nil; time.end() }
 
         // The first account on this install adopts the local data right away
         // (not only after a successful sync), so ownership is never unset while

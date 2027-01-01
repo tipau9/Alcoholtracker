@@ -21,7 +21,7 @@ extension RuntimeSelfCheck {
 
         // The history sync writes these; put back at the end.
         let keys = ["history.lastSyncedUserId", "history.didInitialSync", "history.pendingProfileRestore",
-                    "history.drinksFingerprint", "history.notesFingerprint"]
+                    "history.drinksFingerprint", "history.notesFingerprint", "hangoverLog_v1"]
         let saved = keys.map { UserDefaults.standard.object(forKey: $0) }
         keys.forEach { UserDefaults.standard.removeObject(forKey: $0) }
         URLProtocol.registerClass(SupabaseStub.self)
@@ -104,7 +104,30 @@ extension RuntimeSelfCheck {
         // A context does not keep its container alive, and the last syncs above
         // use only the context.
         withExtendedLifetime(store) {}
+
+        // 6) Asking for invitations renews an expired token by itself.
+        await signIn(tokenLifetime: 0)
+        _ = try? await supabase.fetchMyJamInvitations()
+        results.append(("invitations_renewToken", SupabaseStub.count(refresh), 1))
+
+        // 7) A second join while the first waits is refused; the next one after
+        //    it may try again. No jam has this code, so none is ever joined.
+        let jams = JamService(supabase: supabase)
+        let lookup = "POST /rest/v1/rpc/jam_by_code"
+        let joins = (0..<2).map { _ in Task { try? await jams.joinJamByCode("SELFCHECK") } }
+        for join in joins { _ = await join.value }
+        results.append(("jam_secondJoinRefused", SupabaseStub.count(lookup), 1))
+        try? await jams.joinJamByCode("SELFCHECK")
+        results.append(("jam_joinAfterFailedOne", SupabaseStub.count(lookup), 2))
         await supabase.signOut()
+
+        // 8) Morning answers written from several threads at once are all kept.
+        // @Sendable: runs off the main actor.
+        UserDefaults.standard.removeObject(forKey: "hangoverLog_v1")
+        DispatchQueue.concurrentPerform(iterations: 40) { @Sendable index in
+            HangoverLog.record(.fit, dayKey: "selfcheck-\(index)")
+        }
+        results.append(("hangover_parallelAnswersKept", HangoverLog.allEntries.count, 40))
         return results
     }
 

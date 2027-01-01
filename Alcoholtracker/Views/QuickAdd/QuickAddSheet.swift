@@ -259,7 +259,9 @@ struct QuickAddSheet: View {
             templatesByCategory = Dictionary(grouping: allTemplates, by: \.category)
         }
         .task(id: searchQuery) {
-            try? await Task.sleep(for: .milliseconds(150))
+            // The next keystroke cancels this task and the sleep throws: stop
+            // here then, or every keystroke would refilter after all.
+            do { try await Task.sleep(for: .milliseconds(150)) } catch { return }
             debouncedQuery = searchQuery
         }
         .sheet(isPresented: $showBottleMode) {

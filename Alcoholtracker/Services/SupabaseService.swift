@@ -1027,11 +1027,11 @@ final class SupabaseService {
         return (try? Self.decoder.decode(String.self, from: data)) ?? "network_error"
     }
 
-    // Fetches all unseen invitations addressed to the current user.
+    // Fetches all unseen invitations addressed to the current user. Throws when
+    // the answer is unusable: an empty list means there really are none.
     func fetchMyJamInvitations() async throws -> [PendingJamInvite] {
         guard isConfigured, isSignedIn else { return [] }
-        let data = try await restRPC("my_jam_invitations", body: [:])
-        return (try? Self.decoder.decode([PendingJamInvite].self, from: data)) ?? []
+        return try await decodedRPC("my_jam_invitations")
     }
 
     // Marks one invitation as seen so it no longer appears on reload.
@@ -1119,21 +1119,20 @@ final class SupabaseService {
     // exact friend_code / id and so cannot be enumerated (see
     // supabase/profiles_security.sql).
     private func restRPC(_ function: String, body: [String: Any]) async throws -> Data {
+        try await refreshIfNeeded()
         guard let s = session else { throw SupabaseError.notSignedIn }
         return try await send("/rest/v1/rpc/\(function)", method: "POST",
                               token: s.accessToken, jsonBody: body, accept: true)
     }
 
-    // The two shapes almost every RPC call site needs: refresh the token, call
-    // the function, and either decode its rows or discard them.
+    // The two shapes almost every RPC call site needs: call the function, and
+    // either decode its rows or discard them.
     private func decodedRPC<T: Decodable>(_ function: String, body: [String: Any] = [:]) async throws -> T {
-        try await refreshIfNeeded()
         let data = try await restRPC(function, body: body)
         return try Self.decoder.decode(T.self, from: data)
     }
 
     private func callRPC(_ function: String, body: [String: Any] = [:]) async throws {
-        try await refreshIfNeeded()
         _ = try await restRPC(function, body: body)
     }
 
@@ -1204,7 +1203,12 @@ final class SupabaseService {
         let refreshMarginSeconds: Double = 120
         guard Date().timeIntervalSince1970 >= s.expiresAt - refreshMarginSeconds else { return }
         if let refreshTask { return try await refreshTask.value }
-        let task = Task { try await refresh(s) }
+        let task = Task<Void, Error> {
+            // Suspended midway, the app would lose the new token the same way.
+            let time = BackgroundTime("tokenRefresh")
+            defer { time.end() }
+            try await refresh(s)
+        }
         refreshTask = task
         defer { refreshTask = nil }
         try await task.value

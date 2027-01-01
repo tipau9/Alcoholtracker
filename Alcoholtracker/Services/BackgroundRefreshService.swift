@@ -1,4 +1,5 @@
 import BackgroundTasks
+import UIKit
 import WidgetKit
 
 // MARK: - BackgroundRefreshService
@@ -16,15 +17,17 @@ enum BackgroundRefreshService {
 
     // MARK: Registration (call once at app startup, before any scene is active)
 
+    // using: .main because the handlers are main-actor code; nil would run them
+    // on a background queue.
     static func registerTasks() {
-        BGTaskScheduler.shared.register(forTaskWithIdentifier: widgetRefreshTaskID, using: nil) { task in
+        BGTaskScheduler.shared.register(forTaskWithIdentifier: widgetRefreshTaskID, using: .main) { task in
             guard let refreshTask = task as? BGAppRefreshTask else {
                 task.setTaskCompleted(success: false)
                 return
             }
             handleWidgetRefresh(task: refreshTask)
         }
-        BGTaskScheduler.shared.register(forTaskWithIdentifier: supabaseSyncTaskID, using: nil) { task in
+        BGTaskScheduler.shared.register(forTaskWithIdentifier: supabaseSyncTaskID, using: .main) { task in
             guard let processingTask = task as? BGProcessingTask else {
                 task.setTaskCompleted(success: false)
                 return
@@ -49,13 +52,17 @@ enum BackgroundRefreshService {
     }
 
     // MARK: Handlers
+    //
+    // Each task is completed once: by the work, or on expiration, which cancels
+    // the work first. Expiration does not wait for the cancelled work, because a
+    // shared token refresh deliberately runs on and iOS allows only seconds.
 
     private static func handleWidgetRefresh(task: BGAppRefreshTask) {
         scheduleWidgetRefresh()
         WidgetCenter.shared.reloadAllTimelines()
         let work = Task {
             await LiveActivityService.shared.refreshFromSharedCurve()
-            task.setTaskCompleted(success: !Task.isCancelled)
+            if !Task.isCancelled { task.setTaskCompleted(success: true) }
         }
         task.expirationHandler = {
             work.cancel()
@@ -69,11 +76,33 @@ enum BackgroundRefreshService {
         // instead of relying solely on the in-app network monitor.
         let work = Task {
             await onSupabaseSync?()
-            task.setTaskCompleted(success: !Task.isCancelled)
+            if !Task.isCancelled { task.setTaskCompleted(success: true) }
         }
         task.expirationHandler = {
             work.cancel()
             task.setTaskCompleted(success: false)
         }
+    }
+}
+
+// MARK: - BackgroundTime
+
+/// Time to finish work the user does not wait for. iOS suspends the app seconds
+/// after it leaves the screen; until `end()` it gets a while longer.
+@MainActor
+final class BackgroundTime {
+    private var id = UIBackgroundTaskIdentifier.invalid
+
+    init(_ name: String) {
+        // Not ending it when the time is up would get the app killed.
+        id = UIApplication.shared.beginBackgroundTask(withName: name) { [weak self] in
+            self?.end()
+        }
+    }
+
+    func end() {
+        guard id != .invalid else { return }
+        UIApplication.shared.endBackgroundTask(id)
+        id = .invalid
     }
 }

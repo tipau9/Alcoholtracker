@@ -12,9 +12,20 @@ final class LiveActivityService {
         }
     }
 
-    // The last update sent; reflectQueued waits for it, so it never reads a
-    // state that a newer BAC is still on its way to replace.
-    private var pendingUpdate: Task<Void, Never>?
+    // Changes run one after another: each reads the state the one before it
+    // left, and two starts in a row cannot put two activities on the Lock Screen.
+    private var lastChange: Task<Void, Never>?
+
+    @discardableResult
+    private func enqueue(_ change: @escaping @MainActor () async -> Void) -> Task<Void, Never> {
+        let previous = lastChange
+        let task = Task {
+            await previous?.value
+            await change()
+        }
+        lastChange = task
+        return task
+    }
 
     private var activeActivity: Activity<PromilleActivityAttributes>? {
         Activity<PromilleActivityAttributes>.activities.first { $0.activityState == .active }
@@ -23,7 +34,10 @@ final class LiveActivityService {
     /// Drink and water counts including entries still queued from the Lock
     /// Screen, so a tap there shows at once even before the app imports it.
     func reflectQueued() async {
-        await pendingUpdate?.value
+        await enqueue { await self.applyQueued() }.value
+    }
+
+    private func applyQueued() async {
         guard let activity = activeActivity else { return }
         var state = activity.content.state
         let logged = SharedStateStore.readSession().drinks.filter { $0.abv > 0 }.count
@@ -64,29 +78,26 @@ final class LiveActivityService {
             staleDate: min(soberAt ?? linearSober, Date().addingTimeInterval(43_200))
         )
 
-        let active = Activity<PromilleActivityAttributes>.activities
-            .first(where: { $0.activityState == .active })
-
-        if let active {
-            pendingUpdate = Task { await active.update(content) }
-        } else {
-            pendingUpdate = Task {
-                for old in Activity<PromilleActivityAttributes>.activities {
-                    await old.end(nil, dismissalPolicy: .immediate)
-                }
-                do {
-                    _ = try Activity.request(
-                        attributes: PromilleActivityAttributes(),
-                        content: content,
-                        pushType: nil
-                    )
-                } catch { /* denied or unsupported, fail silently */ }
+        enqueue {
+            if let active = self.activeActivity {
+                await active.update(content)
+                return
             }
+            for old in Activity<PromilleActivityAttributes>.activities {
+                await old.end(nil, dismissalPolicy: .immediate)
+            }
+            do {
+                _ = try Activity.request(
+                    attributes: PromilleActivityAttributes(),
+                    content: content,
+                    pushType: nil
+                )
+            } catch { /* denied or unsupported, fail silently */ }
         }
     }
 
     func endAll() {
-        pendingUpdate = Task {
+        enqueue {
             for activity in Activity<PromilleActivityAttributes>.activities {
                 await activity.end(nil, dismissalPolicy: .immediate)
             }
@@ -97,12 +108,15 @@ final class LiveActivityService {
     /// wrote, so a locked phone doesn't keep showing the BAC from when the app
     /// was closed. Ends the activity once the user is below the sober threshold.
     func refreshFromSharedCurve() async {
+        await enqueue { await self.applySharedCurve() }.value
+    }
+
+    private func applySharedCurve() async {
         // Drinks added from the Lock Screen or the Live Activity are not in the
         // curve until the app imports them: keep the last app value until then
         // rather than showing too low a BAC or ending the activity.
         guard SharedStateStore.readPendingDrinks().isEmpty else { return }
-        guard let activity = Activity<PromilleActivityAttributes>.activities
-            .first(where: { $0.activityState == .active }) else { return }
+        guard let activity = activeActivity else { return }
         var state = activity.content.state
         guard let bac = SharedStateStore.curveBAC(at: Date(), eliminationRate: state.eliminationRate) else { return }
         if bac <= SharedStateStore.readStatusConfig().tipsyThreshold {

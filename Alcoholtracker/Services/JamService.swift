@@ -31,12 +31,14 @@ enum JamError: LocalizedError {
     case notFound
     case notSignedIn
     case friendsOnly
+    case alreadyInJam
 
     var errorDescription: String? {
         switch self {
         case .notFound:    return "Kein Jam mit diesem Code gefunden."
         case .notSignedIn: return "Du musst angemeldet sein, um einem Jam beizutreten."
         case .friendsOnly: return "Dieser Jam ist nur für Freunde des Hosts. Füge zuerst den Freundes-Code des Hosts hinzu."
+        case .alreadyInJam: return "Du bist schon in einem Jam oder trittst gerade einem bei."
         }
     }
 }
@@ -493,10 +495,24 @@ final class JamService {
         multipeer.stopBrowsing()
     }
 
+    // MARK: One jam at a time
+
+    // True while a create or join waits for the server. The lobby and the
+    // friends tab can both start one; the second used to replace the first and
+    // leave our participant row behind in that jam.
+    private var isEntering = false
+
+    private func beginEntering() throws {
+        guard !isEntering, currentJam == nil else { throw JamError.alreadyInJam }
+        isEntering = true
+    }
+
     // MARK: Create
 
     @discardableResult
     func createJam(visibility: Jam.JamVisibility, settings: JamSettings) async throws -> Jam {
+        try beginEntering()
+        defer { isEntering = false }
         // Server registration happens BEFORE any local state changes: if it
         // throws, no half-created jam (active UI + advertising, but no server
         // row and no timers) is left behind.
@@ -536,6 +552,8 @@ final class JamService {
     // MARK: Join per Code
 
     func joinJamByCode(_ code: String) async throws {
+        try beginEntering()
+        defer { isEntering = false }
         myParticipantID = UUID()
         guard let jam = try await supabase.findJamByCode(code) else {
             throw JamError.notFound
@@ -554,12 +572,14 @@ final class JamService {
         if jam.visibility.usesServer {
             try await supabase.joinJam(jam.id, participantID: myParticipantID, initialBAC: mySettings.shareBAC ? myCurrentBAC : nil)
         }
-        try await joinJam(jam, via: .code)
+        joinJam(jam, via: .code)
     }
 
     // MARK: Join per Proximity
 
     func joinJamNearby(_ jam: Jam) async throws {
+        try beginEntering()
+        defer { isEntering = false }
         myParticipantID = UUID()
         // If the jam also uses a Supabase server, register there too so non-proximity
         // peers can see us when they poll.
@@ -570,19 +590,21 @@ final class JamService {
                 connectionType: JamParticipant.ConnectionType.proximity.rawValue
             )
         }
-        try await joinJam(jam, via: .proximity)
+        joinJam(jam, via: .proximity)
     }
 
     // MARK: Join from Friend
 
     func joinJamFromFriend(_ jam: Jam) async throws {
+        try beginEntering()
+        defer { isEntering = false }
         myParticipantID = UUID()
         try await supabase.joinJam(
             jam.id, participantID: myParticipantID,
             initialBAC: mySettings.shareBAC ? myCurrentBAC : nil,
             connectionType: JamParticipant.ConnectionType.friend.rawValue
         )
-        try await joinJam(jam, via: .friend)
+        joinJam(jam, via: .friend)
     }
 
     // MARK: Leave
@@ -859,7 +881,7 @@ final class JamService {
 
     // MARK: Private join
 
-    private func joinJam(_ jam: Jam, via type: JamParticipant.ConnectionType) async throws {
+    private func joinJam(_ jam: Jam, via type: JamParticipant.ConnectionType) {
         // Keep the user's own sharing preferences — do not overwrite with the host's settings.
         myConnectionType = type
         myJoinedAt = Date()
@@ -881,9 +903,10 @@ final class JamService {
         startTimers(useServer: jam.visibility.usesServer)
 
         // Pull the existing roster right away so the host and other members show
-        // up immediately instead of after the first poll interval.
+        // up immediately instead of after the first poll interval. Not awaited:
+        // the join is done, and leaving for another jam must not wait for it.
         if jam.visibility.usesServer {
-            await syncParticipants()
+            Task { await syncParticipants() }
         }
     }
 
@@ -947,7 +970,9 @@ final class JamService {
 
     private func refreshInvitations() async {
         guard supabase.isSignedIn, currentJam == nil else { return }
-        let fresh = (try? await supabase.fetchMyJamInvitations()) ?? []
+        // A failed fetch is not "no invitations": taking it for that forgot which
+        // ones were announced, and the next success announced them all again.
+        guard let fresh = try? await supabase.fetchMyJamInvitations() else { return }
         invitations = fresh
         for invite in fresh where !notifiedInvitationIDs.contains(invite.id) {
             notifiedInvitationIDs.insert(invite.id)

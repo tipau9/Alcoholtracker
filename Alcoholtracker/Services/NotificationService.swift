@@ -63,9 +63,11 @@ enum NotificationService {
         let id = HangoverLog.morningCheckID(forKey: dayKey)
         center.removePendingNotificationRequests(withIdentifiers: [id])
 
-        guard isEnabled, let night, night.drinksCount >= 2,
-              HangoverLog.allEntries[dayKey] == nil else { return }
+        guard isEnabled, let night, night.drinksCount >= 2 else { return }
         let settings = await center.notificationSettings()
+        // Checked after the await: meanwhile a newer change may have cancelled
+        // this one, the switch may be off or the question answered.
+        guard isEnabled, !Task.isCancelled, HangoverLog.allEntries[dayKey] == nil else { return }
         switch settings.authorizationStatus {
         case .authorized, .provisional, .ephemeral: break
         default: return
@@ -123,11 +125,6 @@ enum NotificationService {
         center.removePendingNotificationRequests(withIdentifiers: [soberID, driveID])
 
         guard isEnabled else { return }
-        let settings = await center.notificationSettings()
-        switch settings.authorizationStatus {
-        case .authorized, .provisional, .ephemeral: break
-        default: return
-        }
 
         // Safety-relevant times honour the "Konservativ rechnen" switch (or the
         // app-wide one), matching the Fahrbereit/Nüchtern timers in the Safety tab.
@@ -139,25 +136,39 @@ enum NotificationService {
             vomitTimes: vomitTimes,
             mealEvents: mealEvents
         )
+        // Worked out before the await: a drink deleted during it must not be read.
+        let tipsy = profile.tipsyThreshold
+        let warning = profile.warningThreshold
+        let soberIn = input.hoursUntil(tipsy)
+        let driveIn = input.hoursUntil(warning)
+
+        let settings = await center.notificationSettings()
+        // A newer change cancelled this one, or the switch is off by now.
+        guard isEnabled, !Task.isCancelled else { return }
+        switch settings.authorizationStatus {
+        case .authorized, .provisional, .ephemeral: break
+        default: return
+        }
+
         // Sober notification
-        if let hours = input.hoursUntil(profile.tipsyThreshold), hours > 0.05 {
+        if let hours = soberIn, hours > 0.05 {
             schedule(
                 id: soberID,
                 after: hours * 3600,
                 title: "Wieder nüchtern",
-                body: "Dein Promillewert liegt jetzt rechnerisch bei unter \(promilleString(profile.tipsyThreshold)) ‰. Schätzung, kein Messwert.",
+                body: "Dein Promillewert liegt jetzt rechnerisch bei unter \(promilleString(tipsy)) ‰. Schätzung, kein Messwert.",
                 center: center
             )
         }
 
         // Drive-ready notification. `hoursUntil` handles still-rising absorption:
         // it returns a future crossing if this drink will rise above the threshold.
-        if let hours = input.hoursUntil(profile.warningThreshold), hours > 0.05 {
+        if let hours = driveIn, hours > 0.05 {
             schedule(
                 id: driveID,
                 after: hours * 3600,
                 title: "Unter deiner Warnschwelle",
-                body: "Dein Wert liegt jetzt rechnerisch unter \(promilleString(profile.warningThreshold)) ‰. Keine Garantie für Fahrtauglichkeit.",
+                body: "Dein Wert liegt jetzt rechnerisch unter \(promilleString(warning)) ‰. Keine Garantie für Fahrtauglichkeit.",
                 center: center
             )
         }
