@@ -77,7 +77,16 @@ final class JamService {
     // Jam invites addressed to the current user, polled app-wide (not just
     // while the lobby is on screen) so an invite arrives even if the invitee
     // is elsewhere in the app. Mirrors Android's JamService invitation poll.
-    var invitations: [PendingJamInvite] = []
+    // Only the account they were fetched for sees them: after a sign-out or an
+    // account switch the list is empty at once.
+    var invitations: [PendingJamInvite] {
+        get {
+            guard let fetched = fetchedInvitations, fetched.userID == supabase.session?.userId else { return [] }
+            return fetched.list
+        }
+        set { fetchedInvitations = supabase.session.map { (userID: $0.userId, list: newValue) } }
+    }
+    private var fetchedInvitations: (userID: String, list: [PendingJamInvite])?
 
     // Water-chug leaderboard for the current jam (best time per participant).
     var waterScores: [WaterScore] = []
@@ -969,10 +978,12 @@ final class JamService {
     }
 
     private func refreshInvitations() async {
-        guard supabase.isSignedIn, currentJam == nil else { return }
+        guard let userID = supabase.session?.userId, currentJam == nil else { return }
         // A failed fetch is not "no invitations": taking it for that forgot which
         // ones were announced, and the next success announced them all again.
-        guard let fresh = try? await supabase.fetchMyJamInvitations() else { return }
+        // An answer for an account that is no longer signed in is dropped.
+        guard let fresh = try? await supabase.fetchMyJamInvitations(),
+              supabase.session?.userId == userID else { return }
         invitations = fresh
         for invite in fresh where !notifiedInvitationIDs.contains(invite.id) {
             notifiedInvitationIDs.insert(invite.id)
