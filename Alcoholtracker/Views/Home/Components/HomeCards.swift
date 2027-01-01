@@ -306,6 +306,8 @@ struct SafetyActionsCard: View {
     @State private var showRidePicker = false
     @State private var showSOSConfirm = false
     @State private var sosActive = false
+    @State private var sosSending = false
+    @State private var sosProblem: String?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -327,11 +329,17 @@ struct SafetyActionsCard: View {
                 }
                 .buttonStyle(.pressable)
 
-                Button { showSOSConfirm = true } label: {
+                Button {
+                    if supabase.isSignedIn {
+                        showSOSConfirm = true
+                    } else {
+                        sosProblem = "SOS erreicht deine Freunde erst, wenn du angemeldet bist. Bei Gefahr ruf direkt den Notruf 112."
+                    }
+                } label: {
                     HStack(spacing: 8) {
                         Image(systemName: "exclamationmark.triangle.fill")
                             .font(.system(size: 15, weight: .semibold))
-                        Text(sosActive ? "SOS aktiv" : "SOS")
+                        Text(sosSending ? "Sendet..." : sosActive ? "SOS aktiv" : "SOS")
                             .font(.appCaptionBold)
                     }
                     .foregroundStyle(Color.statusRed)
@@ -345,9 +353,18 @@ struct SafetyActionsCard: View {
                     )
                 }
                 .buttonStyle(.pressable)
+                .disabled(sosSending)
             }
         }
         .task { sosActive = supabase.myProfile?.sosActive ?? false }
+        .alert("SOS", isPresented: Binding(
+            get: { sosProblem != nil },
+            set: { if !$0 { sosProblem = nil } }
+        ), presenting: sosProblem) { _ in
+            Button("OK", role: .cancel) {}
+        } message: { problem in
+            Text(problem)
+        }
         .sheet(isPresented: $showRidePicker) {
             RidePickerSheet(locationService: locationService)
         }
@@ -369,9 +386,21 @@ struct SafetyActionsCard: View {
         }
     }
 
+    // "SOS aktiv" only once the server has it: showing it for a call that failed
+    // would leave the user waiting for friends who were never told.
     private func toggleSOS() {
         let newState = !sosActive
-        sosActive = newState
-        Task { try? await supabase.setSOS(newState) }
+        sosSending = true
+        Task {
+            defer { sosSending = false }
+            do {
+                try await supabase.setSOS(newState)
+                sosActive = newState
+            } catch {
+                sosProblem = newState
+                    ? "SOS wurde nicht gesendet, deine Freunde wissen nichts davon. Prüfe deine Verbindung und versuch es nochmal. Bei Gefahr ruf direkt den Notruf 112."
+                    : "SOS konnte nicht beendet werden, deine Freunde sehen es noch. Prüfe deine Verbindung und versuch es nochmal."
+            }
+        }
     }
 }

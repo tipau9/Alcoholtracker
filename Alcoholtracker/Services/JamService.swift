@@ -1024,7 +1024,10 @@ final class JamService {
         } catch {
             return
         }
-        var mutableJam = jam
+        // From here on the jam as it is now, not the one from before the fetch:
+        // after a leave meanwhile the old one would bring the jam back, and a
+        // host change or a Bluetooth update would be undone.
+        guard var current = currentJam, current.id == jam.id else { return }
 
         let myUserID = supabase.session?.userId
 
@@ -1060,7 +1063,7 @@ final class JamService {
         // out of Bluetooth range is not dropped (removed only on leave/kick).
         let serverIDs = Set(activeParticipants.map(\.id))
         let serverUserIDs = Set(activeParticipants.compactMap(\.userID))
-        for p in jam.participants {
+        for p in current.participants {
             guard p.id != myParticipantID, p.connectionType == .proximity else { continue }
             if isTombstoned(p.id) { continue }
             if serverIDs.contains(p.id) { continue }
@@ -1068,12 +1071,12 @@ final class JamService {
             activeParticipants.append(p)
         }
 
-        if let me = jam.participants.first(where: { $0.id == myParticipantID }) {
+        if let me = current.participants.first(where: { $0.id == myParticipantID }) {
             activeParticipants.append(me)
         }
 
-        mutableJam.participants = activeParticipants
-        currentJam = mutableJam
+        current.participants = activeParticipants
+        currentJam = current
 
         // Ghost jam: if the host disappeared from the roster, elect a replacement so
         // the session keeps running (deterministic across all remaining clients).
@@ -1091,7 +1094,8 @@ final class JamService {
         if let round = try? await supabase.fetchJamArcadeRound(jam.id) {
             presentArcadeRound(round)
         }
-        if let server = try? await supabase.fetchJamWaterScores(jam.id) {
+        // The two above check the jam id themselves; scores carry none.
+        if let server = try? await supabase.fetchJamWaterScores(jam.id), currentJam?.id == jam.id {
             mergeServerWaterScores(server)
         }
     }

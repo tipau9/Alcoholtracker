@@ -1193,14 +1193,32 @@ final class SupabaseService {
 
     // MARK: Token refresh
 
+    @ObservationIgnored private var refreshTask: Task<Void, Error>?
+
+    // A refresh token works once: a second refresh with the same one can make
+    // the server revoke the session. So all callers share one refresh, in its
+    // own task: a caller cancelled midway (the friends tab on backgrounding)
+    // must not lose the new token after the server already retired the old one.
     private func refreshIfNeeded() async throws {
         guard let s = session else { return }
         let refreshMarginSeconds: Double = 120
         guard Date().timeIntervalSince1970 >= s.expiresAt - refreshMarginSeconds else { return }
+        if let refreshTask { return try await refreshTask.value }
+        let task = Task { try await refresh(s) }
+        refreshTask = task
+        defer { refreshTask = nil }
+        try await task.value
+    }
+
+    private func refresh(_ s: AccountSession) async throws {
         do {
             let body: [String: Any] = ["refresh_token": s.refreshToken]
             let data = try await authPOST("/auth/v1/token?grant_type=refresh_token", body: body)
-            applySession(try decodeGoTrue(data))
+            let fresh = try decodeGoTrue(data)
+            // Signed out, or into another account, while this awaited the
+            // network: the answer belongs to a session that is gone.
+            guard session?.refreshToken == s.refreshToken else { throw SupabaseError.notSignedIn }
+            applySession(fresh)
         } catch let e as SupabaseError {
             // Only a definitive auth rejection invalidates the session.
             // Network failures and server outages must not delete the Keychain
@@ -1211,7 +1229,7 @@ final class SupabaseService {
             case .serverError(let code, _) where code >= 500:
                 throw e
             default:
-                clearSession()
+                if session?.refreshToken == s.refreshToken { clearSession() }
                 throw SupabaseError.notSignedIn
             }
         } catch {

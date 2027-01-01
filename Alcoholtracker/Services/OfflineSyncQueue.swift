@@ -77,13 +77,27 @@ final class OfflineSyncService {
             PublishBACPayload(bac: bac, recordedAt: Date(), eliminationRate: eliminationRate)
         ) else { return }
         // Coalesce: only the newest BAC matters, older queued values are obsolete.
-        let predicate = #Predicate<PendingSyncOperation> { $0.operationType == "publishBAC" }
-        if let stale = try? modelContext.fetch(FetchDescriptor<PendingSyncOperation>(predicate: predicate)) {
-            stale.forEach { modelContext.delete($0) }
-        }
+        deleteQueuedBAC()
         modelContext.insert(PendingSyncOperation(type: "publishBAC", payload: data))
         modelContext.saveLogged()
         updatePendingCount()
+    }
+
+    /// A newer BAC reached the server directly: drop the queued one, or the next
+    /// sync would replay the older value over it.
+    func discardQueuedBAC() {
+        guard deleteQueuedBAC() else { return }
+        modelContext.saveLogged()
+        updatePendingCount()
+    }
+
+    /// Returns whether anything was queued. The caller saves.
+    @discardableResult
+    private func deleteQueuedBAC() -> Bool {
+        let predicate = #Predicate<PendingSyncOperation> { $0.operationType == "publishBAC" }
+        let queued = (try? modelContext.fetch(FetchDescriptor<PendingSyncOperation>(predicate: predicate))) ?? []
+        queued.forEach { modelContext.delete($0) }
+        return !queued.isEmpty
     }
 
     func enqueueLeaveJam(jamID: UUID) {
@@ -115,25 +129,29 @@ final class OfflineSyncService {
             // PERFORMANCE: indexed on createdAt order
             sortBy: [SortDescriptor(\.createdAt)]
         )
-        let pending = (try? modelContext.fetch(descriptor)) ?? []
+        // Ids, not models: while an op awaits the network, a newer BAC or the
+        // account purge can delete it or a later one, and touching a deleted
+        // model crashes. So every access after an await fetches it again.
+        let pending = ((try? modelContext.fetch(descriptor)) ?? []).map(\.id)
 
-        for op in pending {
+        for id in pending {
             // The account can change while an earlier op awaited the network.
             guard supabase.session?.userId == userId else { break }
+            guard let op = operation(id) else { continue }
             do {
                 try await execute(op)
-                modelContext.delete(op)
-                modelContext.saveLogged()
+                remove(id)
             } catch is DecodingError {
                 // Corrupt payload can never succeed; drop it immediately.
-                modelContext.delete(op)
-                modelContext.saveLogged()
+                remove(id)
             } catch {
-                op.retryCount += 1
-                if op.retryCount > 5 {
-                    modelContext.delete(op)
+                if let op = operation(id) {
+                    op.retryCount += 1
+                    if op.retryCount > 5 {
+                        modelContext.delete(op)
+                    }
+                    modelContext.saveLogged()
                 }
-                modelContext.saveLogged()
                 // Transient failure (network, server): the remaining ops would
                 // fail too. Stop here so one outage does not burn a retry on
                 // the whole queue; the network monitor re-triggers syncAll.
@@ -145,6 +163,18 @@ final class OfflineSyncService {
 
     // MARK: Private
 
+    private func operation(_ id: UUID) -> PendingSyncOperation? {
+        let predicate = #Predicate<PendingSyncOperation> { $0.id == id }
+        return (try? modelContext.fetch(FetchDescriptor<PendingSyncOperation>(predicate: predicate)))?.first
+    }
+
+    private func remove(_ id: UUID) {
+        guard let op = operation(id) else { return }
+        modelContext.delete(op)
+        modelContext.saveLogged()
+    }
+
+    // Reads `op` only before its first await (see syncAll).
     private func execute(_ op: PendingSyncOperation) async throws {
         switch op.operationType {
         case "publishBAC":

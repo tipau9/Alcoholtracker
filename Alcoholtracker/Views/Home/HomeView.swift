@@ -471,16 +471,24 @@ struct HomeView: View {
         let intervalDue  = Date().timeIntervalSince(lastPublishAt) >= 120
         guard crossedSober || movedEnough || intervalDue else { return }
         lastPublishedBAC = bac
-        lastPublishAt = Date()
+        let startedAt = Date()
+        lastPublishAt = startedAt
         let rate = profile?.effectiveEliminationRate ?? 0.15
         Task {
             // The account may switch while this task waits to run or awaits
             // the network: never send or queue this BAC as another account.
             guard supabase.session?.userId == uid else { return }
-            do {
-                try await supabase.publishBAC(bac)
-            } catch {
-                guard supabase.session?.userId == uid else { return }
+            var sent = true
+            do { try await supabase.publishBAC(bac) } catch { sent = false }
+            // Only the newest publish may touch the queue: an older one that
+            // times out late would put an outdated BAC back into it.
+            guard supabase.session?.userId == uid, lastPublishAt == startedAt else { return }
+            if sent {
+                // A value queued earlier is outdated now. Left in place, the next
+                // sync would replay it over this one and friends could see
+                // "Fahrbereit" for someone who is not.
+                offlineSync.discardQueuedBAC()
+            } else {
                 offlineSync.enqueueBACPublish(bac: bac, eliminationRate: rate)
             }
         }

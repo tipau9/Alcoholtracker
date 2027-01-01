@@ -19,7 +19,7 @@ enum RuntimeSelfCheck {
     }
 
     @MainActor
-    static func runIfRequested() {
+    static func runIfRequested() async {
         guard isRequested else { return }
         var pass = 0, fail = 0
 
@@ -661,6 +661,10 @@ enum RuntimeSelfCheck {
             print(String(format: "DIAG catalog20k rows=%d insert_ms=%.0f fetch_ms=%.0f search_ms=%.1f hits=%d",
                          fetched.count, ms(insert), ms(fetch), ms(search) / 20, hits))
         }
+
+        // 28) Token refresh, offline queue and history sync when something
+        //     changes while a request is on its way (RuntimeSelfCheckNetwork).
+        for r in await networkRaces() { checkInt(r.name, r.got, r.expected) }
 
         print("SELFCHECK SUMMARY pass=\(pass) fail=\(fail)")
     }

@@ -20,6 +20,7 @@ struct CrewView: View {
     @State private var showAuth = false
     @State private var myFriendCode: String = ""
     @State private var showSOSInfo = false
+    @State private var showSOSFailed = false
     @State private var memberToDelete: CrewMember?
     @State private var profileMember: CrewMember?
     // My app-wide SOS (independent of jams), mirrored from the server profile.
@@ -134,6 +135,14 @@ struct CrewView: View {
             Button("Abbrechen", role: .cancel) {}
         } message: {
             Text("SOS erreicht deine Freunde, sobald du angemeldet bist. Ohne Anmeldung funktioniert SOS nur in einem aktiven Jam.")
+        }
+        .alert("SOS", isPresented: $showSOSFailed) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            // myFriendSOS is back to what the server still has.
+            Text(myFriendSOS
+                 ? "SOS konnte nicht beendet werden, deine Freunde sehen es noch. Prüfe deine Verbindung und versuch es nochmal."
+                 : "SOS wurde nicht an deine Freunde gesendet. Prüfe deine Verbindung und versuch es nochmal. Bei Gefahr ruf direkt den Notruf 112.")
         }
         .confirmationDialog(
             "Freund entfernen?",
@@ -427,7 +436,8 @@ struct CrewView: View {
                 do {
                     try await supabase.setSOS(willActivate)
                 } catch {
-                    await MainActor.run { myFriendSOS = !willActivate }
+                    myFriendSOS = !willActivate
+                    showSOSFailed = true
                 }
             }
         }

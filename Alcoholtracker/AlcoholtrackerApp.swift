@@ -73,7 +73,7 @@ struct PromilleApp: App {
                 .preferredColorScheme(.dark)
                 .toggleStyle(HapticToggleStyle())
                 .task {
-                    RuntimeSelfCheck.runIfRequested()
+                    await RuntimeSelfCheck.runIfRequested()
                     BACVectorEmitter.runIfRequested()
                     // Awaited: the community sync below matches on the names it seeds.
                     await DrinkDatabase.seed(in: persistence.container.mainContext)

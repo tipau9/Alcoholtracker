@@ -291,38 +291,44 @@ final class HistorySyncService {
             return
         }
 
+        // Everything needed from the models, read before the first await: a drink
+        // deleted meanwhile would crash when read after it.
+        let rows = local.map(drinkRow)
+        let localIDs = Set(local.map(\.id))
+        var syncedDates = local.map(\.timestamp)
+
         let remote = try await supabase.fetchDrinkHistory()
         try ensureSameAccount()
-        let localIDs = Set(local.map(\.id))
 
-        if !local.isEmpty {
-            try await supabase.uploadDrinkHistory(local.map(drinkRow))
+        if !rows.isEmpty {
+            try await supabase.uploadDrinkHistory(rows)
             try ensureSameAccount()
         }
 
         // Import server rows we don't have locally when merging or restoring.
-        if merge || local.isEmpty {
+        if merge || rows.isEmpty {
             var imported = false
             for r in remote {
                 guard let id = UUID(uuidString: r.id), !localIDs.contains(id) else { continue }
                 insertDrink(from: r, id: id)
+                syncedDates.append(r.consumedAt)
                 imported = true
             }
             if imported { modelContext.saveLogged() }
         }
 
         // Ongoing authoritative mode: propagate local deletions to the server.
-        if !merge, !local.isEmpty {
+        if !merge, !rows.isEmpty {
             let stale = remote.compactMap { UUID(uuidString: $0.id) }.filter { !localIDs.contains($0) }
             try await supabase.deleteDrinkHistory(ids: stale)
             try ensureSameAccount()
         }
 
-        // Record the fingerprint of the final local state (it may have grown via
-        // an import above) so the next unchanged sync can skip.
-        let finalLocal = (try? modelContext.fetch(FetchDescriptor<Drink>())) ?? local
+        // Fingerprint of what was actually uploaded or imported, not of the store
+        // as it is now: a drink logged during this sync is not on the server yet,
+        // and counting it here would make the next sync skip it.
         UserDefaults.standard.set(
-            Self.fingerprint(count: finalLocal.count, maxDate: finalLocal.map(\.timestamp).max()),
+            Self.fingerprint(count: syncedDates.count, maxDate: syncedDates.max()),
             forKey: Self.drinksFingerprintKey
         )
     }
@@ -378,44 +384,48 @@ final class HistorySyncService {
 
         // Same skip as syncDrinks. The mood sum is folded in so a mood change on
         // an existing day (which leaves count and date untouched) still syncs.
-        let fingerprint = Self.notesFingerprint(local)
-        if !merge, fingerprint == UserDefaults.standard.string(forKey: Self.notesFingerprintKey) {
+        var synced = local.map { (day: $0.dayStart, mood: $0.moodRaw) }
+        if !merge, Self.notesFingerprint(synced) == UserDefaults.standard.string(forKey: Self.notesFingerprintKey) {
             return
         }
 
-        let remote = try await supabase.fetchDayNotes()
-        try ensureSameAccount()
+        // Read before the first await, and the fingerprint at the end covers
+        // only these and the imported notes: see syncDrinks.
+        let rows = local.map(noteRow)
         let localDays = Set(local.map { Self.dayFormatter.string(from: $0.dayStart) })
 
-        if !local.isEmpty {
-            try await supabase.uploadDayNotes(local.map(noteRow))
+        let remote = try await supabase.fetchDayNotes()
+        try ensureSameAccount()
+
+        if !rows.isEmpty {
+            try await supabase.uploadDayNotes(rows)
             try ensureSameAccount()
         }
 
-        if merge || local.isEmpty {
+        if merge || rows.isEmpty {
             var imported = false
             for r in remote where !localDays.contains(r.dayStart) {
                 guard let day = Self.dayFormatter.date(from: r.dayStart) else { continue }
                 let note = DayNote(dayStart: day, text: r.text, mood: DayMood(rawValue: r.mood) ?? .neutral)
                 modelContext.insert(note)
+                synced.append((day: note.dayStart, mood: note.moodRaw))
                 imported = true
             }
             if imported { modelContext.saveLogged() }
         }
 
-        if !merge, !local.isEmpty {
+        if !merge, !rows.isEmpty {
             let stale = remote.map(\.dayStart).filter { !localDays.contains($0) }
             try await supabase.deleteDayNotes(days: stale)
             try ensureSameAccount()
         }
 
-        let finalNotes = (try? modelContext.fetch(FetchDescriptor<DayNote>())) ?? local
-        UserDefaults.standard.set(Self.notesFingerprint(finalNotes), forKey: Self.notesFingerprintKey)
+        UserDefaults.standard.set(Self.notesFingerprint(synced), forKey: Self.notesFingerprintKey)
     }
 
-    private static func notesFingerprint(_ notes: [DayNote]) -> String {
-        let maxDay = notes.map(\.dayStart).max()?.timeIntervalSinceReferenceDate ?? 0
-        let moodSum = notes.reduce(0) { $0 + $1.moodRaw }
+    private static func notesFingerprint(_ notes: [(day: Date, mood: Int)]) -> String {
+        let maxDay = notes.map { $0.day }.max()?.timeIntervalSinceReferenceDate ?? 0
+        let moodSum = notes.reduce(0) { $0 + $1.mood }
         return "\(notes.count):\(maxDay):\(moodSum)"
     }
 
