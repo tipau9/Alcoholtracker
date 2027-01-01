@@ -68,6 +68,7 @@ extension RuntimeSelfCheck {
         await signIn(tokenLifetime: 3600)
         UserDefaults.standard.set(SupabaseStub.userID, forKey: "history.lastSyncedUserId")
         let store = PersistenceController(inMemory: true).container
+        keptStores.append(store)
         let queue = OfflineSyncService(modelContext: store.mainContext, supabase: supabase)
         queue.enqueueBACPublish(bac: 0.4, eliminationRate: 0.15)
         results.append(("queue_holdsUnsentBAC", queue.pendingCount, 1))
@@ -101,10 +102,6 @@ extension RuntimeSelfCheck {
         await history.sync()
         results.append(("history_changeDuringSyncUploadedNext", SupabaseStub.count("POST /rest/v1/drink_history"), 2))
 
-        // A context does not keep its container alive, and the last syncs above
-        // use only the context.
-        withExtendedLifetime(store) {}
-
         // 6) Asking for invitations renews an expired token by itself.
         await signIn(tokenLifetime: 0)
         _ = try? await supabase.fetchMyJamInvitations()
@@ -119,9 +116,15 @@ extension RuntimeSelfCheck {
         results.append(("jam_secondJoinRefused", SupabaseStub.count(lookup), 1))
         try? await jams.joinJamByCode("SELFCHECK")
         results.append(("jam_joinAfterFailedOne", SupabaseStub.count(lookup), 2))
-        await supabase.signOut()
 
-        // 8) Morning answers written from several threads at once are all kept.
+        // 8) Invitations are gone for the next account as soon as one signs out.
+        jams.invitations = [PendingJamInvite(
+            id: UUID(), inviterCode: "", jamID: UUID(), jamCode: "SELFCHECK", hostName: "", createdAt: Date())]
+        results.append(("invitations_shownToTheirAccount", jams.invitations.count, 1))
+        await supabase.signOut()
+        results.append(("invitations_hiddenAfterSignOut", jams.invitations.count, 0))
+
+        // 9) Morning answers written from several threads at once are all kept.
         // @Sendable: runs off the main actor.
         UserDefaults.standard.removeObject(forKey: "hangoverLog_v1")
         DispatchQueue.concurrentPerform(iterations: 40) { @Sendable index in

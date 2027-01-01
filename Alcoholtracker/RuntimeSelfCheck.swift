@@ -18,6 +18,12 @@ enum RuntimeSelfCheck {
         ProcessInfo.processInfo.arguments.contains("-selfCheck")
     }
 
+    /// Stores of checks that leave work behind. A view model finishes its curve
+    /// in a task that runs at the next await, after its check is over, and reading
+    /// a drink whose container is gone ends the app. The app's own container is
+    /// never released either.
+    @MainActor static var keptStores: [ModelContainer] = []
+
     @MainActor
     static func runIfRequested() async {
         guard isRequested else { return }
@@ -440,6 +446,7 @@ enum RuntimeSelfCheck {
             for: Schema([Drink.self, DrinkTemplate.self, VomitEvent.self, MealEvent.self, BreathalyzerReading.self]),
             configurations: ModelConfiguration(isStoredInMemoryOnly: true)
         ) {
+            keptStores.append(box)
             let ctx = box.mainContext
             let p23 = UserProfile(weight: 75, height: 180, age: 25, gender: .male)
             let vm  = SessionViewModel()
@@ -462,6 +469,7 @@ enum RuntimeSelfCheck {
             for: Schema([Drink.self, DrinkTemplate.self, VomitEvent.self, MealEvent.self, BreathalyzerReading.self]),
             configurations: ModelConfiguration(isStoredInMemoryOnly: true)
         ) {
+            keptStores.append(box24)
             let ctx24 = box24.mainContext
             let p24 = UserProfile(weight: 75, height: 180, age: 25, gender: .male)
             let vm24 = SessionViewModel()
@@ -491,6 +499,7 @@ enum RuntimeSelfCheck {
             for: Schema([Drink.self, DrinkTemplate.self, VomitEvent.self, MealEvent.self, BreathalyzerReading.self]),
             configurations: ModelConfiguration(isStoredInMemoryOnly: true)
         ) {
+            keptStores.append(box25)
             let ctx25 = box25.mainContext
             let p25 = UserProfile(weight: 75, height: 180, age: 25, gender: .male)
             let vm25 = SessionViewModel()
@@ -515,6 +524,7 @@ enum RuntimeSelfCheck {
             for: Schema([Drink.self, DrinkTemplate.self, VomitEvent.self, MealEvent.self, BreathalyzerReading.self]),
             configurations: ModelConfiguration(isStoredInMemoryOnly: true)
         ) {
+            keptStores.append(box26)
             let ctx26 = box26.mainContext
             let p26 = UserProfile(weight: 75, height: 180, age: 25, gender: .male)
             let vm26 = SessionViewModel()
